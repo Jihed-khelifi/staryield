@@ -2289,6 +2289,559 @@
     "sha256": "f8fa0665975bb911776fc5659d83b1115907654c8fe995b93dab39dd2e1bf428"
   },
   {
+    "key": "assets/tarot/v2/00-the-fool-3589f1f62b.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/00-the-fool-3589f1f62b.png",
+    "contentType": "image/png",
+    "bytes": 26033,
+    "sha256": "3589f1f62bc67d36091d77dac8114b95dec5adf0a10df2d45e3ec888171dfac8"
+  },
+  {
+    "key": "assets/tarot/v2/01-the-magician-6a1d3ccd57.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/01-the-magician-6a1d3ccd57.png",
+    "contentType": "image/png",
+    "bytes": 27022,
+    "sha256": "6a1d3ccd5755954e40ce03859e9d836cdaf3924047eaed450d803fe7d31ce0d8"
+  },
+  {
+    "key": "assets/tarot/v2/02-the-high-priestess-837cbfd2c2.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/02-the-high-priestess-837cbfd2c2.png",
+    "contentType": "image/png",
+    "bytes": 26912,
+    "sha256": "837cbfd2c2979484788a89983378b53c38e83d91aac393e7c01e0363e6bf604b"
+  },
+  {
+    "key": "assets/tarot/v2/03-the-empress-dfb85dbb97.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/03-the-empress-dfb85dbb97.png",
+    "contentType": "image/png",
+    "bytes": 28505,
+    "sha256": "dfb85dbb979b72a3b926f0dcb25bbaf1d337dd36ae95c5607cb4ef01ec492096"
+  },
+  {
+    "key": "assets/tarot/v2/04-the-emperor-bf461fc462.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/04-the-emperor-bf461fc462.png",
+    "contentType": "image/png",
+    "bytes": 26187,
+    "sha256": "bf461fc462d6b5f2adcc6e27b74046f6488d1fdfce99d3f47fa330cf79aeba4e"
+  },
+  {
+    "key": "assets/tarot/v2/05-the-hierophant-fc8498db27.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/05-the-hierophant-fc8498db27.png",
+    "contentType": "image/png",
+    "bytes": 25627,
+    "sha256": "fc8498db270c6fdaa88e9d31915061a1479261b1c34f78cf43ed88aff8b33fbb"
+  },
+  {
+    "key": "assets/tarot/v2/06-the-lovers-0026ca8b0c.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/06-the-lovers-0026ca8b0c.png",
+    "contentType": "image/png",
+    "bytes": 33309,
+    "sha256": "0026ca8b0c54e18e2b588cbeeafb7c3cb2e452b649de4ede076cb9d37a61d91d"
+  },
+  {
+    "key": "assets/tarot/v2/07-the-chariot-6b2eae88a4.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/07-the-chariot-6b2eae88a4.png",
+    "contentType": "image/png",
+    "bytes": 32929,
+    "sha256": "6b2eae88a44eb66ea5a6103cc86f7039ae08b8523b0d726a6edfea562e0705ca"
+  },
+  {
+    "key": "assets/tarot/v2/08-strength-ba9f2fa03e.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/08-strength-ba9f2fa03e.png",
+    "contentType": "image/png",
+    "bytes": 27125,
+    "sha256": "ba9f2fa03eb8e79c8e0dcc712fd5d1ffad75da30b168ad6d93c01ed884875960"
+  },
+  {
+    "key": "assets/tarot/v2/09-the-hermit-bd17bf7b60.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/09-the-hermit-bd17bf7b60.png",
+    "contentType": "image/png",
+    "bytes": 25727,
+    "sha256": "bd17bf7b60d13f38c2df7eec8658ff9660dcb50ba415b79c70a5c19c98a512ec"
+  },
+  {
+    "key": "assets/tarot/v2/10-wheel-of-fortune-67720e8785.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/10-wheel-of-fortune-67720e8785.png",
+    "contentType": "image/png",
+    "bytes": 32833,
+    "sha256": "67720e87851cc1fdd1fd78d1fc408e69a466fb1908ba3613fb4c47212508b402"
+  },
+  {
+    "key": "assets/tarot/v2/11-justice-63ac99d559.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/11-justice-63ac99d559.png",
+    "contentType": "image/png",
+    "bytes": 27023,
+    "sha256": "63ac99d5599ad12ee1eb1bcf8201d75237c4005d6f9e26df75a058495fa032aa"
+  },
+  {
+    "key": "assets/tarot/v2/12-the-hanged-man-37f1623961.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/12-the-hanged-man-37f1623961.png",
+    "contentType": "image/png",
+    "bytes": 21261,
+    "sha256": "37f162396198d568197b6a97873c0856753f7e43bdd78b8c10080014ba74039e"
+  },
+  {
+    "key": "assets/tarot/v2/13-death-ed8faea91c.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/13-death-ed8faea91c.png",
+    "contentType": "image/png",
+    "bytes": 27091,
+    "sha256": "ed8faea91c11bc322a4700d2e7b429af5077cd9b2a5051cb20cf1be3d1c0e143"
+  },
+  {
+    "key": "assets/tarot/v2/14-temperance-53aa101f33.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/14-temperance-53aa101f33.png",
+    "contentType": "image/png",
+    "bytes": 33800,
+    "sha256": "53aa101f33d724c4e5b0cef5e2b486554ea53d01e67d6a2923ff9d966d7d6fc4"
+  },
+  {
+    "key": "assets/tarot/v2/15-the-devil-93800fff0f.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/15-the-devil-93800fff0f.png",
+    "contentType": "image/png",
+    "bytes": 30236,
+    "sha256": "93800fff0f6e15edc00bc37ddb5d180236e94fdc28a0ee68e3954970fbabdcf9"
+  },
+  {
+    "key": "assets/tarot/v2/16-the-tower-2668ad0b5f.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/16-the-tower-2668ad0b5f.png",
+    "contentType": "image/png",
+    "bytes": 26897,
+    "sha256": "2668ad0b5f8112562a41c6eefcc2b65c57345cab6241ea000cf743e4b090d96c"
+  },
+  {
+    "key": "assets/tarot/v2/17-the-star-5161404c4b.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/17-the-star-5161404c4b.png",
+    "contentType": "image/png",
+    "bytes": 24162,
+    "sha256": "5161404c4bfef6b4826009539d05b139bf74be0290e1673e22769dc26fccc574"
+  },
+  {
+    "key": "assets/tarot/v2/18-the-moon-b9926849ea.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/18-the-moon-b9926849ea.png",
+    "contentType": "image/png",
+    "bytes": 23619,
+    "sha256": "b9926849eaad6b2b26ef9fc2a8c90ad65d939d1b8b5d2c82cf9c16b1ef7de25a"
+  },
+  {
+    "key": "assets/tarot/v2/19-the-sun-87e3807483.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/19-the-sun-87e3807483.png",
+    "contentType": "image/png",
+    "bytes": 29710,
+    "sha256": "87e38074830a6116dd9807ae2c72495baa3243195aa89b359ea9e11b5000bcb4"
+  },
+  {
+    "key": "assets/tarot/v2/20-judgement-c2bc979ed6.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/20-judgement-c2bc979ed6.png",
+    "contentType": "image/png",
+    "bytes": 32362,
+    "sha256": "c2bc979ed6210766255caa0c62617e2d8916eb6dbe50a3e012c03ec5474c2dce"
+  },
+  {
+    "key": "assets/tarot/v2/21-the-world-2836fd8454.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/21-the-world-2836fd8454.png",
+    "contentType": "image/png",
+    "bytes": 38628,
+    "sha256": "2836fd845453488560ebb56c3bdae3eb059ed8833ef2995dc7e8cc4f4f1601ea"
+  },
+  {
+    "key": "assets/tarot/v2/ace-of-cups-217412e4d5.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/ace-of-cups-217412e4d5.png",
+    "contentType": "image/png",
+    "bytes": 26533,
+    "sha256": "217412e4d5523cb86d9bc53c07b6d72e7140302bda91631ace784e9140e66357"
+  },
+  {
+    "key": "assets/tarot/v2/ace-of-pentacles-57695d8126.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/ace-of-pentacles-57695d8126.png",
+    "contentType": "image/png",
+    "bytes": 21752,
+    "sha256": "57695d8126a1fc67b50947986e0a899b6c6a86e30e5bdb641504a8b30842634c"
+  },
+  {
+    "key": "assets/tarot/v2/ace-of-swords-0e7747ec27.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/ace-of-swords-0e7747ec27.png",
+    "contentType": "image/png",
+    "bytes": 26312,
+    "sha256": "0e7747ec271f57ee0a61a55e4945c9b755256093fbbdd39a6cba56b5985452ab"
+  },
+  {
+    "key": "assets/tarot/v2/ace-of-wands-d4f4e5303c.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/ace-of-wands-d4f4e5303c.png",
+    "contentType": "image/png",
+    "bytes": 22946,
+    "sha256": "d4f4e5303c6a676ceb92ef41c236600e38c3411b20bfb2378dc911548f421168"
+  },
+  {
+    "key": "assets/tarot/v2/card-back-320b377443.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/card-back-320b377443.png",
+    "contentType": "image/png",
+    "bytes": 17536,
+    "sha256": "320b3774433b6449014bbe30fd0533d53a52515893ed179d64648dcef0b86b9c"
+  },
+  {
+    "key": "assets/tarot/v2/eight-of-cups-f214eda7f3.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/eight-of-cups-f214eda7f3.png",
+    "contentType": "image/png",
+    "bytes": 23734,
+    "sha256": "f214eda7f37502b6c147592d3b8d287f77f3a040030a73162eff8b176b15fea4"
+  },
+  {
+    "key": "assets/tarot/v2/eight-of-pentacles-5ca8d0012c.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/eight-of-pentacles-5ca8d0012c.png",
+    "contentType": "image/png",
+    "bytes": 26182,
+    "sha256": "5ca8d0012c4347f84677229ed03e00ba8fc017036f6d7c5b7a62d061b5418395"
+  },
+  {
+    "key": "assets/tarot/v2/eight-of-swords-bd396081ef.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/eight-of-swords-bd396081ef.png",
+    "contentType": "image/png",
+    "bytes": 25854,
+    "sha256": "bd396081ef667e8c0f841c3210295679891db9b68c3f81a08a358bbbadb7a0c4"
+  },
+  {
+    "key": "assets/tarot/v2/eight-of-wands-fc676a6d5c.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/eight-of-wands-fc676a6d5c.png",
+    "contentType": "image/png",
+    "bytes": 24088,
+    "sha256": "fc676a6d5cc39ccc04b36ffbb28ef25e5032cb9199626d2874f834bad28afc45"
+  },
+  {
+    "key": "assets/tarot/v2/five-of-cups-316c017ef9.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/five-of-cups-316c017ef9.png",
+    "contentType": "image/png",
+    "bytes": 23664,
+    "sha256": "316c017ef9380bcf935f5f235fc40c231767fe662bfb5a8816ec3872e0c8a3c8"
+  },
+  {
+    "key": "assets/tarot/v2/five-of-pentacles-ca79397ea1.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/five-of-pentacles-ca79397ea1.png",
+    "contentType": "image/png",
+    "bytes": 24607,
+    "sha256": "ca79397ea1c486a91e8b772bdac6036720e2138a86164893913f62dba3638a20"
+  },
+  {
+    "key": "assets/tarot/v2/five-of-swords-8acf8ef9a3.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/five-of-swords-8acf8ef9a3.png",
+    "contentType": "image/png",
+    "bytes": 26525,
+    "sha256": "8acf8ef9a38be33aa0e955a78302ce469827565b2b818771ead2afe90a45c422"
+  },
+  {
+    "key": "assets/tarot/v2/five-of-wands-cd9badb2bd.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/five-of-wands-cd9badb2bd.png",
+    "contentType": "image/png",
+    "bytes": 27107,
+    "sha256": "cd9badb2bdf2b64bd4568fe5ee2d9ac533cc581911aa19e4a98acc45208caf34"
+  },
+  {
+    "key": "assets/tarot/v2/four-of-cups-81c7b95061.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/four-of-cups-81c7b95061.png",
+    "contentType": "image/png",
+    "bytes": 23983,
+    "sha256": "81c7b9506196ba9c02848385d75bc857d5b70083a10e4047f031db71fdbc4728"
+  },
+  {
+    "key": "assets/tarot/v2/four-of-pentacles-7bcd7128c4.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/four-of-pentacles-7bcd7128c4.png",
+    "contentType": "image/png",
+    "bytes": 26054,
+    "sha256": "7bcd7128c433d9fedef076c873ddcb003c9f398abcdd6e28d38234f8435c37bc"
+  },
+  {
+    "key": "assets/tarot/v2/four-of-swords-f4614e2e75.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/four-of-swords-f4614e2e75.png",
+    "contentType": "image/png",
+    "bytes": 18250,
+    "sha256": "f4614e2e75699403e2d594a86417d6c962a3d9dfb21fda7335f9c065fbcda089"
+  },
+  {
+    "key": "assets/tarot/v2/four-of-wands-1e5a1a6c35.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/four-of-wands-1e5a1a6c35.png",
+    "contentType": "image/png",
+    "bytes": 31310,
+    "sha256": "1e5a1a6c35f5d766653f02c9af0d076c965097a87abca03ff675969cc813e97d"
+  },
+  {
+    "key": "assets/tarot/v2/king-of-cups-0d3ba616fd.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/king-of-cups-0d3ba616fd.png",
+    "contentType": "image/png",
+    "bytes": 26092,
+    "sha256": "0d3ba616fd76cee8463ffde3605e5ee942f5a50c8a988a11915169bd0a858281"
+  },
+  {
+    "key": "assets/tarot/v2/king-of-pentacles-2887a60ec7.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/king-of-pentacles-2887a60ec7.png",
+    "contentType": "image/png",
+    "bytes": 24254,
+    "sha256": "2887a60ec79433d3fd60253a035c1ca36b31dc88e376ddf7b246154766b63fca"
+  },
+  {
+    "key": "assets/tarot/v2/king-of-swords-51900da332.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/king-of-swords-51900da332.png",
+    "contentType": "image/png",
+    "bytes": 24648,
+    "sha256": "51900da332add6a1e76f8e45cb5c8e93a14289a5708e8c40ac5c468cdee523f2"
+  },
+  {
+    "key": "assets/tarot/v2/king-of-wands-31c86f37df.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/king-of-wands-31c86f37df.png",
+    "contentType": "image/png",
+    "bytes": 22926,
+    "sha256": "31c86f37df8aefb563a2ba020060b1403ca86069f6562f9c164211888fbffa0f"
+  },
+  {
+    "key": "assets/tarot/v2/knight-of-cups-c1fa9f71be.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/knight-of-cups-c1fa9f71be.png",
+    "contentType": "image/png",
+    "bytes": 28144,
+    "sha256": "c1fa9f71be17b5befd3e482cedf4ac166313fb0f4e9c87ec820f3748361866a2"
+  },
+  {
+    "key": "assets/tarot/v2/knight-of-pentacles-c4772e4c2c.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/knight-of-pentacles-c4772e4c2c.png",
+    "contentType": "image/png",
+    "bytes": 28865,
+    "sha256": "c4772e4c2c08f495922c87c270f5fafe23c3bc1d0bce41cf1b90fb9a5ad1d620"
+  },
+  {
+    "key": "assets/tarot/v2/knight-of-swords-4f6105656d.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/knight-of-swords-4f6105656d.png",
+    "contentType": "image/png",
+    "bytes": 30655,
+    "sha256": "4f6105656d2f83e27616382e6e8ccd6e810ef0c488a3f2ba2fc41ffa21388021"
+  },
+  {
+    "key": "assets/tarot/v2/knight-of-wands-cc482d5e5b.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/knight-of-wands-cc482d5e5b.png",
+    "contentType": "image/png",
+    "bytes": 29226,
+    "sha256": "cc482d5e5bbff40a1b9d4745966872182919f6834cb6aad9d10f35cc5df6d8dc"
+  },
+  {
+    "key": "assets/tarot/v2/nine-of-cups-536f3e7605.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/nine-of-cups-536f3e7605.png",
+    "contentType": "image/png",
+    "bytes": 27827,
+    "sha256": "536f3e76059a60a03ef03d178e30d6a20ee670d093d5d064f5788776fe2265ab"
+  },
+  {
+    "key": "assets/tarot/v2/nine-of-pentacles-72ea412d6a.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/nine-of-pentacles-72ea412d6a.png",
+    "contentType": "image/png",
+    "bytes": 26761,
+    "sha256": "72ea412d6ac4c2ae9df0f379c83bf2e90a84eb8452b99809e11d8da460df2b19"
+  },
+  {
+    "key": "assets/tarot/v2/nine-of-swords-bb7edd558f.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/nine-of-swords-bb7edd558f.png",
+    "contentType": "image/png",
+    "bytes": 21254,
+    "sha256": "bb7edd558f3a59e9663af3d9aa5d0cf987ad32fa0fddf0984152097fa16f157c"
+  },
+  {
+    "key": "assets/tarot/v2/nine-of-wands-6387ebb363.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/nine-of-wands-6387ebb363.png",
+    "contentType": "image/png",
+    "bytes": 28985,
+    "sha256": "6387ebb3637361ce49860d64a5a5e1e383588471627899c3d76b6544c8bedadc"
+  },
+  {
+    "key": "assets/tarot/v2/page-of-cups-bd539b6132.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/page-of-cups-bd539b6132.png",
+    "contentType": "image/png",
+    "bytes": 22234,
+    "sha256": "bd539b61320c2c911a5d8ff8001860ad4a5515cad00a76186f635e502a45c624"
+  },
+  {
+    "key": "assets/tarot/v2/page-of-pentacles-743d8df24c.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/page-of-pentacles-743d8df24c.png",
+    "contentType": "image/png",
+    "bytes": 25702,
+    "sha256": "743d8df24cce050a72df47aa2d4576aa581102c5ff6336c0b453e880a71ce45c"
+  },
+  {
+    "key": "assets/tarot/v2/page-of-swords-a14981251c.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/page-of-swords-a14981251c.png",
+    "contentType": "image/png",
+    "bytes": 23663,
+    "sha256": "a14981251c1dd359d5cfc2904a5faad491433f2cd7f4bb8b60d93e8ad38b127f"
+  },
+  {
+    "key": "assets/tarot/v2/page-of-wands-96c2487039.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/page-of-wands-96c2487039.png",
+    "contentType": "image/png",
+    "bytes": 25175,
+    "sha256": "96c248703998403fee174ea1b9152234c24e720a43a677c298fc2b9d5d01a7c7"
+  },
+  {
+    "key": "assets/tarot/v2/queen-of-cups-1257a3f056.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/queen-of-cups-1257a3f056.png",
+    "contentType": "image/png",
+    "bytes": 25850,
+    "sha256": "1257a3f056b031bd6e18332aa4076e08c7a01c19559773b443ecda0c0fe77d59"
+  },
+  {
+    "key": "assets/tarot/v2/queen-of-pentacles-a11ae8d86d.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/queen-of-pentacles-a11ae8d86d.png",
+    "contentType": "image/png",
+    "bytes": 25202,
+    "sha256": "a11ae8d86d72ac41546e33caf35b073a4165d2218866371ae1531d32c9bba864"
+  },
+  {
+    "key": "assets/tarot/v2/queen-of-swords-ebb4839d40.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/queen-of-swords-ebb4839d40.png",
+    "contentType": "image/png",
+    "bytes": 20303,
+    "sha256": "ebb4839d40962e13ba7e6547f03b8cba55f5ade47571ea19050ae3cc7c8f493a"
+  },
+  {
+    "key": "assets/tarot/v2/queen-of-wands-6afc0528f7.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/queen-of-wands-6afc0528f7.png",
+    "contentType": "image/png",
+    "bytes": 29602,
+    "sha256": "6afc0528f79b284acffe7d11335d7a689dbf172e0d59f1839c000f36b13fd61b"
+  },
+  {
+    "key": "assets/tarot/v2/seven-of-cups-0065c26297.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/seven-of-cups-0065c26297.png",
+    "contentType": "image/png",
+    "bytes": 31466,
+    "sha256": "0065c26297bc901573a37dc4b1221ef973e69de9639ac996ac6f810629085bce"
+  },
+  {
+    "key": "assets/tarot/v2/seven-of-pentacles-a6fcdbfb80.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/seven-of-pentacles-a6fcdbfb80.png",
+    "contentType": "image/png",
+    "bytes": 29688,
+    "sha256": "a6fcdbfb804f3ce38f203f8245db029aa98deeeb8d4c1e6f8386ab5547a0fc90"
+  },
+  {
+    "key": "assets/tarot/v2/seven-of-swords-bb4d13ebaa.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/seven-of-swords-bb4d13ebaa.png",
+    "contentType": "image/png",
+    "bytes": 25041,
+    "sha256": "bb4d13ebaacdcc573e2d01ff8dbe4564cd41061e9e47f20b1a56fcbba9007ef9"
+  },
+  {
+    "key": "assets/tarot/v2/seven-of-wands-469fa279b4.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/seven-of-wands-469fa279b4.png",
+    "contentType": "image/png",
+    "bytes": 25928,
+    "sha256": "469fa279b40bc6e9fd0680ffbfdc5c2dbbc6cf03c8735e3a28de59b5f43e84d4"
+  },
+  {
+    "key": "assets/tarot/v2/six-of-cups-a9de58fff5.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/six-of-cups-a9de58fff5.png",
+    "contentType": "image/png",
+    "bytes": 28023,
+    "sha256": "a9de58fff54cbb1877fdb5db69a4b5a8554f87d7703cc830210a813a6dc7c2fd"
+  },
+  {
+    "key": "assets/tarot/v2/six-of-pentacles-dcfa0c92f1.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/six-of-pentacles-dcfa0c92f1.png",
+    "contentType": "image/png",
+    "bytes": 27598,
+    "sha256": "dcfa0c92f126e42be827332df6c8932f52a5bd915a53fff5b3e573795083d8e6"
+  },
+  {
+    "key": "assets/tarot/v2/six-of-swords-ecf797587e.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/six-of-swords-ecf797587e.png",
+    "contentType": "image/png",
+    "bytes": 26855,
+    "sha256": "ecf797587e3a0702d546842fc9f2a960dfece3da9f3637c29a387f7b25d71a29"
+  },
+  {
+    "key": "assets/tarot/v2/six-of-wands-d546095fc3.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/six-of-wands-d546095fc3.png",
+    "contentType": "image/png",
+    "bytes": 31231,
+    "sha256": "d546095fc33207e8db63148dad1f97aea1e3f86a1d791761f9c8891eab28a6cd"
+  },
+  {
+    "key": "assets/tarot/v2/ten-of-cups-0ea5ae745f.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/ten-of-cups-0ea5ae745f.png",
+    "contentType": "image/png",
+    "bytes": 26895,
+    "sha256": "0ea5ae745f6ddbd8a576a515892a991f6e752d2b9db91f384e6117d4ea7d102f"
+  },
+  {
+    "key": "assets/tarot/v2/ten-of-pentacles-4489463835.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/ten-of-pentacles-4489463835.png",
+    "contentType": "image/png",
+    "bytes": 26273,
+    "sha256": "44894638358e51bb0f50089954537acdcb8df33e0c7c150cfe86013acaac6947"
+  },
+  {
+    "key": "assets/tarot/v2/ten-of-swords-79a653bfd3.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/ten-of-swords-79a653bfd3.png",
+    "contentType": "image/png",
+    "bytes": 30145,
+    "sha256": "79a653bfd3d5b87c2e482a8b978b0965f3aeb293162c7c5186174a3430abd9ab"
+  },
+  {
+    "key": "assets/tarot/v2/ten-of-wands-9dcbe81891.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/ten-of-wands-9dcbe81891.png",
+    "contentType": "image/png",
+    "bytes": 28128,
+    "sha256": "9dcbe8189109056a2b13ec671a0d2fa5fd3e166f4063771e39a9815cb9dd1f9a"
+  },
+  {
+    "key": "assets/tarot/v2/three-of-cups-e2ba325afe.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/three-of-cups-e2ba325afe.png",
+    "contentType": "image/png",
+    "bytes": 31713,
+    "sha256": "e2ba325afeb9a16f20652fbaab619eb5c68b7f30e0f2d78eb43a81b47e15b8cf"
+  },
+  {
+    "key": "assets/tarot/v2/three-of-pentacles-42f19796a7.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/three-of-pentacles-42f19796a7.png",
+    "contentType": "image/png",
+    "bytes": 27196,
+    "sha256": "42f19796a7bc635e4e770294f32b6a2107f165d01e02ca96a0e3178a039022d0"
+  },
+  {
+    "key": "assets/tarot/v2/three-of-swords-52c6cefd2a.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/three-of-swords-52c6cefd2a.png",
+    "contentType": "image/png",
+    "bytes": 30969,
+    "sha256": "52c6cefd2a2532e51b4f2f743dd9ef62721393b1150b642568ffa607b893a90e"
+  },
+  {
+    "key": "assets/tarot/v2/three-of-wands-5fa7905768.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/three-of-wands-5fa7905768.png",
+    "contentType": "image/png",
+    "bytes": 22962,
+    "sha256": "5fa7905768ac60306210d2f42802f04b5a13e0b009f158cc54c7c31bf9ad01e0"
+  },
+  {
+    "key": "assets/tarot/v2/two-of-cups-639fde7352.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/two-of-cups-639fde7352.png",
+    "contentType": "image/png",
+    "bytes": 30718,
+    "sha256": "639fde7352be07866d6399ba4054f018b93837c03ed7d53732531127330c16d7"
+  },
+  {
+    "key": "assets/tarot/v2/two-of-pentacles-b345b0a102.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/two-of-pentacles-b345b0a102.png",
+    "contentType": "image/png",
+    "bytes": 26732,
+    "sha256": "b345b0a10298add4ac11b45d0fc5ad5440b90d5d136f76ed5cc76c9e35dba49c"
+  },
+  {
+    "key": "assets/tarot/v2/two-of-swords-b8203638bc.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/two-of-swords-b8203638bc.png",
+    "contentType": "image/png",
+    "bytes": 25632,
+    "sha256": "b8203638bc917bfba4efd4865a3bc8d5b4085a209a721989b3097582983645eb"
+  },
+  {
+    "key": "assets/tarot/v2/two-of-wands-82d08d3efb.png",
+    "url": "https://assets.staryield.net/assets/tarot/v2/two-of-wands-82d08d3efb.png",
+    "contentType": "image/png",
+    "bytes": 22348,
+    "sha256": "82d08d3efbdee3b658ab046158156c682bf38e5ba4ce2ec5ac18fd889a01a0cb"
+  },
+  {
     "key": "assets/tarot/wheel-of-fortune.png",
     "url": "https://assets.staryield.net/assets/tarot/wheel-of-fortune.png",
     "contentType": "image/png",

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Figma Version 3 theme tokens (--sy-theme-*), light mode only for now. */
+@import "./theme-tokens.css";
 @import "./advisor.css";
 /* account settings, billing UI and app-wide themes (FE-SETTINGS) */
 @import "./settings.css";
