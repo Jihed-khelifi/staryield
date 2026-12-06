@@ -264,7 +264,7 @@ func (s *CreatorService) PayNow(ctx context.Context, creatorID uuid.UUID, key st
 	}
 	s.record(ctx, "creator.payout_created", creatorID, map[string]any{"payout_id": created.ID, "amount_cents": created.AmountCents, "kind": created.Kind,
 		"provider": created.Provider})
-	s.submitPayout(ctx, created.ID)
+	s.submitPayout(ctx, created, payoutKnown{})
 	return s.payoutViewOf(ctx, created.ID)
 }
 
@@ -282,10 +282,13 @@ func (s *CreatorService) payoutViewOf(ctx context.Context, id uuid.UUID) (*Creat
 // ---------------------------------------------------------------------------
 
 // destination decrypts the payout account into what the provider needs.
-func (s *CreatorService) destination(ctx context.Context, creatorID uuid.UUID) (payout.Destination, error) {
-	a, err := s.d.Repo.PayoutAccountOf(ctx, creatorID)
-	if err != nil {
-		return payout.Destination{}, err
+func (s *CreatorService) destination(ctx context.Context, creatorID uuid.UUID, known *domain.CreatorPayoutAccount) (payout.Destination, error) {
+	a := known
+	if a == nil {
+		var err error
+		if a, err = s.d.Repo.PayoutAccountOf(ctx, creatorID); err != nil {
+			return payout.Destination{}, err
+		}
 	}
 	d, err := s.openDetails(a)
 	if err != nil {
@@ -297,48 +300,63 @@ func (s *CreatorService) destination(ctx context.Context, creatorID uuid.UUID) (
 			PostalCode: d.Address.PostalCode, Country: d.Address.Country}}, nil
 }
 
+// payoutKnown carries what a caller already loaded, so the monthly run does
+// not read it again for every payout (nil fields are loaded when needed).
+type payoutKnown struct {
+	account *domain.CreatorPayoutAccount
+	creator *domain.Creator
+}
+
+// submitPayoutByID loads a payout and submits it.
+func (s *CreatorService) submitPayoutByID(ctx context.Context, id uuid.UUID) {
+	p, err := s.d.Repo.PayoutByID(ctx, id)
+	if err != nil {
+		warnErr(ctx, "creators: load the payout to submit", err)
+		return
+	}
+	s.submitPayout(ctx, *p, payoutKnown{})
+}
+
 // submitPayout sends a pending payout to its provider and records the answer.
 // A transient error leaves it pending for the next tick (the provider treats
 // the payout id as the idempotency key, so a repeat never pays twice).
-func (s *CreatorService) submitPayout(ctx context.Context, id uuid.UUID) {
-	p, err := s.d.Repo.PayoutByID(ctx, id)
-	if err != nil || p.Status != domain.PayoutPending {
-		warnErr(ctx, "creators: load the payout to submit", err)
+func (s *CreatorService) submitPayout(ctx context.Context, p domain.CreatorPayout, k payoutKnown) {
+	if p.Status != domain.PayoutPending {
 		return
 	}
 	prov, ok := s.provider(p.Provider)
 	if !ok || !prov.Available() {
 		return
 	}
-	dest, err := s.destination(ctx, p.CreatorID)
+	dest, err := s.destination(ctx, p.CreatorID, k.account)
 	if err != nil {
-		s.failPayout(ctx, p, "The bank details could not be read.")
+		s.failPayout(ctx, p, "The bank details could not be read.", k)
 		warnErr(ctx, "creators: read the payout destination", err)
 		return
 	}
-	sub, err := prov.Submit(ctx, payout.Payout{ID: providerPayoutID(*p), AmountCents: p.AmountCents, Currency: p.Currency, Memo: payoutMemoPrefix + p.Period}, dest)
+	sub, err := prov.Submit(ctx, payout.Payout{ID: providerPayoutID(p), AmountCents: p.AmountCents, Currency: p.Currency, Memo: payoutMemoPrefix + p.Period}, dest)
 	if sub.RecipientID != "" && sub.RecipientID != dest.RecipientID {
 		warnErr(ctx, "creators: keep the provider recipient", s.d.Repo.SetProviderRecipient(ctx, p.CreatorID, sub.RecipientID))
 	}
 	if rej, isRej := payout.IsRejected(err); isRej {
-		s.failPayout(ctx, p, rej.Reason)
+		s.failPayout(ctx, p, rej.Reason, k)
 		return
 	}
 	if err != nil {
 		warnErr(ctx, "creators: submit the payout (will be retried)", err)
 		return
 	}
-	s.applyStatus(ctx, p.ID, payout.Status{State: sub.State, ProviderStatus: sub.ProviderStatus, Ref: sub.Ref}, "submit")
+	s.applyStatus(ctx, p.ID, payout.Status{State: sub.State, ProviderStatus: sub.ProviderStatus, Ref: sub.Ref}, "submit", k.creator)
 }
 
 // failPayout records a permanent failure (the lines stay linked until the
 // admin retries or cancels).
-func (s *CreatorService) failPayout(ctx context.Context, p *domain.CreatorPayout, reason string) {
-	s.applyStatus(ctx, p.ID, payout.Status{State: payout.StateFailed, Reason: reason}, "submit")
+func (s *CreatorService) failPayout(ctx context.Context, p domain.CreatorPayout, reason string, k payoutKnown) {
+	s.applyStatus(ctx, p.ID, payout.Status{State: payout.StateFailed, Reason: reason}, "submit", k.creator)
 }
 
 // applyStatus is the one place a provider's answer changes a payout.
-func (s *CreatorService) applyStatus(ctx context.Context, id uuid.UUID, st payout.Status, source string) {
+func (s *CreatorService) applyStatus(ctx context.Context, id uuid.UUID, st payout.Status, source string, creator *domain.Creator) {
 	now := s.d.Clock.Now()
 	var after domain.CreatorPayout
 	var changed bool
@@ -375,6 +393,12 @@ func (s *CreatorService) applyStatus(ctx context.Context, id uuid.UUID, st payou
 			return err
 		}
 		after = *p
+		if v, ok := fields["provider_ref"].(string); ok {
+			after.ProviderRef = v
+		}
+		if v, ok := fields["failure_reason"].(string); ok {
+			after.FailureReason = v
+		}
 		if v, ok := fields["status"].(string); ok && v != p.Status {
 			after.Status, changed = v, true
 		}
@@ -387,7 +411,7 @@ func (s *CreatorService) applyStatus(ctx context.Context, id uuid.UUID, st payou
 	if !changed {
 		return
 	}
-	s.afterPayoutChange(ctx, after)
+	s.afterChange(ctx, after, creator)
 }
 
 // settlePaid marks the payout and its lines paid (inside the caller's transaction).
@@ -399,18 +423,28 @@ func (s *CreatorService) settlePaid(ctx context.Context, p *domain.CreatorPayout
 	return s.d.Repo.MarkLinesPaid(ctx, p.ID, now)
 }
 
-// afterPayoutChange audits, notifies and publishes after a status change.
+// afterPayoutChange reloads the payout (an admin write changed it) and
+// reports the change.
 func (s *CreatorService) afterPayoutChange(ctx context.Context, p domain.CreatorPayout) {
-	c, err := s.d.Repo.CreatorByID(ctx, p.CreatorID)
-	if err != nil {
-		warnErr(ctx, "creators: load the creator of a payout", err)
-		return
-	}
 	fresh, err := s.d.Repo.PayoutByID(ctx, p.ID)
 	if err != nil {
 		warnErr(ctx, "creators: reload a payout", err)
 		return
 	}
+	s.afterChange(ctx, *fresh, nil)
+}
+
+// afterChange audits, notifies and publishes after a status change; p is the
+// payout as it is now, c its creator when the caller has it.
+func (s *CreatorService) afterChange(ctx context.Context, p domain.CreatorPayout, c *domain.Creator) {
+	if c == nil {
+		var err error
+		if c, err = s.d.Repo.CreatorByID(ctx, p.CreatorID); err != nil {
+			warnErr(ctx, "creators: load the creator of a payout", err)
+			return
+		}
+	}
+	fresh := &p
 	switch fresh.Status {
 	case domain.PayoutSubmitted:
 		s.record(ctx, "creator.payout_submitted", c.ID, map[string]any{"payout_id": fresh.ID, "provider": fresh.Provider})
@@ -535,7 +569,7 @@ func (s *CreatorService) RetryPayout(ctx context.Context, id uuid.UUID) (*Creato
 		return nil, mapRepoErr(err, "Payout")
 	}
 	s.record(ctx, "creator.payout_retried", creatorID, map[string]any{"payout_id": id})
-	s.submitPayout(ctx, id)
+	s.submitPayoutByID(ctx, id)
 	return s.payoutViewOf(ctx, id)
 }
 
@@ -786,7 +820,8 @@ func (s *CreatorService) buildPayouts(ctx context.Context, period string, now ti
 		}
 		for _, p := range created {
 			s.record(ctx, "creator.payout_created", p.CreatorID, map[string]any{"payout_id": p.ID, "amount_cents": p.AmountCents, "kind": p.Kind, "period": period})
-			s.submitPayout(ctx, p.ID)
+			pl := plans[p.CreatorID]
+			s.submitPayout(ctx, p, payoutKnown{account: pl.account, creator: pl.creator})
 		}
 		if len(balances) < payoutPage {
 			return res, nil
@@ -852,7 +887,7 @@ func (s *CreatorService) resubmitPending(ctx context.Context) error {
 		return err
 	}
 	for _, p := range ps {
-		s.submitPayout(ctx, p.ID)
+		s.submitPayout(ctx, p, payoutKnown{})
 	}
 	return nil
 }
@@ -874,7 +909,7 @@ func (s *CreatorService) refreshSubmitted(ctx context.Context) error {
 			errs = append(errs, fmt.Errorf("payout %s: %w", p.ID, err))
 			continue
 		}
-		s.applyStatus(ctx, p.ID, st, "refresh")
+		s.applyStatus(ctx, p.ID, st, "refresh", nil)
 	}
 	return joinErrors(errs)
 }
