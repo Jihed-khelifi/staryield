@@ -11,10 +11,13 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"go.uber.org/zap"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/config"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
 	"github.com/Jihed-khelifi/staryield/backend/internal/payout/mercurytest"
+	"github.com/Jihed-khelifi/staryield/backend/internal/security"
+	"github.com/Jihed-khelifi/staryield/backend/internal/seed"
 	"github.com/Jihed-khelifi/staryield/backend/internal/service"
 )
 
@@ -650,4 +653,41 @@ func multipartForm(t *testing.T, field, name string, data []byte, values map[str
 		t.Fatal(err)
 	}
 	return &buf, mw.FormDataContentType()
+}
+
+// The dev seed adds the demo creator Luna once; her invite works and a second
+// seed run neither duplicates nor resets her.
+func TestSeedCreatesLunaIdempotently(t *testing.T) {
+	e := newEnv(t)
+	db := e.app.DB
+	clean := func() {
+		db.Exec(`DELETE FROM creator_codes WHERE creator_id IN (SELECT id FROM creators WHERE slug='luna')`)
+		db.Exec(`DELETE FROM creator_terms WHERE creator_id IN (SELECT id FROM creators WHERE slug='luna')`)
+		db.Exec(`DELETE FROM creators WHERE slug='luna'`)
+	}
+	clean()
+	t.Cleanup(clean)
+	const token = "luna-test-invite-token-1"
+	opts := seed.Options{Creator: &seed.Creator{Email: "luna@creators.staryield.test", InviteToken: token}}
+	for i := 0; i < 2; i++ {
+		if err := seed.Run(context.Background(), db, security.NewPasswordHasher(1024, 1, 1), opts, zap.NewNop()); err != nil {
+			t.Fatalf("seed run %d: %v", i, err)
+		}
+	}
+	var n int64
+	db.Raw(`SELECT count(*) FROM creators WHERE slug='luna'`).Scan(&n)
+	if n != 1 {
+		t.Fatalf("creators: %d", n)
+	}
+	var info struct {
+		Status string `json:"status"`
+	}
+	e.client().must(http.StatusOK, http.MethodGet, "/api/v1/me/creator/invite?token="+token, nil, &info)
+	if info.Status != "valid" && info.Status != "sign_in_required" {
+		t.Fatalf("invite: %+v", info)
+	}
+	bad := seed.Options{Creator: &seed.Creator{Email: "x@y.test", InviteToken: "short"}}
+	if seed.Run(context.Background(), db, security.NewPasswordHasher(1024, 1, 1), bad, zap.NewNop()) == nil {
+		t.Fatal("short token accepted")
+	}
 }
