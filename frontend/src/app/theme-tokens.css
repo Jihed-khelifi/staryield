@@ -43,6 +43,20 @@
   --sy-theme-info-text: #384d73;
   --sy-theme-neutral: #807a6b;
   --sy-theme-chip-dark: #332e26;
+
+  /* Hover fill of the primary button (Figma Button set, hover state). */
+  --sy-accent-hover: #d6a32a;
+  /* theme/x/*: one-off colours the global and SEO components use. */
+  --sy-theme-x-accent-a14: rgba(170, 144, 99, 0.14);
+  --sy-theme-x-bg-ece4d6: #ece4d6;
+  --sy-theme-x-band-mid-bcb59b: #bcb59b;
+  --sy-theme-x-band-1c2170: #1c2170;
+  --sy-theme-x-text-faf5eb: #faf5eb;
+  /* Pills with a warning fill (creator "on hold") and their text. */
+  --sy-warning-pill: #c75c45;
+  --sy-pill-text: #fffaf0;
+  /* theme/cover-bg: transparent in light, solid in dark. */
+  --sy-theme-cover-bg: rgba(224, 213, 195, 0);
 }
 
 @theme inline {
@@ -72,4 +86,13 @@
   --color-theme-info-text: var(--sy-theme-info-text);
   --color-theme-neutral: var(--sy-theme-neutral);
   --color-theme-chip-dark: var(--sy-theme-chip-dark);
+  --color-theme-accent-hover: var(--sy-accent-hover);
+  --color-theme-accent-soft: var(--sy-theme-x-accent-a14);
+  --color-theme-bg-alt: var(--sy-theme-x-bg-ece4d6);
+  --color-theme-band-mid: var(--sy-theme-x-band-mid-bcb59b);
+  --color-theme-visa: var(--sy-theme-x-band-1c2170);
+  --color-theme-on-accent-soft: var(--sy-theme-x-text-faf5eb);
+  --color-theme-warning-pill: var(--sy-warning-pill);
+  --color-theme-pill-text: var(--sy-pill-text);
+  --color-theme-cover-bg: var(--sy-theme-cover-bg);
 }
