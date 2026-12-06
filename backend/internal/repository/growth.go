@@ -16,6 +16,8 @@ import (
 
 // LinkFilter narrows short link listings.
 type LinkFilter struct {
+	// Creator selects creator-program links: exclude (default), only or include.
+	Creator    CreatorLinkMode
 	CampaignID *uuid.UUID
 	Query      string
 	Active     *bool
@@ -31,11 +33,24 @@ type GrowthScope struct {
 	// GroupID covers a platform link together with its page links (a link
 	// without page links is its own group).
 	GroupID *uuid.UUID
+	// CreatorID covers every link of a creator (clicks) and the customers
+	// bound to them (sign-ups and purchases).
+	CreatorID *uuid.UUID
 }
 
 // groupLinks selects the ids of a link group; the id and the parent index
 // back it.
 const groupLinks = "(SELECT g.id FROM short_links g WHERE g.id = ? OR g.parent_id = ?)"
+
+// CreatorLinkMode says whether creator-program links appear in a link list.
+type CreatorLinkMode string
+
+// Creator link modes.
+const (
+	CreatorLinksExclude CreatorLinkMode = "exclude"
+	CreatorLinksOnly    CreatorLinkMode = "only"
+	CreatorLinksInclude CreatorLinkMode = "include"
+)
 
 func (s GrowthScope) clicks(alias string) (string, []any) {
 	switch {
@@ -45,6 +60,8 @@ func (s GrowthScope) clicks(alias string) (string, []any) {
 		return alias + ".link_id = ?", []any{*s.LinkID}
 	case s.CampaignID != nil:
 		return alias + ".campaign_id = ?", []any{*s.CampaignID}
+	case s.CreatorID != nil:
+		return alias + ".link_id IN (SELECT id FROM short_links WHERE creator_id = ?)", []any{*s.CreatorID}
 	}
 	return "TRUE", nil
 }
@@ -57,6 +74,8 @@ func (s GrowthScope) attributions(alias string) (string, []any) {
 		return alias + ".link_id = ?", []any{*s.LinkID}
 	case s.CampaignID != nil:
 		return alias + ".campaign_id = ?", []any{*s.CampaignID}
+	case s.CreatorID != nil:
+		return alias + ".user_id IN (SELECT customer_id FROM creator_attributions WHERE creator_id = ?)", []any{*s.CreatorID}
 	}
 	return "(" + alias + ".link_id IS NOT NULL OR " + alias + ".campaign_id IS NOT NULL OR " + alias + ".utm_source <> '')", nil
 }
@@ -313,6 +332,13 @@ func (r *GormGrowthRepository) DeleteLink(ctx context.Context, id uuid.UUID) err
 
 func (r *GormGrowthRepository) ListLinks(ctx context.Context, f LinkFilter) ([]domain.ShortLink, error) {
 	q := database.Conn(ctx, r.db).Model(&domain.ShortLink{}).Where("parent_id IS NULL")
+	switch f.Creator {
+	case CreatorLinksOnly:
+		q = q.Where("creator_id IS NOT NULL")
+	case CreatorLinksInclude:
+	default:
+		q = q.Where("creator_id IS NULL")
+	}
 	if f.CampaignID != nil {
 		q = q.Where("campaign_id = ?", *f.CampaignID)
 	}
@@ -623,6 +649,8 @@ func (r *GormGrowthRepository) ByLink(ctx context.Context, scope GrowthScope, fr
 		lw, largs = "l.id = ?", []any{*scope.LinkID}
 	case scope.CampaignID != nil:
 		lw, largs = "l.campaign_id = ?", []any{*scope.CampaignID}
+	case scope.CreatorID != nil:
+		lw, largs = "l.creator_id = ?", []any{*scope.CreatorID}
 	}
 	// Arguments in placeholder order: clicks, unique clicks, purchases
 	// (currency first), sign-ups, link scope, limit.

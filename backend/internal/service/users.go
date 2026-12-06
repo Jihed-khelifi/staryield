@@ -92,6 +92,8 @@ type UserView struct {
 	// EmailVerification is the open verification link of an unverified
 	// address (null when verified or when no link is waiting in the inbox).
 	EmailVerification *PendingVerification `json:"email_verification"`
+	// Creator is present for a creator partner who accepted the invitation.
+	Creator *CreatorMe `json:"creator,omitempty"`
 }
 
 // ProfileUpdate is a partial profile update (nil fields are unchanged).
@@ -140,6 +142,8 @@ type UserService struct {
 	// unverified address (growth: e-mail verification; see
 	// SetVerificationLookup).
 	pendingVerification func(ctx context.Context, userID uuid.UUID) (*PendingVerification, error)
+	// creatorLookup fills GET /me's creator block (SetCreatorLookup).
+	creatorLookup func(ctx context.Context, userID uuid.UUID) *CreatorMe
 }
 
 // NewUserService wires the user service.
@@ -183,6 +187,9 @@ func (s *UserService) Me(ctx context.Context, userID uuid.UUID) (*UserView, erro
 		if view.EmailVerification, err = s.pendingVerification(ctx, userID); err != nil {
 			return nil, apperror.Internal(err)
 		}
+	}
+	if s.creatorLookup != nil && u.Role == domain.RoleClient {
+		view.Creator = s.creatorLookup(ctx, userID)
 	}
 	if w, err := s.wallets.Get(ctx, userID); err == nil {
 		wv := walletView(w)

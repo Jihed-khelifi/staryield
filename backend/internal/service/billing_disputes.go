@@ -314,6 +314,19 @@ func (s *BillingService) afterDispute(ctx context.Context, t *domain.PaymentTran
 	if eff.wallet != nil {
 		warnErr(dctx, "billing: publish wallet", s.events.Publish(dctx, realtime.EventWalletUpdated, walletView(eff.wallet), d.UserID))
 	}
+	// Creator program: a chargeback that took effect claws the commission back; a won one restores it.
+	if t.CreditPurchaseID != nil {
+		ev := PaymentReversal{PurchaseID: *t.CreditPurchaseID, TransactionID: t.ID, EventID: d.ID.String(), AmountCents: d.AmountCents,
+			At: s.clock.Now()}
+		if eff.opened {
+			ev.Kind = ReversalDispute
+			s.reversals.fire(dctx, ev)
+		}
+		if eff.won {
+			ev.Kind = ReversalDisputeWon
+			s.reversals.fire(dctx, ev)
+		}
+	}
 	if sub := eff.canceled; sub != nil {
 		s.notify.Notify(dctx, NotificationSpec{Kind: NotifySubscriptionCanceled, Data: map[string]any{"subscription_id": sub.ID,
 			"reason": "dispute"}, Link: "/profile/settings"}, sub.UserID)

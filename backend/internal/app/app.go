@@ -456,7 +456,8 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	// revisions 3.0: site settings. Promo banners, sign-up offer and free
 	// mode: cached in-process and in Redis, invalidated on every instance
 	// through Pub/Sub. Registration and chat requests read it through hooks.
-	siteSvc := service.NewSiteService(service.SiteDeps{Tx: txm, Repo: repository.NewSiteRepository(db), Cache: kv,
+	creatorRepo := repository.NewCreatorRepository(db) // creator program: also validates the program's milestone set
+	siteSvc := service.NewSiteService(service.SiteDeps{Tx: txm, Repo: repository.NewSiteRepository(db), Cache: kv, MilestoneSets: creatorRepo,
 		Bus: cache.NewRedisBus(rdb, prefix), Audit: audit, Clock: clk, Log: log.With(zap.String("component", "site")),
 		HoldStats: chatRepo, // revisions 6.0 (§26.1)
 		Cfg: service.SiteSettings{AllowedHosts: cfg.Links.AllowedHosts, SignupFallbackMinutes: cfg.Billing.SignupFreeMinutes,
@@ -628,6 +629,23 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	services.Referrals = referralSvc
 	// --- end growth: referrals ---
 
+	// --- creator program ---
+	// Settled purchases of bound customers earn commission; refunds and
+	// disputes claw it back (observers fire after commit). The sy_cr cookie
+	// is signed with the CSRF secret. Erasure and export hooks below.
+	creatorSvc := service.NewCreatorService(service.CreatorDeps{Tx: txm, Repo: creatorRepo, Users: users, Audit: audit, Growth: growthSvc,
+		Site: siteSvc, Wallet: walletSvc, SignupFreeMinutes: siteSvc.SignupFreeMinutes, Program: siteSvc.CreatorProgram, Mail: mailSvc,
+		Notifier: dispatcher, Events: publisher, Tracker: track, Clock: clk,
+		Signals: service.NewAttributionSignals(creatorRepo, cfg.Analytics.IPHashSecret),
+		Cfg:     service.CreatorSettings{FrontendURL: cfg.App.FrontendURL, CookieSecret: cfg.Security.CSRFSecret, IPHashSecret: cfg.Analytics.IPHashSecret}})
+	creditSvc.OnPurchaseSettled(creatorSvc.OnPurchaseSettled)
+	billingSvc.OnPaymentReversal(creatorSvc.OnPaymentReversal)
+	eraser.AddPurger(creatorSvc)
+	userSvc.SetCreatorLookup(creatorSvc.CreatorOf)
+	chatSvc.SetPartnerLookup(creatorSvc.IsActivePartner)
+	services.Creators = creatorSvc
+	// --- end creator program ---
+
 	// --- growth: lifecycle and onboarding ---
 	lifecycleSvc := service.NewLifecycleService(service.LifecycleDeps{Tx: txm, Repo: repository.NewLifecycleRepository(db),
 		Site: repository.NewSiteRepository(db), Contacts: repository.NewContactRepository(db), Audit: audit, Notifier: dispatcher,
@@ -751,6 +769,10 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 		worker.Job{Name: service.ReferralGrantJob, Every: time.Minute, Wake: referralSvc.Wake(), Run: referralSvc.RunGrants},
 		worker.Job{Name: service.ReferralSweepJob, Every: 5 * time.Minute, Run: referralSvc.RunSweep})
 	// --- end growth jobs: referrals ---
+
+	// --- creator program job (phase 2 adds fraud checks, tax reminders, booking expiry as steps) ---
+	scheduler.WithJobs(worker.Job{Name: service.CreatorMaintenanceJob, Every: 15 * time.Minute, Run: creatorSvc.Maintain})
+	// --- end creator program job ---
 
 	// --- growth jobs: lifecycle and onboarding ---
 	scheduler.WithJobs(worker.Job{Name: service.LifecycleJob, Every: 5 * time.Minute, Run: lifecycleSvc.RunDue})

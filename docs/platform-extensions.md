@@ -839,6 +839,9 @@ at `/_dev/storage/{avatars,advisors}/…` so uploaded images display locally
 (set `R2_ADVISOR_IMAGE_PUBLIC_URL=http://localhost:8080/_dev/storage/advisors`).
 Never enabled in production and never for the private chat bucket.
 
+Creator partner program: no new environment variables. Its endpoints, rules and conventions are specified in
+[`creator-program.md`](creator-program.md) (public `/r/:slug[/:post]`, `sy_cr` cookie, `/me/creator*`, `/admin/creators*`).
+
 ---
 
 ## 12. Billing: Premium Membership, saved cards, payments

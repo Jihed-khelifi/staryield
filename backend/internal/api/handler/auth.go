@@ -66,7 +66,7 @@ func (h *Handler) Register(c echo.Context) error {
 	if err != nil {
 		return err
 	}
-	h.afterSignup(c.Request().Context(), res.UserID, req.Locale, req.Attribution)
+	h.afterSignup(c.Request().Context(), c.Request(), res.UserID, req.Locale, req.Attribution)
 	return h.session(c, res, http.StatusCreated)
 }
 

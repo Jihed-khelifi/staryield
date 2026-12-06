@@ -168,6 +168,11 @@ func NewRouter(d Deps) *echo.Echo {
 	}
 	// Marketing short links (recorded, then redirected to the landing page).
 	e.GET("/l/:code", h.ShortLink, mw.RateLimit(limiter, rule("links", cfg.RateLimit.Ingest, scale), mw.ByIP, true))
+	// --- creator program: public creator links (click, sy_cr cookie, redirect) ---
+	creatorLinkRL := mw.RateLimit(limiter, rule("links", cfg.RateLimit.Ingest, scale), mw.ByIP, true)
+	e.GET("/r/:slug", h.CreatorLink, creatorLinkRL)
+	e.GET("/r/:slug/:post", h.CreatorLink, creatorLinkRL)
+	// --- end creator program: public creator links ---
 
 	v1 := e.Group("/api/v1")
 	optional := mw.Authenticate(d.Auth, d.Cookies, false)
@@ -317,6 +322,19 @@ func NewRouter(d Deps) *echo.Echo {
 	verifyResendRL := mw.RateLimit(limiter, rule("email_verification", config.Rule{Rate: 5, Period: time.Hour, Burst: 5}, scale), mw.ByUserOrIP, false)
 	me.POST("/email/verification", h.ResendEmailVerification, verifyResendRL)
 	// --- end growth: e-mail verification ---
+
+	// --- creator program: portal (docs/creator-program.md §5) ---
+	// Not behind ageGate (the partner portal is business data, no live chat);
+	// the invitation landing works signed out.
+	v1.GET("/me/creator/invite", h.CreatorInviteInfo, optional)
+	me.POST("/creator/accept", h.AcceptCreatorInvite, client, writeRL)
+	me.GET("/creator", h.MyCreator, client)
+	me.GET("/creator/links", h.MyCreatorLinks, client)
+	me.POST("/creator/links", h.CreateMyCreatorLink, client, writeRL)
+	me.GET("/creator/ledger", h.MyCreatorLedger, client)
+	// A typed creator code grants chat minutes: age gated like other client writes.
+	me.POST("/creator-code", h.ApplyCreatorCode, client, ageGate, writeRL)
+	// --- end creator program: portal ---
 
 	// --- growth: referrals ---
 	// The invite link and counters of a client. Not behind ageGate: it reads
@@ -735,6 +753,37 @@ func NewRouter(d Deps) *echo.Echo {
 
 	// --- growth admin: e-mail verification ---
 	// --- end growth admin: e-mail verification ---
+
+	// --- creator program admin (docs/creator-program.md §4) ---
+	ad.GET("/creators", h.AdminCreators)
+	ad.GET("/creators/summary", h.AdminCreatorSummary)
+	ad.GET("/creators/code-check", h.AdminCreatorCodeCheck)
+	ad.GET("/creators/suggest", h.AdminCreatorSuggest)
+	ad.GET("/creators/settings", h.AdminCreatorSettings)
+	ad.PUT("/creators/settings", h.AdminUpdateCreatorSettings, stepUp, adminRL)
+	ad.POST("/creators", h.AdminInviteCreator, adminRL)
+	ad.GET("/creators/:id", h.AdminCreator)
+	ad.GET("/creators/:id/report", h.AdminCreatorReport)
+	ad.GET("/creators/:id/ledger", h.AdminCreatorLedger)
+	ad.POST("/creators/:id/adjustments", h.AdminAdjustCreator, stepUp, adminRL)
+	ad.POST("/creators/:id/terms", h.AdminCreatorTerms, stepUp, adminRL)
+	ad.GET("/creators/:id/customers", h.AdminCreatorCustomers)
+	ad.GET("/creators/:id/content", h.AdminCreatorContent)
+	ad.POST("/creators/:id/pause", h.AdminPauseCreator, stepUp, adminRL)
+	ad.POST("/creators/:id/resume", h.AdminResumeCreator, stepUp, adminRL)
+	ad.POST("/creators/:id/end", h.AdminEndCreator, stepUp, adminRL)
+	ad.POST("/creators/:id/regenerate-code", h.AdminRegenerateCreatorCode, stepUp, adminRL)
+	ad.POST("/creator-codes/:id/deactivate", h.AdminDeactivateCreatorCode, stepUp, adminRL)
+	ad.POST("/creators/:id/resend-invite", h.AdminResendCreatorInvite, adminRL)
+	ad.GET("/creators/:id/flags", h.AdminCreatorFlags)
+	ad.POST("/creators/:id/flags", h.AdminOpenCreatorFlag, stepUp, adminRL)
+	ad.GET("/creator-flags", h.AdminCreatorFlagsAll)
+	ad.POST("/creator-flags/:id/resolve", h.AdminResolveCreatorFlag, stepUp, adminRL)
+	ad.GET("/creator-milestone-sets", h.AdminCreatorMilestoneSets)
+	ad.POST("/creator-milestone-sets", h.AdminCreateCreatorMilestoneSet, stepUp, adminRL)
+	ad.PUT("/creator-milestone-sets/:id", h.AdminUpdateCreatorMilestoneSet, stepUp, adminRL)
+	ad.DELETE("/creator-milestone-sets/:id", h.AdminDeleteCreatorMilestoneSet, stepUp, adminRL)
+	// --- end creator program admin ---
 
 	// --- growth admin: referrals ---
 	// Reads are open to every admin; decisions and settings need a

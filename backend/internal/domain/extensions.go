@@ -170,8 +170,12 @@ type ShortLink struct {
 	// ParentID is the platform link a page link belongs to (nil on a platform
 	// link); PageKey is the PublicPages key a page link points at ("" on a
 	// platform link).
-	ParentID  *uuid.UUID `gorm:"type:uuid"`
-	PageKey   string     `gorm:"not null"`
+	ParentID *uuid.UUID `gorm:"type:uuid"`
+	PageKey  string     `gorm:"not null"`
+	// CreatorID and PostSlug mark a creator-program link (/r/<slug>[/<post>]);
+	// the main link has an empty PostSlug.
+	CreatorID *uuid.UUID `gorm:"type:uuid"`
+	PostSlug  string     `gorm:"not null"`
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }

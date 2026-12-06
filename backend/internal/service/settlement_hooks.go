@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -131,4 +132,70 @@ func (s *BillingService) issueCreditNote(ctx context.Context, refundTransactionI
 		return nil
 	}
 	return ref
+}
+
+// PaymentReversalKind is what happened to a payment after it succeeded.
+type PaymentReversalKind string
+
+// Payment reversal kinds.
+const (
+	// ReversalRefund: a refund was booked.
+	ReversalRefund PaymentReversalKind = "refund"
+	// ReversalRefundFailed: a booked refund turned out failed (it is taken back out of the totals).
+	ReversalRefundFailed PaymentReversalKind = "refund_failed"
+	// ReversalDispute: a chargeback took effect.
+	ReversalDispute PaymentReversalKind = "dispute"
+	// ReversalDisputeWon: a chargeback was won (the money came back).
+	ReversalDisputeWon PaymentReversalKind = "dispute_won"
+)
+
+// PaymentReversal tells observers that money of a credit purchase went back to
+// the customer (or came back to us). EventID names the event for idempotency:
+// the refund transaction's id, the dispute's id, or the purchase's id for a
+// legacy refund. TransactionID is the original payment (uuid.Nil for a legacy refund).
+type PaymentReversal struct {
+	PurchaseID    uuid.UUID
+	TransactionID uuid.UUID
+	EventID       string
+	Kind          PaymentReversalKind
+	AmountCents   int64
+	At            time.Time
+}
+
+// PaymentReversalObserver is called after commit, with a detached context.
+// Observers must be quick, must not fail the caller and log their own errors.
+type PaymentReversalObserver func(ctx context.Context, ev PaymentReversal)
+
+// reversalHub holds the observers of payment reversals. BillingService owns
+// it; the legacy CreditService refund fires through its BillingService.
+type reversalHub struct{ observers []PaymentReversalObserver }
+
+// OnPaymentReversal registers an observer of refunds and disputes of credit purchases.
+func (s *BillingService) OnPaymentReversal(fn PaymentReversalObserver) {
+	s.reversals.observers = append(s.reversals.observers, fn)
+}
+
+func (h *reversalHub) fire(ctx context.Context, ev PaymentReversal) {
+	if h == nil || len(h.observers) == 0 {
+		return
+	}
+	dctx := database.Detach(ctx)
+	for _, fn := range h.observers {
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					logger.FromContext(dctx).Error("billing: payment reversal observer panicked", zap.Any("panic", r),
+						zap.String("purchase_id", ev.PurchaseID.String()))
+				}
+			}()
+			fn(dctx, ev)
+		}()
+	}
+}
+
+// paymentReversed tells the observers of a reversal the credit service booked itself (legacy refund).
+func (s *CreditService) paymentReversed(ctx context.Context, ev PaymentReversal) {
+	if s.billing != nil {
+		s.billing.reversals.fire(ctx, ev)
+	}
 }

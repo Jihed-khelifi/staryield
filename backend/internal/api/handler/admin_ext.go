@@ -424,8 +424,14 @@ func (h *Handler) AdminLinks(c echo.Context) error {
 	if err != nil {
 		return err
 	}
+	mode := repository.CreatorLinkMode(c.QueryParam("creator"))
+	switch mode {
+	case "", repository.CreatorLinksExclude, repository.CreatorLinksOnly, repository.CreatorLinksInclude:
+	default:
+		return apperror.Validation(map[string]string{"creator": "Use exclude, only or include."})
+	}
 	out, err := h.svc.Growth.Links(c.Request().Context(), repository.LinkFilter{CampaignID: campaignID, Query: c.QueryParam("q"),
-		Active: active, Limit: limit}, c.QueryParam("cursor"))
+		Active: active, Creator: mode, Limit: limit}, c.QueryParam("cursor"))
 	if err != nil {
 		return err
 	}

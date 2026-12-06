@@ -86,6 +86,8 @@ type BillingService struct {
 	invoiceLookup InvoiceLookup
 	// revisions 6.0 (§26.5): disputes, fraud warnings, the webhook log (payment_ops.go).
 	ops *paymentOps
+	// Observers of refunds and disputes of credit purchases (settlement_hooks.go).
+	reversals reversalHub
 }
 
 // BillingDeps are the billing service's collaborators.
