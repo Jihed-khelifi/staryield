@@ -22,9 +22,25 @@ const NotifyCreatorMilestone = "creator.milestone_reached"
 // builder and the web app add the locale).
 const creatorPortalLink = "/partners"
 
+// Notification kinds of phase 2.
+const (
+	NotifyCreatorPayoutSent    = "creator.payout_sent"
+	NotifyCreatorMonthlyReport = "creator.monthly_report"
+	NotifyCreatorTaxReminder   = "creator.tax_form_reminder"
+	NotifyCreatorTaxRejected   = "creator.tax_form_rejected"
+	NotifyBookingCreated       = "creator_booking.created"
+	NotifyBookingCancelled     = "creator_booking.cancelled"
+)
+
 func init() {
 	// In-app, push and account e-mail (the program's "milestone" switch gates the whole notification).
 	channelPolicies[NotifyCreatorMilestone] = ChannelPolicy{Email: true, Category: domain.EmailAccount, Push: true}
+	channelPolicies[NotifyCreatorPayoutSent] = ChannelPolicy{Email: true, Category: domain.EmailAccount, Push: true}
+	channelPolicies[NotifyCreatorTaxReminder] = ChannelPolicy{Email: true, Category: domain.EmailAccount, Push: true}
+	channelPolicies[NotifyCreatorTaxRejected] = ChannelPolicy{Email: true, Category: domain.EmailAccount, Push: true}
+	channelPolicies[NotifyCreatorMonthlyReport] = ChannelPolicy{Email: true, Category: domain.EmailNotification}
+	channelPolicies[NotifyBookingCreated] = ChannelPolicy{Email: true, Category: domain.EmailNotification, Push: true}
+	channelPolicies[NotifyBookingCancelled] = ChannelPolicy{Email: true, Category: domain.EmailNotification, Push: true}
 }
 
 // sendInvite e-mails the invitation (when the program's welcome e-mail is on).

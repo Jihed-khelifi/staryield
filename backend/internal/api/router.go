@@ -52,6 +52,7 @@ var uploadRoutes = map[string]bool{
 	// revisions 3.3: conversation-scoped chat images.
 	"/api/v1/chat/conversations/:id/attachments": true,
 	"/api/v1/psychic/photo":                      true, // advisor settings
+	"/api/v1/me/creator/tax-form":                true, // creator program: W-9 / W-8BEN
 }
 
 // CookieNamesFor returns cookie names, using the __Host-/__Secure- prefixes
@@ -332,6 +333,19 @@ func NewRouter(d Deps) *echo.Echo {
 	me.GET("/creator/links", h.MyCreatorLinks, client)
 	me.POST("/creator/links", h.CreateMyCreatorLink, client, writeRL)
 	me.GET("/creator/ledger", h.MyCreatorLedger, client)
+	// Phase 2: payouts, bank details, tax form. Bank details and the tax form
+	// have their own small budgets (they are sensitive and the upload is large).
+	taxUploadRL := mw.RateLimit(limiter, rule("creator_tax_form", config.Rule{Rate: 10, Period: time.Hour, Burst: 5}, scale), mw.ByUserOrIP, false)
+	me.GET("/creator/payouts", h.MyCreatorPayouts, client)
+	me.GET("/creator/payout-account", h.MyPayoutAccount, client)
+	me.PUT("/creator/payout-account", h.SaveMyPayoutAccount, client, writeRL)
+	me.POST("/creator/tax-form", h.UploadMyTaxForm, client, taxUploadRL)
+	// A booked reading is a live chat: every booking route is age gated.
+	me.GET("/creator/booking-options", h.MyBookingOptions, client, ageGate)
+	me.GET("/creator/bookings", h.MyBookings, client, ageGate)
+	me.POST("/creator/bookings", h.CreateMyBooking, client, ageGate, writeRL)
+	me.POST("/creator/bookings/:id/cancel", h.CancelMyBooking, client, ageGate, writeRL)
+	me.POST("/creator/bookings/:id/start", h.StartMyBooking, client, ageGate, writeRL)
 	// A typed creator code grants chat minutes: age gated like other client writes.
 	me.POST("/creator-code", h.ApplyCreatorCode, client, ageGate, writeRL)
 	// --- end creator program: portal ---
@@ -777,6 +791,18 @@ func NewRouter(d Deps) *echo.Echo {
 	ad.POST("/creators/:id/resend-invite", h.AdminResendCreatorInvite, adminRL)
 	ad.GET("/creators/:id/flags", h.AdminCreatorFlags)
 	ad.POST("/creators/:id/flags", h.AdminOpenCreatorFlag, stepUp, adminRL)
+	ad.GET("/creators/:id/payouts", h.AdminCreatorPayouts)
+	ad.POST("/creators/:id/payouts", h.AdminPayCreatorNow, stepUp, adminRL)
+	ad.GET("/creator-payouts", h.AdminCreatorPayoutsAll)
+	ad.POST("/creator-payouts/:id/mark-paid", h.AdminMarkCreatorPayoutPaid, stepUp, adminRL)
+	ad.POST("/creator-payouts/:id/cancel", h.AdminCancelCreatorPayout, stepUp, adminRL)
+	ad.POST("/creator-payouts/:id/retry", h.AdminRetryCreatorPayout, stepUp, adminRL)
+	ad.POST("/creators/:id/tax-reminder", h.AdminCreatorTaxReminder, adminRL)
+	ad.GET("/creators/:id/tax-forms/:formId/file", h.AdminCreatorTaxFormFile, stepUp, adminRL)
+	ad.POST("/creators/:id/tax-forms/:formId/review", h.AdminReviewCreatorTaxForm, stepUp, adminRL)
+	ad.PUT("/creators/:id/tax-status", h.AdminSetCreatorTaxStatus, stepUp, adminRL)
+	ad.GET("/creators/:id/payout-account", h.AdminCreatorPayoutAccount, stepUp, adminRL)
+	ad.PUT("/creators/:id/payout-account/provider", h.AdminLinkCreatorRecipient, stepUp, adminRL)
 	ad.GET("/creator-flags", h.AdminCreatorFlagsAll)
 	ad.POST("/creator-flags/:id/resolve", h.AdminResolveCreatorFlag, stepUp, adminRL)
 	ad.GET("/creator-milestone-sets", h.AdminCreatorMilestoneSets)

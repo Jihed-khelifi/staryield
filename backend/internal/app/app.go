@@ -30,6 +30,7 @@ import (
 	"github.com/Jihed-khelifi/staryield/backend/internal/oidc"
 	"github.com/Jihed-khelifi/staryield/backend/internal/payment"
 	"github.com/Jihed-khelifi/staryield/backend/internal/payment/stripepay"
+	"github.com/Jihed-khelifi/staryield/backend/internal/payout"
 	"github.com/Jihed-khelifi/staryield/backend/internal/push"
 	"github.com/Jihed-khelifi/staryield/backend/internal/ratelimit"
 	"github.com/Jihed-khelifi/staryield/backend/internal/realtime"
@@ -635,7 +636,9 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	// is signed with the CSRF secret. Erasure and export hooks below.
 	creatorSvc := service.NewCreatorService(service.CreatorDeps{Tx: txm, Repo: creatorRepo, Users: users, Audit: audit, Growth: growthSvc,
 		Site: siteSvc, Wallet: walletSvc, SignupFreeMinutes: siteSvc.SignupFreeMinutes, Program: siteSvc.CreatorProgram, Mail: mailSvc,
-		Notifier: dispatcher, Events: publisher, Tracker: track, Clock: clk,
+		Notifier: dispatcher, Events: publisher, Tracker: track, Clock: clk, Sealer: sealer, Files: chatStore, Psychics: psychics, Chat: chatSvc,
+		Payouts: payout.NewRegistry(payout.ManualProvider{}, payout.NewMercury(payout.MercuryOptions{Token: cfg.Mercury.APIToken, AccountID: cfg.Mercury.AccountID,
+			BaseURL: cfg.Mercury.BaseURL, Timeout: cfg.Mercury.Timeout})),
 		Signals: service.NewAttributionSignals(creatorRepo, cfg.Analytics.IPHashSecret),
 		Cfg:     service.CreatorSettings{FrontendURL: cfg.App.FrontendURL, CookieSecret: cfg.Security.CSRFSecret, IPHashSecret: cfg.Analytics.IPHashSecret}})
 	creditSvc.OnPurchaseSettled(creatorSvc.OnPurchaseSettled)
@@ -643,6 +646,15 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	eraser.AddPurger(creatorSvc)
 	userSvc.SetCreatorLookup(creatorSvc.CreatorOf)
 	chatSvc.SetPartnerLookup(creatorSvc.IsActivePartner)
+	chatSvc.SetPartnerReadings(creatorSvc.PartnerReadings())
+	chatSvc.OnSessionSettled(creatorSvc.OnSessionSettled)
+	// Phase 2 steps of the maintenance job, after approvals and milestones.
+	for _, step := range []service.CreatorMaintenanceStep{
+		{Name: "farming", Run: creatorSvc.CheckFarming}, {Name: "refund_spikes", Run: creatorSvc.CheckRefundSpikes},
+		{Name: "code_leak", Run: creatorSvc.CheckCodeLeak}, {Name: "expire_bookings", Run: creatorSvc.ExpireBookings},
+		{Name: "tax_reminders", Run: creatorSvc.SendTaxReminders}, {Name: "tax_retention", Run: creatorSvc.PurgeExpiredTaxForms}} {
+		creatorSvc.AddMaintenanceStep(step)
+	}
 	services.Creators = creatorSvc
 	// --- end creator program ---
 
@@ -771,7 +783,8 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	// --- end growth jobs: referrals ---
 
 	// --- creator program job (phase 2 adds fraud checks, tax reminders, booking expiry as steps) ---
-	scheduler.WithJobs(worker.Job{Name: service.CreatorMaintenanceJob, Every: 15 * time.Minute, Run: creatorSvc.Maintain})
+	scheduler.WithJobs(worker.Job{Name: service.CreatorMaintenanceJob, Every: 15 * time.Minute, Run: creatorSvc.Maintain},
+		worker.Job{Name: service.CreatorPayoutsJob, Every: time.Hour, Run: creatorSvc.RunPayouts})
 	// --- end creator program job ---
 
 	// --- growth jobs: lifecycle and onboarding ---

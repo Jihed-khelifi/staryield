@@ -122,11 +122,10 @@ type portalMilestones struct {
 }
 
 type portalCredits struct {
-	Granted int `json:"granted"`
-	Used    int `json:"used"`
-	Left    int `json:"left"`
-	// NextBooking is filled by phase 2 (bookings).
-	NextBooking any `json:"next_booking,omitempty"`
+	Granted     int                 `json:"granted"`
+	Used        int                 `json:"used"`
+	Left        int                 `json:"left"`
+	NextBooking *CreatorBookingView `json:"next_booking,omitempty"`
 }
 
 type portalHelp struct {
@@ -512,6 +511,9 @@ func (s *CreatorService) dashboard(ctx context.Context, c *domain.Creator, rng s
 		}
 	}
 	d.Milestone = portalMilestoneState(set, awards, approvedNet)
+	if d.Credits.NextBooking, err = s.nextBookingView(ctx, c); err != nil {
+		return nil, err
+	}
 	return d, nil
 }
 

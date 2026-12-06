@@ -392,7 +392,7 @@ func (r *GormReportRepository) SponsoredUsage(ctx context.Context, from, to time
 	var u SponsoredUsage
 	err := database.Conn(ctx, r.db).Raw(`SELECT count(*) AS sessions, COALESCE(sum(sponsored_minutes), 0) AS minutes,
 		COALESCE(sum(sponsored_credits), 0) AS credits
-		FROM chat_sessions WHERE sponsored AND sponsored_minutes > 0 AND requested_at >= ? AND requested_at < ?`, from, to).Scan(&u).Error
+		FROM chat_sessions WHERE sponsored AND creator_booking_id IS NULL AND sponsored_minutes > 0 AND requested_at >= ? AND requested_at < ?`, from, to).Scan(&u).Error
 	return u, err
 }
 

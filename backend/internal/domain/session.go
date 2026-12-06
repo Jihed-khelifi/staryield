@@ -43,6 +43,9 @@ const (
 	EndCancelled        EndReason = "cancelled"
 	// EndHoldExpired: the hold ran out without a top-up (revisions 6.0, §26.1).
 	EndHoldExpired EndReason = "hold_expired"
+	// EndPartnerMinutes: a partner reading used up its booked duration or the
+	// creator's partner minutes (creator program, docs/creator-program.md §1).
+	EndPartnerMinutes EndReason = "partner_minutes"
 )
 
 // sessionTransitions encodes the state diagram. Extensions beyond the spec:
@@ -141,6 +144,10 @@ type Session struct {
 	// only while Held); LastHoldID is the reading's newest hold.
 	HoldExpiresAt *time.Time
 	LastHoldID    *uuid.UUID `gorm:"type:uuid"`
+
+	// CreatorBookingID marks a partner reading (creator program): a sponsored
+	// session whose minutes come out of the creator's partner minutes.
+	CreatorBookingID *uuid.UUID `gorm:"type:uuid"`
 }
 
 func (Session) TableName() string { return "chat_sessions" }

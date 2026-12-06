@@ -338,6 +338,9 @@ func (s *CreatorService) providerAvailable(provider string) bool {
 	if s.d.ProviderAvailable != nil {
 		return s.d.ProviderAvailable(provider)
 	}
+	if s.d.Payouts != nil {
+		return s.d.Payouts.Available(provider)
+	}
 	return provider == PayoutProviderManual
 }
 
@@ -378,8 +381,11 @@ func maskRef(ref string) string {
 
 // adminLines builds ledger lines for the admin (masked refs, customer initials).
 func (s *CreatorService) adminLines(ctx context.Context, es []domain.CreatorLedgerEntry) ([]CreatorLedgerLine, error) {
-	purchases, custs := []uuid.UUID{}, []uuid.UUID{}
+	purchases, custs, lineIDs := []uuid.UUID{}, []uuid.UUID{}, []uuid.UUID{}
 	for _, e := range es {
+		if e.Status == domain.LineApproved || e.Status == domain.LinePaid {
+			lineIDs = append(lineIDs, e.ID)
+		}
 		if e.PurchaseID != nil {
 			purchases = append(purchases, *e.PurchaseID)
 		}
@@ -395,6 +401,10 @@ func (s *CreatorService) adminLines(ctx context.Context, es []domain.CreatorLedg
 	if err != nil {
 		return nil, err
 	}
+	payouts, err := s.payoutRefs(ctx, lineIDs)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]CreatorLedgerLine, len(es))
 	for i, e := range es {
 		l := CreatorLedgerLine{ID: e.ID, Type: e.Type, Status: e.Status, CreatedAt: e.CreatedAt, ApproveAfter: e.ApproveAfter, ApprovedAt: e.ApprovedAt,
@@ -405,6 +415,7 @@ func (s *CreatorService) adminLines(ctx context.Context, es []domain.CreatorLedg
 		if e.CustomerID != nil {
 			l.Customer = initials(names[*e.CustomerID])
 		}
+		l.Payout = payouts[e.ID]
 		out[i] = l
 	}
 	return out, nil
@@ -830,4 +841,27 @@ func (s *CreatorService) UpdateSettings(ctx context.Context, in CreatorProgramIn
 		return nil, err
 	}
 	return s.Settings(ctx)
+}
+
+// payoutRefs finds the payouts of ledger lines (two reads for a whole page).
+func (s *CreatorService) payoutRefs(ctx context.Context, lineIDs []uuid.UUID) (map[uuid.UUID]*CreatorLedgerPayoutRef, error) {
+	out := map[uuid.UUID]*CreatorLedgerPayoutRef{}
+	links, err := s.d.Repo.LinePayouts(ctx, lineIDs)
+	if err != nil || len(links) == 0 {
+		return out, err
+	}
+	ids := make([]uuid.UUID, 0, len(links))
+	for _, pid := range links {
+		ids = append(ids, pid)
+	}
+	payouts, err := s.d.Repo.PayoutsByID(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for line, pid := range links {
+		if p, ok := payouts[pid]; ok {
+			out[line] = &CreatorLedgerPayoutRef{ID: p.ID, Period: p.Period, Status: p.Status}
+		}
+	}
+	return out, nil
 }

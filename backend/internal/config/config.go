@@ -64,6 +64,8 @@ type Config struct {
 	Refunds RefundsConfig `env:"refunds"`
 	// revisions 6.0: Stripe card payments (§26.5)
 	Stripe StripeConfig `env:"stripe"`
+	// creator program: payouts through Mercury
+	Mercury MercuryConfig `env:"mercury"`
 }
 
 // AppConfig holds process-wide identity settings.
@@ -624,7 +626,8 @@ func defaults() Config {
 		// revisions 5.0: refund requests (§24.4)
 		Refunds: RefundsConfig{WindowDays: RefundWindowDefaultDays, RequestsEnabled: true},
 		// revisions 6.0: Stripe card payments (§26.5)
-		Stripe: StripeConfig{Timeout: 20 * time.Second},
+		Stripe:  StripeConfig{Timeout: 20 * time.Second},
+		Mercury: MercuryConfig{Timeout: 20 * time.Second},
 	}
 }
 
@@ -983,6 +986,7 @@ func (c *Config) Validate() error {
 	c.validateRefunds(add)
 	c.validateStatementDescriptor(add) // revisions 5.1
 	c.validateStripe(add)              // revisions 6.0 (§26.5)
+	c.validateMercury(add)             // creator program: payouts
 
 	if c.IsProduction() {
 		// revisions 5.0: 18+ age gate (§24.6): the legal floor is not configurable.

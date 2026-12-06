@@ -35,6 +35,7 @@ type CreatorStore interface {
 	CreatorLedgerRepository
 	CreatorAdminRepository
 	CreatorPortalRepository
+	CreatorPayoutRepository
 }
 
 // CreatorRepository covers creators, terms, codes, attributions and links.
