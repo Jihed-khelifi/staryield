@@ -31,10 +31,13 @@ type creatorWorld struct {
 	created []service.AdminCreator
 }
 
-func newCreatorWorld(t *testing.T) *creatorWorld {
+func newCreatorWorld(t *testing.T) *creatorWorld { return newCreatorWorldWith(t) }
+
+// newCreatorWorldWith is newCreatorWorld with extra configuration (a fake Mercury, ...).
+func newCreatorWorldWith(t *testing.T, opts ...option) *creatorWorld {
 	t.Helper()
 	proc := payment.NewSandboxProcessor()
-	e := newEnvWithProcessor(t, proc, withSignupBonus(0))
+	e := newEnvWithProcessor(t, proc, append([]option{withSignupBonus(0)}, opts...)...)
 	e.ensurePacks()
 	e.disableSignupTrial()
 	w := &creatorWorld{e: e, proc: proc, admin: e.createAdmin()}

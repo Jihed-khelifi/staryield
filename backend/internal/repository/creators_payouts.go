@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -424,18 +425,24 @@ func (r *GormCreatorRepository) LockPayableLines(ctx context.Context, creatorIDs
 }
 
 // linkChunk bounds the rows of one LinkLines statement (two parameters each).
-const linkChunk = 10000
+const linkChunk = 10000 // 20 000 parameters, below the protocol limit of 65 535
 
 // LinkLines implements CreatorPayoutRepository.
 func (r *GormCreatorRepository) LinkLines(ctx context.Context, links map[uuid.UUID]uuid.UUID) error {
-	rows := make([][]any, 0, len(links))
+	type pair struct{ line, payout uuid.UUID }
+	pairs := make([]pair, 0, len(links))
 	for line, payout := range links {
-		rows = append(rows, []any{line.String(), payout.String()})
+		pairs = append(pairs, pair{line, payout})
 	}
-	for start := 0; start < len(rows); start += linkChunk {
-		chunk := rows[start:min(start+linkChunk, len(rows))]
-		if err := r.conn(ctx).Exec(`UPDATE creator_ledger l SET payout_id = v.pid::uuid
-			FROM (VALUES ?) AS v(id, pid) WHERE l.id = v.id::uuid AND l.status = 'approved' AND l.payout_id IS NULL`, chunk).Error; err != nil {
+	for start := 0; start < len(pairs); start += linkChunk {
+		chunk := pairs[start:min(start+linkChunk, len(pairs))]
+		args := make([]any, 0, len(chunk)*2)
+		for _, p := range chunk {
+			args = append(args, p.line, p.payout)
+		}
+		values := strings.TrimSuffix(strings.Repeat("(?::uuid, ?::uuid),", len(chunk)), ",")
+		if err := r.conn(ctx).Exec(`UPDATE creator_ledger l SET payout_id = v.pid FROM (VALUES `+values+`) AS v(id, pid)
+			WHERE l.id = v.id AND l.status = 'approved' AND l.payout_id IS NULL`, args...).Error; err != nil {
 			return err
 		}
 	}
