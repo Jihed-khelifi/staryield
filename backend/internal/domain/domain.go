@@ -294,6 +294,10 @@ type Psychic struct {
 	FeaturedRank    int          `gorm:"not null"`
 	ImageKey        string       `gorm:"not null"`
 	RatingSum       float64      `gorm:"not null"`
+	// CommissionPercent is the platform's cut (0..100) of every credit this
+	// advisor earns; the advisor keeps the rest (admin-set, snapshotted on
+	// sessions, orders and holds when they are created).
+	CommissionPercent int `gorm:"not null"`
 	// PhoneSealed is the advisor's phone number sealed with security.Sealer
 	// (never returned to clients).
 	PhoneSealed string `gorm:"not null"`
@@ -603,14 +607,18 @@ type Earning struct {
 
 func (Earning) TableName() string { return "psychic_earnings" }
 
+// ShareOfCommission is the advisor's share (percent) for a platform
+// commission percent: what psychic_earnings.share_percent records.
+func ShareOfCommission(commissionPercent int) int { return 100 - commissionPercent }
+
 // SplitEarnings divides gross credits between psychic (net) and platform
-// (commission). The psychic share is rounded down so the platform never pays
-// out more than was charged.
-func SplitEarnings(gross int64, sharePercent int) (net, commission int64) {
+// (commission) for the given platform commission percent. The psychic share
+// is rounded down so the platform never pays out more than was charged.
+func SplitEarnings(gross int64, commissionPercent int) (net, commission int64) {
 	if gross <= 0 {
 		return 0, 0
 	}
-	net = gross * int64(sharePercent) / 100
+	net = gross * int64(ShareOfCommission(commissionPercent)) / 100
 	return net, gross - net
 }
 

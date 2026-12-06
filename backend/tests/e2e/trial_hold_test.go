@@ -911,7 +911,7 @@ func TestRevealChargesOnceAndPaysTheAdvisor(t *testing.T) {
 	if err := e.app.DB.First(&earning, "source_type = ? AND source_id = ?", domain.EarningChatHoldReveal, holdID).Error; err != nil {
 		t.Fatalf("earning: %v", err)
 	}
-	net, commission := domain.SplitEarnings(holdRate, e.app.Config.Billing.PsychicSharePercent)
+	net, commission := domain.SplitEarnings(holdRate, e.app.Config.Billing.DefaultCommissionPercent)
 	if earning.PsychicID != h.advisor.user.ID || earning.GrossCredits != holdRate || earning.NetCredits != net || earning.CommissionCredits != commission ||
 		earning.EntryKind != domain.EarningKindEarning {
 		t.Fatalf("earning: %+v (net %d commission %d)", earning, net, commission)

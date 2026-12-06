@@ -30,7 +30,6 @@ type ChatSettings struct {
 	MaxMessageLength  int
 	HistoryPageSize   int
 	LowBalanceMinutes int
-	SharePercent      int // psychic share of gross credits (BR-08)
 	// PayoutCentsPerCredit and Currency express live advisor earnings in
 	// money (the chat header); 0 leaves the amount out.
 	PayoutCentsPerCredit int64
@@ -202,7 +201,7 @@ func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, ps
 	now := c.clock.Now()
 	s := &domain.Session{
 		ID: domain.NewID(), ClientID: clientID, PsychicID: psychic.UserID, Status: domain.SessionRequested,
-		RatePerMinute: rate, ListRatePerMinute: psychic.RatePerMinute, DiscountBps: discount, RequestKey: requestKey, RequestedAt: now,
+		RatePerMinute: rate, ListRatePerMinute: psychic.RatePerMinute, DiscountBps: discount, CommissionPercent: psychic.CommissionPercent, RequestKey: requestKey, RequestedAt: now,
 		Sponsored: sponsored, // revisions 3.0: site settings
 		ExpiresAt: now.Add(c.cfg.RequestTimeout), CreatedAt: now, UpdatedAt: now,
 	}
@@ -676,7 +675,7 @@ func (c *ChatService) finishMinuteLocked(ctx context.Context, s *domain.Session,
 		}
 		// The advisor's live earnings so far (same values as the session
 		// view), so the chat header stays current without a refetch.
-		earned, _ := domain.SplitEarnings(snapshot.AdvisorGross(), c.cfg.SharePercent)
+		earned, _ := domain.SplitEarnings(snapshot.AdvisorGross(), snapshot.CommissionPercent)
 		psychicPayload["psychic_earnings"] = earned
 		if c.cfg.PayoutCentsPerCredit > 0 {
 			psychicPayload["psychic_earnings_cents"], psychicPayload["currency"] = earned*c.cfg.PayoutCentsPerCredit, c.cfg.Currency
@@ -801,12 +800,12 @@ func (c *ChatService) settle(ctx context.Context, sessionID uuid.UUID) (*domain.
 			return nil
 		}
 		gross := s.AdvisorGross()
-		net, commission := domain.SplitEarnings(gross, c.cfg.SharePercent)
+		net, commission := domain.SplitEarnings(gross, s.CommissionPercent)
 		if gross > 0 {
 			if err := c.earnings.Create(ctx, &domain.Earning{
 				ID: domain.NewID(), PsychicID: s.PsychicID, SourceType: domain.EarningChatSession, SourceID: s.ID,
 				EntryKind: domain.EarningKindEarning, GrossCredits: gross, CommissionCredits: commission,
-				NetCredits: net, SharePercent: c.cfg.SharePercent, CreatedAt: c.clock.Now(),
+				NetCredits: net, SharePercent: domain.ShareOfCommission(s.CommissionPercent), CreatedAt: c.clock.Now(),
 			}); err != nil && !errors.Is(err, repository.ErrDuplicate) {
 				return err
 			}
