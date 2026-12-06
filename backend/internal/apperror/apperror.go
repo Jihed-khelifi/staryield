@@ -42,7 +42,8 @@ const (
 	CodeFeatureUnavailable  Code = "feature_unavailable"
 	CodeLimitReached        Code = "limit_reached"
 	CodeAdvisorAvailable    Code = "advisor_available"
-	CodeReportExists        Code = "report_exists" // revisions 3.1: conversation reports
+	CodeReportExists        Code = "report_exists"          // revisions 3.1: conversation reports
+	CodeLinkManagedByParent Code = "link_managed_by_parent" // a page link is edited through its platform link
 	CodeInternal            Code = "internal_error"
 )
 

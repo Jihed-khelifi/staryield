@@ -121,7 +121,7 @@ func TestProcessImageSanitisesAndResizes(t *testing.T) {
 }
 
 func newGrowthForTest() *GrowthService {
-	return NewGrowthService(nil, nil, nil, clock.Real{}, GrowthSettings{FrontendURL: "https://staryield.net",
+	return NewGrowthService(nil, nil, nil, nil, clock.Real{}, GrowthSettings{FrontendURL: "https://staryield.net",
 		PublicBaseURL: "https://staryield.net/go", AllowedHosts: []string{"blog.staryield.net"}, Currency: "USD"})
 }
 
