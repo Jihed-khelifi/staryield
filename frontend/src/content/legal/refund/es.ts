@@ -8,9 +8,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-11-25",
-    "effective": "2026-11-25",
-    "lastUpdated": "2026-11-25",
+    "version": "2026-12-06",
+    "effective": "2026-12-06",
+    "lastUpdated": "2026-12-06",
     "badge": "STARYIELD · POLÍTICAS",
     "title": "Política de reembolso y cancelación"
   },
@@ -190,6 +190,15 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Los minutos obtenidos al invitar a amigos ([Términos de uso, Sección 4.20](/terms#referral-program)) son minutos gratuitos y siguen las reglas anteriores. Una recompensa se añade a su cuenta poco después de que su amigo cumpla las condiciones; hasta entonces, una recompensa pendiente no puede usarse, reembolsarse ni canjearse. Una vez añadidos los minutos, un reembolso o una disputa de pago posteriores del amigo que invitó no los modifican, y cambiar, pausar o terminar el programa no se los quita. Antes de añadir una recompensa, podemos retenerla o rechazarla si creemos razonablemente que incumple las reglas del programa o nuestros Términos. Si suspendemos o cerramos una cuenta por abusar del programa, sus recompensas pendientes y sus minutos gratuitos pueden perderse."
+        },
+        {
+          "type": "h4",
+          "id": "refund-creator-minutes",
+          "title": "Minutos de un código de creador y minutos para socios:"
+        },
+        {
+          "type": "p",
+          "text": "Los minutos de bonificación añadidos con el código de un creador ([Términos de uso, Sección 4.21.2](/terms#creator-bonus-minutes)) son minutos gratuitos y siguen las reglas anteriores: no son reembolsables de forma independiente, no tienen valor en efectivo y no pueden canjearse por dinero ni por Créditos, y los minutos de bonificación que queden cuando su cuenta se cierre definitivamente se pierden, como los demás minutos gratuitos. Los minutos de bonificación obtenidos incumpliendo los [Términos de uso](/terms#creator-abuse) pueden retirarse. El tiempo de consulta que los creadores reciben de nosotros como consultas para socios es gratuito y no es una compra, por lo que no hay nada que reembolsar."
         }
       ]
     },
@@ -270,6 +279,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Los reembolsos se realizan, por lo general, en la moneda de la compra original. Las entidades financieras externas controlan sus propios plazos de contabilización y la conversión de divisas."
+        },
+        {
+          "type": "p",
+          "text": "Si llegó a través de un creador. El reembolso o la devolución de cargo de un pago anula la comisión que el creador ganó por ese pago. Es un asunto entre Staryield y el creador: no cambia el importe que le reembolsamos, las reglas de esta política ni sus derechos, y al creador no se le dice que usted pidió un reembolso ni llega a saber quién es usted."
         }
       ]
     },

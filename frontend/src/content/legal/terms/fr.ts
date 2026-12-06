@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-11-25",
-    "effective": "2026-11-25",
-    "lastUpdated": "2026-11-25",
+    "version": "2026-12-06",
+    "effective": "2026-12-06",
+    "lastUpdated": "2026-12-06",
     "badge": "ACCORD DU SYSTÈME STARYIELD",
     "title": "Conditions d'utilisation"
   },
@@ -713,6 +713,84 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Tant que votre Compte est désactivé ou que sa fermeture est en cours, votre lien d’invitation ne fonctionne pas et aucune minute n’est ajoutée. Lorsque la fermeture devient définitive ([section 3.6](#account-deletion)), votre code d’invitation et l’historique des amis que vous avez invités sont supprimés, les récompenses non encore ajoutées sont perdues, et les minutes offertes de votre Compte sont perdues, comme les Crédits non utilisés. Si le Compte d’un ami invité est définitivement fermé avant qu’il ait rempli les conditions, son invitation n’est plus prise en compte."
+        },
+        {
+          "type": "h3",
+          "id": "creator-links-and-codes",
+          "n": "4.21",
+          "title": "Liens et codes de créateurs"
+        },
+        {
+          "type": "p",
+          "text": "Des créateurs indépendants, par exemple des personnes qui publient sur les réseaux sociaux, peuvent promouvoir Staryield au moyen d’un lien personnel ou d’un code personnel. Cette section explique ce que signifie pour vous, en tant que client, le lien ou le code d’un créateur. Les créateurs sont des tiers indépendants et ne sont ni des employés ni des représentants de la Société ([section 5.5](#creators-and-sponsored-content)). Les règles applicables aux créateurs eux-mêmes figurent dans notre [Contrat du programme créateurs](/creator-agreement)."
+        },
+        {
+          "type": "h4",
+          "id": "creator-how-linked",
+          "n": "4.21.1",
+          "title": "Comment votre compte est associé à un créateur"
+        },
+        {
+          "type": "p",
+          "text": "Si vous ouvrez le lien d’un créateur, nous mémorisons dans votre navigateur, pendant 30 jours, de quel créateur il s’agissait ; si vous ouvrez le lien d’un autre créateur, le dernier remplace le précédent ([Politique de confidentialité, section 2.23](/privacy#creator-program)). Si vous créez ensuite un Compte, il est associé à ce créateur. Si vous saisissez un code de créateur lors de votre inscription, ou avant votre premier achat de Crédits, le code l’emporte sur un lien. Un Compte est associé à un seul créateur, une seule fois, et cette association ne peut pas être modifiée par la suite."
+        },
+        {
+          "type": "p",
+          "text": "Le lien enregistre uniquement qui vous a présenté. Il ne modifie ni le prix des Crédits, ni vos Crédits, ni vos minutes offertes (hormis le bonus de la [section 4.21.2](#creator-bonus-minutes)), ni la manière dont nous vous traitons. Le créateur reçoit de Staryield, et non de vous, une commission sur vos achats de Crédits pendant une durée limitée, et ne voit que des totaux, jamais votre nom, votre adresse e-mail, vos consultations ni vos achats."
+        },
+        {
+          "type": "h4",
+          "id": "creator-bonus-minutes",
+          "n": "4.21.2",
+          "title": "Minutes bonus avec un code de créateur"
+        },
+        {
+          "type": "p",
+          "text": "Lorsque vous utilisez le code d’un créateur, nous pouvons ajouter à votre Compte, une seule fois, des minutes de chat offertes en bonus, au moment où votre Compte est associé au créateur, en plus de l’offre de bienvenue standard ([section 6.1.4](#free-trials-and-promotional-offers)). Staryield fixe le nombre de minutes bonus, peut le modifier à tout moment (une modification ne s’applique qu’aux codes utilisés ensuite) et l’indique à l’endroit où vous saisissez le code ; il est actuellement de 5 minutes. Les minutes bonus sont des minutes offertes promotionnelles : elles s’utilisent de la même manière que les Crédits de votre Solde, et avant ceux-ci, n’ont aucune valeur monétaire et ne peuvent être ni vendues, ni transférées, ni échangées contre de l’argent ou des Crédits, ni remboursées (voir notre [Politique de remboursement](/refund-policy#refund-creator-minutes)). Ouvrir le lien d’un créateur sans saisir de code ne vous donne pas de minutes bonus."
+        },
+        {
+          "type": "h4",
+          "id": "creator-code-rules",
+          "n": "4.21.3",
+          "title": "Un code par compte, et quand l’ajouter"
+        },
+        {
+          "type": "p",
+          "text": "Vous pouvez utiliser un seul code de créateur par Compte. Vous pouvez le saisir lors de votre inscription. Si vous avez déjà un Compte, vous ne pouvez le saisir qu’avant votre premier achat de Crédits : dès que vous avez acheté des Crédits, ou dès que votre Compte est associé à un créateur, un code ne peut plus être ajouté ni modifié. Un code ne peut pas être utilisé sur le Compte d’un créateur, ni sur un Compte dont nous avons des raisons de penser qu’il appartient au créateur ou qu’il est utilisé depuis les appareils, le réseau ou le domaine de messagerie du créateur."
+        },
+        {
+          "type": "h4",
+          "id": "creator-abuse",
+          "n": "4.21.4",
+          "title": "Abus, et notre droit de retenir ou d’annuler des bonus"
+        },
+        {
+          "type": "p",
+          "text": "Vous ne pouvez pas obtenir de minutes bonus grâce au lien ou au code d’un créateur en vous invitant vous-même, en utilisant votre propre code ou celui d’un proche sur des comptes que vous contrôlez, en créant plusieurs comptes ou des faux comptes, en recourant à des outils automatisés, en achetant ou en vendant des codes, en publiant des codes sur des sites de coupons, de bons plans ou de bons de réduction, ou en payant ou en récompensant des personnes pour qu’elles s’inscrivent. Pour protéger le programme, nous vérifions automatiquement les inscriptions ([Politique de confidentialité, section 2.23](/privacy#creator-program)) ; une inscription qui semble suspecte peut être retenue pour examen par notre équipe."
+        },
+        {
+          "type": "p",
+          "text": "Nous pouvons refuser, retenir, annuler ou retirer les minutes bonus, y compris celles déjà ajoutées, dont nous avons des raisons de penser qu’elles ont été obtenues en violation des présentes Conditions, et nous pouvons suspendre ou fermer les Comptes concernés ([section 3.4](#account-suspension-or-termination)) ; les minutes bonus d’un Compte fermé pour abus sont perdues. Si vous pensez qu’une décision est erronée, contactez notre [centre d’assistance](/contact)."
+        },
+        {
+          "type": "h4",
+          "id": "creator-partner-readings",
+          "n": "4.21.5",
+          "title": "Consultations partenaires"
+        },
+        {
+          "type": "p",
+          "text": "De temps à autre, nous offrons aux créateurs du temps de consultation avec des conseillers sélectionnés, réservé à l’avance (« consultations partenaires »), afin qu’ils puissent essayer le Service. Une consultation partenaire n’est pas un achat : elle n’est pas proposée aux autres clients, ne peut pas être achetée et ne donne à personne le droit à un conseiller, à un horaire ou à un nombre de minutes en particulier. Staryield, et non le créateur, rémunère le conseiller pour cette consultation à son tarif habituel ([section 6.4](#advisor-earnings-and-withdrawals)). Comme toute consultation, elle est proposée à des fins de divertissement uniquement, et elle ne fait pas du créateur une caution de Staryield ni du conseiller."
+        },
+        {
+          "type": "h4",
+          "id": "creator-changes",
+          "n": "4.21.6",
+          "title": "Modification et retrait des liens et des codes"
+        },
+        {
+          "type": "p",
+          "text": "Nous pouvons modifier, suspendre, retirer ou désactiver à tout moment les liens, codes et bonus de créateurs, par exemple lorsqu’un code est utilisé abusivement ou lorsqu’un créateur quitte le programme. Une modification s’applique aux inscriptions postérieures ; elle ne reprend pas les minutes bonus déjà ajoutées, sauf dans les cas prévus à la [section 4.21.4](#creator-abuse). Si vous participez vous-même en tant que créateur, le [Contrat du programme créateurs](/creator-agreement) s’applique également à vous."
         }
       ]
     },
@@ -768,6 +846,24 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Si vous rencontrez du contenu tiers nuisible, trompeur ou offensant lors de l'utilisation du Service, vous pouvez le signaler à la Société. Cependant, la Société n'est pas tenue d'enquêter, de supprimer ou de prendre des mesures contre le contenu tiers, sauf si la loi l'exige. Vous pouvez aussi utiliser « Signaler un problème » dans la messagerie du salon pour signaler un problème avec la conversation affichée ; notre équipe d’assistance examine ces signalements comme décrit dans notre [Politique de confidentialité](/privacy#support-requests)."
+        },
+        {
+          "type": "h3",
+          "id": "creators-and-sponsored-content",
+          "n": "5.5",
+          "title": "Créateurs et contenus sponsorisés"
+        },
+        {
+          "type": "p",
+          "text": "Les créateurs qui promeuvent Staryield avec un lien ou un code sont des tiers indépendants. Ils ne sont ni des employés, ni des agents, ni des conseillers, ni des représentants de la Société et ne peuvent ni s’exprimer en notre nom ni nous engager. Staryield leur verse une commission sur les achats de Crédits effectués par les personnes arrivées par leur intermédiaire, et peut leur offrir du temps de consultation ; ils doivent l’indiquer clairement lorsqu’ils nous promeuvent."
+        },
+        {
+          "type": "p",
+          "text": "Ce qu’un créateur dit, montre ou publie, y compris les publications, vidéos, stories, témoignages, évaluations et toute déclaration sur les consultations, les conseillers, les prix ou les offres, lui est propre. Nous ne le produisons ni ne l’approuvons, sauf indication contraire de notre part, et cela constitue des Matériaux tiers au sens de la présente section 5. Les offres et les prix qui s’appliquent à vous sont uniquement ceux affichés sur le Service et dans les présentes Conditions ; si la publication d’un créateur diffère, les présentes Conditions prévalent. Quoi que dise un créateur, les consultations restent proposées à des fins de divertissement uniquement ([section 2.1](#entertainment-purposes-no-legal-health-financial-or-other-professional-advice))."
+        },
+        {
+          "type": "p",
+          "text": "Si la publication d’un créateur vous induit en erreur ou n’indique pas qu’il s’agit d’un partenariat avec nous, signalez-le-nous via notre [centre d’assistance](/contact)."
         }
       ]
     },
@@ -877,6 +973,10 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
+          "text": "Minutes offertes avec un code de créateur. Les minutes bonus ajoutées avec le code d’un créateur ([section 4.21.2](#creator-bonus-minutes)) s’ajoutent à vos minutes offertes et suivent les mêmes règles d’utilisation : elles sont utilisées avant tout Crédit, n’ont aucune valeur monétaire et ne peuvent être ni transférées, ni échangées, ni remboursées."
+        },
+        {
+          "type": "p",
           "text": "Une seule offre de bienvenue par personne. Les minutes offertes de bienvenue sont limitées à un seul Compte par personne. Créer des Comptes supplémentaires pour les recevoir à nouveau est interdit et constitue une violation des présentes Conditions ([section 3.4](#account-suspension-or-termination))."
         },
         {
@@ -962,6 +1062,14 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Consultations en attente. Lorsque les minutes offertes ou les Crédits d’un client sont épuisés pendant une consultation en direct et que la consultation est mise en attente (voir la [section 6.1.4](#free-trials-and-promotional-offers)), vous ne gagnez rien pour le temps d’attente. Si le client poursuit la consultation, la minute suivante est facturée normalement et vous en percevez la part convenue comme d’habitude. Si le client révèle ensuite vos réponses masquées, vous percevez la part convenue d’une minute à votre tarif de référence pour cette consultation. Si le client ne fait ni l’un ni l’autre, vous ne gagnez rien pour ce temps."
+        },
+        {
+          "type": "p",
+          "text": "Commission de la plateforme et votre part. Votre part du revenu d’une consultation correspond à ce qui reste après la commission de la plateforme que Staryield et vous convenez individuellement ; ce pourcentage n’est pas le même pour tous les conseillers. La commission qui vous est applicable est indiquée dans votre compte. Une modification s’applique à compter de la date indiquée dans votre compte et n’affecte pas les consultations déjà terminées."
+        },
+        {
+          "type": "p",
+          "text": "Consultations partenaires. Lorsqu’un créateur a réservé une consultation partenaire avec vous ([section 4.21.5](#creator-partner-readings)), c’est Staryield, et non le créateur, qui la rémunère, à votre tarif normal par minute, comme toute autre consultation, et les gains sont enregistrés de la même manière. Nous ne vous communiquons que le prénom du créateur et l’horaire de la réservation."
         }
       ]
     },
@@ -1032,6 +1140,7 @@ const content: LegalDocumentContent = {
             "Envoi d'e-mails commerciaux non sollicités ou participation à des activités liées au spam.",
             "S'engager dans toute activité susceptible de nuire, de ternir ou de nuire à la réputation de la Société ou du Service.",
             "Utiliser le Service en violation de toute loi ou réglementation applicable.",
+            "Faire un usage abusif des offres promotionnelles et des codes de créateurs : s’inviter soi-même, créer plusieurs comptes ou des faux comptes pour recevoir une offre plusieurs fois, ou acheter, vendre ou publier des codes sur des sites de coupons (voir la [section 4.21](#creator-links-and-codes)).",
             "Tenter l'une des actions ci-dessus ou enfreindre de toute autre manière les présentes Conditions ou d'autres politiques et règles applicables, y compris nos [Normes d’intégrité des conseillers](/standards)."
           ]
         },

@@ -8,9 +8,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-11-25",
-    "effective": "2026-11-25",
-    "lastUpdated": "2026-11-25",
+    "version": "2026-12-06",
+    "effective": "2026-12-06",
+    "lastUpdated": "2026-12-06",
     "badge": "STARYIELD · POLITIQUES",
     "title": "Politique de remboursement et d’annulation"
   },
@@ -190,6 +190,15 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Les minutes gagnées en invitant des amis ([Conditions d’utilisation, section 4.20](/terms#referral-program)) sont des minutes offertes et suivent les règles ci-dessus. Une récompense est ajoutée à votre compte peu après que votre ami a rempli les conditions ; d’ici là, une récompense en attente ne peut être ni utilisée, ni remboursée, ni échangée. Une fois les minutes ajoutées, un remboursement ou une contestation de paiement ultérieurs de la part de l’ami que vous avez invité ne les modifient pas, et la modification, la suspension ou la fin du programme ne vous les retirent pas. Avant qu’une récompense soit ajoutée, nous pouvons la retenir ou la refuser si nous avons des raisons de penser qu’elle enfreint les règles du programme ou nos Conditions. Si nous suspendons ou fermons un compte pour abus du programme, ses récompenses en attente et ses minutes offertes peuvent être perdues."
+        },
+        {
+          "type": "h4",
+          "id": "refund-creator-minutes",
+          "title": "Minutes d’un code de créateur et minutes partenaires :"
+        },
+        {
+          "type": "p",
+          "text": "Les minutes bonus ajoutées avec le code d’un créateur ([Conditions d’utilisation, section 4.21.2](/terms#creator-bonus-minutes)) sont des minutes offertes et suivent les règles ci-dessus : elles ne sont pas remboursables à titre autonome, n’ont aucune valeur monétaire et ne peuvent pas être échangées contre de l’argent ou des Crédits, et les minutes bonus qui restent lorsque votre compte est définitivement fermé sont perdues, comme les autres minutes offertes. Les minutes bonus obtenues en violation des [Conditions d’utilisation](/terms#creator-abuse) peuvent être retirées. Le temps de consultation que les créateurs reçoivent de notre part sous forme de consultations partenaires est offert et ne constitue pas un achat : il n’y a donc rien à rembourser."
         }
       ]
     },
@@ -270,6 +279,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Les remboursements sont généralement effectués dans la devise de l’achat initial. Les établissements financiers externes décident eux-mêmes de leurs délais de traitement et de la conversion des devises."
+        },
+        {
+          "type": "p",
+          "text": "Si vous êtes arrivé par l’intermédiaire d’un créateur. Le remboursement ou la rétrofacturation d’un paiement annule la commission que le créateur avait gagnée sur ce paiement. Cela relève de la relation entre Staryield et le créateur : cela ne modifie ni le montant que nous vous remboursons, ni les règles de la présente politique, ni vos droits, et le créateur n’est pas informé que vous avez demandé un remboursement et ne sait jamais qui vous êtes."
         }
       ]
     },

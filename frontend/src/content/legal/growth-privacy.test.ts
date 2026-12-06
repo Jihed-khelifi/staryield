@@ -59,7 +59,9 @@ describe("growth: Privacy Policy", () => {
   it.each(locales)("%s: the new clauses 2.16 to 2.22 follow 2.15 in section 2 with their anchors and numbers", (l) => {
     const s2 = privacy(l).sections.find((s) => s.id === "categories-of-personal-data-we-collect")!;
     const headings = s2.blocks.flatMap((b) => (b.type === "h3" ? [[b.id, b.n] as const] : []));
-    expect(headings.slice(-NEW_CLAUSES.length - 1)).toEqual([["marketing-emails", "2.15"], ...NEW_CLAUSES]);
+    // The creator program release appended 2.23 after them (creator-program-legal.test.ts).
+    expect(headings.slice(-NEW_CLAUSES.length - 2, -1)).toEqual([["marketing-emails", "2.15"], ...NEW_CLAUSES]);
+    expect(headings.at(-1)).toEqual(["creator-program", "2.23"]);
   });
 
   it.each(locales)("%s: every anchor is identical to English and the existing anchors are unchanged", (l) => {

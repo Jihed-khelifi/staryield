@@ -83,4 +83,5 @@ export type LegalDocumentContent = {
 };
 
 // revisions 5.0: "refund" added.
-export type LegalDocumentId = "privacy" | "terms" | "refund";
+// creator program (2026-12-06): "creator-agreement" added (public, noindex).
+export type LegalDocumentId = "privacy" | "terms" | "refund" | "creator-agreement";

@@ -8,18 +8,23 @@ import type { LegalBlock, LegalDocumentContent } from "@/content/legal/types";
  * Growth release, Terms of Use: e-mail confirmation (3.8), free calculators and guides (2.5), the booking button
  * (4.17, 4.15, 6.1.4), reminders and the "Get started" checklist (4.18, 4.13), shareable result images (4.19) and
  * the referral program (4.20 and 4.20.1–4.20.9). Every addition has its own anchor; no existing clause was renumbered
- * or removed. The three documents are re-dated 2026-11-25 together with LEGAL_VERSIONS (the purchase consent).
+ * or removed. The three documents were re-dated 2026-11-25 together with LEGAL_VERSIONS (the purchase consent);
+ * the creator program release re-dated them 2026-12-06 (creator-program-legal.test.ts), so only "not before" holds here.
  */
 const locales = ["en", "fr", "es"] as const;
 
 describe("growth legal versions", () => {
-  it("LEGAL_VERSIONS is 2026-11-25 for the three documents", () => {
-    expect(LEGAL_VERSIONS).toEqual({ terms: "2026-11-25", privacy: "2026-11-25", refund: "2026-11-25" });
+  it("LEGAL_VERSIONS is 2026-11-25 or later for the three documents (re-dated by the creator program)", () => {
+    for (const doc of ["terms", "privacy", "refund"] as const) expect(LEGAL_VERSIONS[doc] >= "2026-11-25").toBe(true);
   });
 
-  it.each(locales)("%s: Terms, Privacy Policy and Refund Policy are dated 2026-11-25 and match LEGAL_VERSIONS", (l) => {
+  it.each(locales)("%s: Terms, Privacy Policy and Refund Policy are dated 2026-11-25 or later and match LEGAL_VERSIONS (re-dated by the creator program)", (l) => {
     for (const doc of ["terms", "privacy", "refund"] as const) {
-      expect(legalDocuments[doc][l].meta).toMatchObject({ version: "2026-11-25", effective: "2026-11-25", lastUpdated: "2026-11-25" });
+      const { version, effective, lastUpdated } = legalDocuments[doc][l].meta;
+      expect(version >= "2026-11-25").toBe(true);
+      expect(version).toBe(LEGAL_VERSIONS[doc]);
+      expect(effective).toBe(version);
+      expect(lastUpdated).toBe(version);
     }
   });
 });
@@ -124,6 +129,9 @@ describe("growth release: Terms of Use", () => {
       expect(numbersOf(doc, "use-of-the-service")).toEqual([
         ...Array.from({ length: 20 }, (_, i) => `4.${i + 1}`),
         ...Array.from({ length: 9 }, (_, i) => `4.20.${i + 1}`),
+        // The creator program release appended 4.21 and its six sub-clauses (creator-program-legal.test.ts).
+        "4.21",
+        ...Array.from({ length: 6 }, (_, i) => `4.21.${i + 1}`),
       ]);
       expect(numbersOf(doc, "credits-payments-and-refunds")).toEqual(["6.1", "6.1.1", "6.1.2", "6.1.3", "6.1.4", "6.2", "6.3", "6.3.1", "6.3.2", "6.3.3", "6.4"]);
     });

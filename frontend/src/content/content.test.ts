@@ -17,6 +17,7 @@ const anchors = {
   "/privacy": legalAnchorSet(legalDocuments.privacy.en),
   "/terms": legalAnchorSet(legalDocuments.terms.en),
   "/refund-policy": legalAnchorSet(legalDocuments.refund.en), // revisions 5.0
+  "/creator-agreement": legalAnchorSet(legalDocuments["creator-agreement"].en), // creator program
 };
 const registeredUrls = new Set(registry.map((entry) => entry.url));
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
