@@ -154,6 +154,8 @@ describe("JSON-LD", () => {
     expect(organization).toMatchObject({ "@type": "Organization", name: "Staryield", legalName: "Staryield Media LLC", url: "https://staryield.net" });
     expect(organization).not.toHaveProperty("aggregateRating");
     expect((organization.sameAs as string[]).every((url) => url.startsWith("https://"))).toBe(true);
+    // Every live profile, including one the footer design leaves out.
+    expect(organization.sameAs).toContain("https://www.reddit.com/r/staryield/");
     expect(webSiteJsonLd("fr", "Description")).toMatchObject({ "@type": "WebSite", url: "https://staryield.net/fr", inLanguage: "fr" });
   });
 });

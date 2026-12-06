@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/i18n/i18n-provider";
 import { usePsychicsPath } from "@/lib/psychics-link";
 import { SunLogo } from "@/components/brand/sun-logo";
-import { SOCIAL_ICON_SIZE, visibleSocialLinks } from "@/config/social";
+import { SOCIAL_ICON_SIZE, footerSocialLinks } from "@/config/social";
 import { TrustpilotReviewCollector } from "@/components/reviews/trustpilot-review-collector";
 import { AcceptedCards } from "@/components/billing/accepted-cards"; // revisions 5.1
 import { COMPANY, supportMailto } from "@/config/company"; // revisions 5.1
@@ -112,7 +112,7 @@ export function SiteFooter() {
         </div>
         <nav aria-label={text("Social platforms")} data-testid="social-links">
           <ul className="-m-1 flex flex-wrap items-center gap-2">
-            {visibleSocialLinks().map((link) => (
+            {footerSocialLinks().map((link) => (
               <li key={link.id}>
                 <a
                   href={link.href}
