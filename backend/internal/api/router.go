@@ -603,6 +603,7 @@ func NewRouter(d Deps) *echo.Echo {
 	ad.GET("/links/:id", h.AdminLink)
 	ad.PATCH("/links/:id", h.AdminUpdateLink, adminRL)
 	ad.DELETE("/links/:id", h.AdminDeleteLink, adminRL)
+	ad.POST("/links/:id/page-links", h.AdminEnsurePageLinks, adminRL)
 	ad.GET("/links/:id/report", h.AdminLinkReport)
 	ad.GET("/acquisition/overview", h.AdminAcquisition)
 	ad.GET("/insights/audience", h.AdminAudience)

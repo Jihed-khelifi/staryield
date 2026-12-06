@@ -167,8 +167,13 @@ type ShortLink struct {
 	ExpiresAt   *time.Time
 	Clicks      int64      `gorm:"not null"`
 	CreatedBy   *uuid.UUID `gorm:"type:uuid"`
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	// ParentID is the platform link a page link belongs to (nil on a platform
+	// link); PageKey is the PublicPages key a page link points at ("" on a
+	// platform link).
+	ParentID  *uuid.UUID `gorm:"type:uuid"`
+	PageKey   string     `gorm:"not null"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 func (ShortLink) TableName() string { return "short_links" }

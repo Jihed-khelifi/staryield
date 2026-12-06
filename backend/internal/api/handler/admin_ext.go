@@ -492,6 +492,19 @@ func (h *Handler) AdminDeleteLink(c echo.Context) error {
 	return noContent(c)
 }
 
+// AdminEnsurePageLinks creates the page links a platform link is missing.
+func (h *Handler) AdminEnsurePageLinks(c echo.Context) error {
+	id, err := uuidParam(c, "id")
+	if err != nil {
+		return err
+	}
+	out, err := h.svc.Growth.EnsurePageLinks(c.Request().Context(), id)
+	if err != nil {
+		return err
+	}
+	return ok(c, out)
+}
+
 // AdminLinkReport returns a link's funnel.
 func (h *Handler) AdminLinkReport(c echo.Context) error {
 	id, err := uuidParam(c, "id")

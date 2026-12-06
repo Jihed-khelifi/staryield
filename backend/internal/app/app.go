@@ -337,7 +337,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	chatSvc.WithUnread(kv, repository.NewContactRepository(db), pushSvc, cfg.App.FrontendURL) // revisions 3.0: chat unread
 	// revisions 4.0: private client nicknames
 	chatSvc.WithAliases(repository.NewAliasRepository(db), sealer, audit, cfg.Analytics.IPHashSecret)
-	growthSvc := service.NewGrowthService(growth, audit, track, clk, service.GrowthSettings{FrontendURL: cfg.App.FrontendURL,
+	growthSvc := service.NewGrowthService(txm, growth, audit, track, clk, service.GrowthSettings{FrontendURL: cfg.App.FrontendURL,
 		PublicBaseURL: cfg.Links.PublicBaseURL, AllowedHosts: cfg.Links.AllowedHosts, Currency: cfg.Payments.Currency,
 		IPHashSecret: cfg.Analytics.IPHashSecret})
 	notificationSvc := service.NewNotificationService(notificationsRepo, growth, presence, publisher, audit, clk,
