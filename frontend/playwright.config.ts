@@ -42,7 +42,7 @@ const WORKERS = Math.max(1, Number(process.env.E2E_WORKERS) || 1);
 
 /** Specs that only visit public pages and register nothing shared (see Projects). */
 export const PUBLIC_SPECS =
-  /[\\/](calculator-analytics|calculator-explorer|calculator-report|calculator-share|calculators|faq|legal|merchant-readiness|redirects|refund-policy|responsive-landing|seo|tarot-birth-card|trustpilot)\.spec\.ts$/;
+  /[\\/](calculator-analytics|calculator-explorer|calculator-report|calculator-share|calculators|faq|global-header|legal|merchant-readiness|redirects|refund-policy|responsive-landing|seo|tarot-birth-card|trustpilot)\.spec\.ts$/;
 
 const desktop: Project["use"] = { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } };
 const mobile: Project["use"] = {

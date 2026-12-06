@@ -185,7 +185,7 @@ describe("PromoBanner", () => {
 
   it("shows the CTA label only from the sm breakpoint and omits it when empty", () => {
     mount([banner("a"), banner("b", { cta_label: "" })]);
-    expect(screen.getByText("Go a").className).toContain("hidden sm:inline");
+    expect(screen.getByText("Go a").className).toMatch(/\bhidden\b.*\bsm:inline\b/);
     expect(screen.queryByText(/^Go b$/)).toBeNull();
   });
 

@@ -46,6 +46,8 @@ const cinzel = Cinzel({
 
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
+  // The Version 3 designs set quotes, notes and share stories in the italic.
+  style: ["normal", "italic"],
   variable: "--font-source-serif",
   display: "swap",
 });

@@ -9,12 +9,12 @@ const SUN_FACE = "https://assets.staryield.net/assets/figma/3e3d0.svg";
  * eight-point sun — revisions 2.0 removed the face from every small logo;
  * only the large logo-page sun keeps its face.
  */
-export function SunLogo({ large = false }: { large?: boolean }) {
+export function SunLogo({ large = false, className }: { large?: boolean; className?: string }) {
   return (
     <span
       aria-hidden="true"
       data-face={large || undefined}
-      className={cn("sun-logo", large && "sun-logo-large")}
+      className={cn("sun-logo", large && "sun-logo-large", className)}
     >
       <img src={SUN_SHAPE} alt="" className="sun-shape" />
       {large ? <img src={SUN_FACE} alt="" className="sun-face" /> : null}
