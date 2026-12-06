@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/i18n/i18n-provider";
 import { usePsychicsPath } from "@/lib/psychics-link";
 import { SunLogo } from "@/components/brand/sun-logo";
-import { visibleSocialLinks } from "@/config/social";
+import { SOCIAL_ICON_SIZE, visibleSocialLinks } from "@/config/social";
 import { TrustpilotReviewCollector } from "@/components/reviews/trustpilot-review-collector";
 import { AcceptedCards } from "@/components/billing/accepted-cards"; // revisions 5.1
 import { COMPANY, supportMailto } from "@/config/company"; // revisions 5.1
@@ -76,26 +76,31 @@ export function SiteFooter() {
           </address>
           <AcceptedCards label={text("We accept")} className="mt-4" />
         </div>
-        {groups.map((group) => (
-          <nav key={group.name} aria-label={text(group.name)}>
-            <h2 className="mb-4 text-xl font-normal text-theme-text">{text(group.name.toUpperCase())}</h2>
-            <ul className="space-y-3 text-sm font-light text-theme-text-muted">
-              {group.links.map(([label, path]) => {
-                const href = path === "/psychics" ? psychics : path;
-                return (
-                <li key={path}>
-                  <Link className="hover:underline" href={`/${locale}${href}`}>
-                    {text(label)}
-                  </Link>
-                </li>
-                );
-              })}
-            </ul>
-          </nav>
-        ))}
+        {/* Content / Links + Trustpilot (1406:6246): the four link groups, then the review invitation. */}
+        <div className="footer-links-column" data-testid="footer-links">
+          <div className="footer-link-groups">
+            {groups.map((group) => (
+              <nav key={group.name} aria-label={text(group.name)}>
+                <h2 className="mb-2.5 text-base font-normal text-theme-text md:mb-4 md:text-xl">{text(group.name.toUpperCase())}</h2>
+                <ul className="space-y-2.5 text-sm font-light text-theme-text-muted md:space-y-4">
+                  {group.links.map(([label, path]) => {
+                    const href = path === "/psychics" ? psychics : path;
+                    return (
+                      <li key={path}>
+                        <Link className="hover:underline" href={`/${locale}${href}`}>
+                          {text(label)}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            ))}
+          </div>
+          <TrustpilotReviewCollector placement="footer" className="max-w-[360px]" />
+        </div>
       </div>
-      <TrustpilotReviewCollector placement="footer" className="mx-auto mt-10 max-w-[360px]" />
-      <div className="mx-auto mt-8 flex max-w-[1280px] flex-wrap items-center justify-between gap-6 border-t border-theme-text pt-4 text-[13px] font-light">
+      <div className="mx-auto mt-7 flex max-w-[1280px] flex-col gap-3.5 border-t border-theme-text pt-4 text-[11px] leading-[1.45] md:mt-12 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-6 md:text-[13px] md:font-light">
         <div className="flex flex-col gap-1">
           <p>
             {text(
@@ -106,7 +111,7 @@ export function SiteFooter() {
           <p data-testid="footer-age-line">{text("18+ only · For entertainment purposes only.")}</p>
         </div>
         <nav aria-label={text("Social platforms")} data-testid="social-links">
-          <ul className="flex items-end gap-1.25">
+          <ul className="-m-1 flex flex-wrap items-center gap-2">
             {visibleSocialLinks().map((link) => (
               <li key={link.id}>
                 <a
@@ -114,9 +119,9 @@ export function SiteFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={text("Staryield on {value0} (opens in a new tab)", { value0: link.label })}
-                  className="block rounded-sm p-0.5 hover:opacity-70"
+                  className="block rounded-sm p-1 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-theme-text"
                 >
-                  <img src={link.icon} alt="" width={link.size} height={link.size} />
+                  <img src={link.icon} alt="" width={SOCIAL_ICON_SIZE} height={SOCIAL_ICON_SIZE} />
                 </a>
               </li>
             ))}
