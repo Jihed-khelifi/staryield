@@ -70,7 +70,7 @@ declined · expired · cancelled            ended ──calculate earnings──
 * **Start (FR-10).** A session becomes active only when *both* parties have joined it over the realtime connection; the first started minute is charged at that moment.
 * **Billing (FR-11, BR-01–BR-03).** The worker charges each *started* minute at `next_billing_at` (rows claimed with `FOR UPDATE SKIP LOCKED`, so several instances can run it). Promotional free minutes are used first. Each charge is a ledger entry with key `chat:<session>:<minute>`, so a minute can never be charged twice. When a minute cannot be paid, the session ends immediately with `credits_exhausted`. Ending a session first charges any minute that has already started.
 * **Disconnects (BR-05).** Losing every connection to the session moves it to `disconnected`, pauses billing and opens a grace period; rejoining resumes billing where the paid coverage left off. A presence sweep catches connections lost without a close (e.g. a crashed instance).
-* **Settlement (BR-08).** Ending computes duration and credits; settlement records the psychic's earning (`billing.psychic_share_percent`, rounded down) and the summary is pushed to both sides.
+* **Settlement (BR-08).** Ending computes duration and credits; settlement records the psychic's earning (the advisor's own `psychics.commission_percent` snapshotted on the session, rounded down for the advisor) and the summary is pushed to both sides.
 
 **Rate per minute.** BR-01 states "one credit equals one minute", while the design shows per-advisor prices (40/55/45 credits/min). The engine bills `rate_per_minute` credits per started minute; it is admin-controlled (BR-09) and the seed uses the design's prices. Set every rate to `1` to apply BR-01 literally.
 

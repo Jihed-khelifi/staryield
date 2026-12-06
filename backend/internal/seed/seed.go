@@ -158,7 +158,7 @@ func Run(ctx context.Context, db *gorm.DB, hasher *security.PasswordHasher, opts
 			if err != nil {
 				return err
 			}
-			p := &domain.Psychic{UserID: u.ID, Slug: a.slug, Name: a.name, Headline: a.headline, About: a.about, Philosophy: a.philosophy,
+			p := &domain.Psychic{CommissionPercent: seedCommissionPercent, UserID: u.ID, Slug: a.slug, Name: a.name, Headline: a.headline, About: a.about, Philosophy: a.philosophy,
 				ImageURL: a.image, Zodiac: a.zodiac, Skills: a.skills, Rating: a.rating, ReviewsCount: a.reviews, ReadingsCount: a.readings,
 				// The displayed rating is rating_sum / reviews_count, so the seeded average
 				// becomes the starting sum that real reviews are added to.

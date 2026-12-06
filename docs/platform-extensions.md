@@ -152,7 +152,7 @@ type Attribution = {
 | `GET /psychics?q=&status=&listed=&featured=` | `{items: AdminPsychic[]}` (all, including unlisted/banned). |
 | `POST /psychics` | unchanged + optional `featured`, `featured_rank` → `AdminPsychic` (201). |
 | `GET /psychics/:id` | `AdminPsychic` (with all services, active or not). |
-| `PATCH /psychics/:id` | v1 fields + `featured?: boolean`, `featured_rank?: number` (0–1000, lower first). **Hide** = `listed:false`. **Favor** = `featured:true`. **Ban** = `PATCH /users/:id {status:"banned"}`. |
+| `PATCH /psychics/:id` | v1 fields + `featured?: boolean`, `featured_rank?: number` (0–1000, lower first), 🔐 `commission_percent?: number` (integer 0–100, the platform's cut of the advisor's earnings; step-up required when present, 422 `details.fields.commission_percent` otherwise; audited `psychic.commission_changed` — see `advisor-commission.md`). **Hide** = `listed:false`. **Favor** = `featured:true`. **Ban** = `PATCH /users/:id {status:"banned"}`. |
 | 🔐 `DELETE /psychics/:id` | `{reason}` → `204`. Soft delete (unlisted, status `deleted`, live chat ended). |
 | `POST /psychics/:id/image` | `multipart/form-data`, field `image` (PNG/JPEG/WebP, ≤ 5 MB, ≤ 40 MP). Re-encoded to JPEG (max side 1200 px, EXIF stripped) and stored in the **`R2_ADVISOR_IMAGE`** bucket under a random key; previous image deleted. → `AdminPsychic`. |
 | `DELETE /psychics/:id/image` | → `AdminPsychic` (image_url = ""). |
@@ -2658,8 +2658,9 @@ their lots when held).
 Revenue basis: `chat_sessions.revenue_millicents` and
 `custom_requests.revenue_millicents` accumulate the value of the paid
 credits they consumed (written in the same statement that already saves the
-row). Advisor payouts are **unchanged** this round (60 % of list-rate credits
-× `PAYOUT_CENTS_PER_CREDIT`); the spec's revenue-basis compensation model is
+row). Advisor payouts are **unchanged** this round (the advisor's share, 100 − their
+own commission percent, of list-rate credits × `PAYOUT_CENTS_PER_CREDIT`; see
+`advisor-commission.md`); the spec's revenue-basis compensation model is
 a business decision recorded as a follow-up, and the basis is now available
 for it.
 

@@ -106,11 +106,24 @@ func (h *Handler) AdminCreatePsychic(c echo.Context) error {
 	if err := bind(c, &req); err != nil {
 		return err
 	}
+	if err := h.requireStepUpForCommission(c, req); err != nil {
+		return err
+	}
 	out, err := h.svc.Admin.CreatePsychic(c.Request().Context(), req)
 	if err != nil {
 		return err
 	}
 	return created(c, out)
+}
+
+// requireStepUpForCommission demands a recent second-factor check when the
+// request sets an advisor's platform commission (it changes what the advisor
+// is paid).
+func (h *Handler) requireStepUpForCommission(c echo.Context, req service.PsychicInput) error {
+	if req.CommissionPercent == nil {
+		return nil
+	}
+	return h.svc.AdminAuth.RequireStepUp(c.Request().Context())
 }
 
 // AdminUpdatePsychic edits an advisor.
@@ -125,6 +138,9 @@ func (h *Handler) AdminUpdatePsychic(c echo.Context) error {
 	}
 	if req.Email != nil || req.Password != nil {
 		return apperror.Validation(map[string]string{"email": "Credentials cannot be changed here."})
+	}
+	if err := h.requireStepUpForCommission(c, req); err != nil {
+		return err
 	}
 	out, err := h.svc.Admin.UpdatePsychic(c.Request().Context(), id, req)
 	if err != nil {

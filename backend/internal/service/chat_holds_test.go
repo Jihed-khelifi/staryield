@@ -59,7 +59,7 @@ func holdFixture(settings func(context.Context) TrialHoldSettings) (*ChatService
 	repo, events := &holdRepo{}, &eventLog{}
 	clk := clock.NewFake(time.Date(2026, 11, 19, 12, 0, 0, 0, time.UTC))
 	c := &ChatService{chat: repo, users: noUsers{}, psychicsRepo: noPsychics{}, events: events, tracker: analytics.Noop{}, clock: clk,
-		cfg: ChatSettings{BillingInterval: time.Minute, SharePercent: 60}}
+		cfg: ChatSettings{BillingInterval: time.Minute}}
 	c.SetTrialHold(settings)
 	return c, repo, events
 }

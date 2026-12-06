@@ -295,7 +295,6 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 			FlushInterval: cfg.Notifications.FlushInterval}).WithChannels(channels)
 
 	// Business layer.
-	share := cfg.Billing.PsychicSharePercent
 	walletSvc := service.NewWalletService(txm, wallets, repository.NewLotRepository(db), clk) // revisions 5.0: credit lots
 	authSvc := service.NewAuthService(txm, users, tokens, walletSvc, wallets, hasher, issuer, kv, tickets, mailSvc, publisher, track, clk,
 		service.AuthSettings{
@@ -317,7 +316,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 		service.ChatSettings{
 			RequestTimeout: cfg.Chat.RequestTimeout, AcceptedTimeout: cfg.Chat.AcceptedTimeout, GracePeriod: cfg.Chat.GracePeriod,
 			BillingInterval: cfg.Chat.BillingInterval, MaxMessageLength: cfg.Chat.MaxMessageLength, HistoryPageSize: cfg.Chat.HistoryPageSize,
-			LowBalanceMinutes: cfg.Chat.LowBalanceMinute, SharePercent: share,
+			LowBalanceMinutes:    cfg.Chat.LowBalanceMinute,
 			PayoutCentsPerCredit: cfg.Billing.PayoutCentsPerCredit, Currency: cfg.Payments.Currency,
 			MessageRule: ratelimit.Rule{Name: "msg", Rate: cfg.Chat.MessageRate, Period: cfg.Chat.MessageRateEvery, Burst: cfg.Chat.MessageRate}.Scaled(cfg.RateLimit.Scale),
 			TypingRule:  ratelimit.Rule{Name: "typing", Rate: 1, Period: cfg.Realtime.TypingMinInterval, Burst: 2},
@@ -325,7 +324,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	requestSvc := service.NewCustomRequestService(txm, requests, psychics, walletSvc, wallets, earnings, chatSvc, publisher, track, clk,
 		service.RequestSettings{AcceptTimeout: cfg.CustomRequests.AcceptTimeout, DeliveryTimeout: cfg.CustomRequests.DeliveryTimeout,
 			DisputeWindow: cfg.CustomRequests.DisputeWindow, MaxNoteLength: cfg.CustomRequests.MaxNoteLength,
-			MaxDelivery: cfg.CustomRequests.MaxDelivery, SharePercent: share}).WithNotifier(dispatcher)
+			MaxDelivery: cfg.CustomRequests.MaxDelivery}).WithNotifier(dispatcher)
 	adminAuthSvc := service.NewAdminAuthService(txm, authSvc, users, admins, audit, kv, sealer, track, clk, service.AdminAuthSettings{
 		SessionTTL: cfg.Admin.SessionTTL, IdleTimeout: cfg.Admin.IdleTimeout, StepUpWindow: cfg.Admin.StepUpWindow,
 		ChallengeTTL: cfg.Admin.ChallengeTTL, Issuer: cfg.Admin.TOTPIssuer, IPHashSecret: cfg.Analytics.IPHashSecret})
@@ -351,7 +350,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 		Wallet: walletSvc, Auth: authSvc,
 		AdminAuth: adminAuthSvc, ChatSvc: chatSvc, PsychicSvc: psychicSvc, Events: publisher, Notifier: dispatcher, Presence: presence,
 		Hasher: hasher, AvatarStore: store, AdvisorStore: advisorStore, Clock: clk, IPSecret: cfg.Analytics.IPHashSecret,
-		MaxAdjust: cfg.Billing.MaxAdminAdjustment, Currency: cfg.Payments.Currency,
+		MaxAdjust: cfg.Billing.MaxAdminAdjustment, DefaultCommissionPercent: cfg.Billing.DefaultCommissionPercent, Currency: cfg.Payments.Currency,
 		AdvisorImage: service.ImagePolicy{MaxBytes: cfg.Storage.MaxAdvisorImageBytes, MaxPixels: cfg.Storage.MaxImagePixels,
 			MaxSide: cfg.Storage.AdvisorImageMaxSide, Field: "image"}})
 	insightsSvc := service.NewInsightsService(insights, users, adminSvc, clk, cfg.Payments.Currency)
