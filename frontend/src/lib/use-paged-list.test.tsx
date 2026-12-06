@@ -115,4 +115,14 @@ describe("usePagedList", () => {
     expect(fetchPage).not.toHaveBeenCalled();
     expect(result.current.loading).toBe(false);
   });
+
+  it("accumulates the pages loaded so far for \"load more\" lists", async () => {
+    const { fetchPage } = api(5);
+    const { result } = renderHook(() => usePagedList(fetchPage, ["list"]));
+    await waitFor(() => expect(result.current.accumulated).toEqual([{ id: 0 }, { id: 1 }]));
+    act(() => result.current.next());
+    await waitFor(() => expect(result.current.accumulated.map((r) => r.id)).toEqual([0, 1, 2, 3]));
+    act(() => result.current.next());
+    await waitFor(() => expect(result.current.accumulated.map((r) => r.id)).toEqual([0, 1, 2, 3, 4]));
+  });
 });

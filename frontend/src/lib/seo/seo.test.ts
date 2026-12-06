@@ -106,7 +106,7 @@ describe("robots.txt", () => {
     expect(rules.userAgent).toBe("*");
     expect(rules.allow).toBe("/");
     expect(rules.disallow).toEqual([...DISALLOWED_PATHS]);
-    for (const path of ["/*/profile", "/*/chatroom", "/*/credits", "/*/signup/", "/go/", "/*/verify-email", "/*/unsubscribe", "/*/support/", "/*/confirm-email"])
+    for (const path of ["/*/profile", "/*/chatroom", "/*/credits", "/*/signup/", "/go/", "/r/", "/*/partners", "/*/verify-email", "/*/unsubscribe", "/*/support/", "/*/confirm-email"])
       expect(DISALLOWED_PATHS).toContain(path);
     // Nothing indexable is blocked.
     const blocked = (path: string) =>
@@ -116,6 +116,8 @@ describe("robots.txt", () => {
     expect(blocked(ADVISOR_SITEMAP_PATH)).toBe(false);
     expect(blocked("/en/profile/chart")).toBe(true);
     expect(blocked("/fr/signup/password")).toBe(true);
+    expect(blocked("/es/partners/links")).toBe(true);
+    expect(blocked("/r/luna/post")).toBe(true);
   });
 });
 
