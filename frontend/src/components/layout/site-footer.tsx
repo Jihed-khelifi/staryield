@@ -51,10 +51,10 @@ export function SiteFooter() {
   const { text, locale } = useI18n();
   const psychics = usePsychicsPath();
   return (
-    <footer className="site-footer paper-page">
+    <footer className="site-footer paper-page" data-testid="site-footer">
       <div className="footer-columns">
         <div>
-          <Link href={`/${locale}`} className="brand">
+          <Link href={`/${locale}`} className="brand text-[20px] text-theme-text">
             <SunLogo />
             <span>{text("Staryield")}</span>
           </Link>
@@ -78,8 +78,8 @@ export function SiteFooter() {
         </div>
         {groups.map((group) => (
           <nav key={group.name} aria-label={text(group.name)}>
-            <h2 className="mb-4 text-lg">{text(group.name.toUpperCase())}</h2>
-            <ul className="space-y-3 text-sm font-light">
+            <h2 className="mb-4 text-xl font-normal text-theme-text">{text(group.name.toUpperCase())}</h2>
+            <ul className="space-y-3 text-sm font-light text-theme-text-muted">
               {group.links.map(([label, path]) => {
                 const href = path === "/psychics" ? psychics : path;
                 return (
@@ -95,7 +95,7 @@ export function SiteFooter() {
         ))}
       </div>
       <TrustpilotReviewCollector placement="footer" className="mx-auto mt-10 max-w-[360px]" />
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-6 border-t border-ink/60 pt-4 text-xs">
+      <div className="mx-auto mt-8 flex max-w-[1280px] flex-wrap items-center justify-between gap-6 border-t border-theme-text pt-4 text-[13px] font-light">
         <div className="flex flex-col gap-1">
           <p>
             {text(

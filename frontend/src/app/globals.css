@@ -358,16 +358,18 @@ input[type="checkbox"] {
 .dashboard-page .desktop-nav {
   text-transform: uppercase;
 }
+/* Version 3 announcement bar (Figma 1405:6130): serif 13 px on the theme background. */
 .promo-bar {
   display: flex;
   justify-content: center;
-  gap: 78px;
+  gap: 56px;
   align-items: center;
-  padding: 12px 24px;
-  font-family: var(--font-display);
+  padding: 11px 24px;
+  font-family: var(--font-serif);
   font-size: 13px;
-  border-bottom: 1px solid var(--ink);
-  background-color: var(--cream);
+  color: var(--sy-theme-text);
+  border-bottom: 1px solid var(--sy-theme-text);
+  background-color: var(--sy-theme-bg);
 }
 .balance-pill {
   font-size: 13px;
@@ -393,10 +395,12 @@ input[type="checkbox"] {
 .gold-button:hover {
   filter: brightness(0.97);
 }
+/* Footer / Corporate (Figma 1283:2192): full-bleed theme background with the paper texture, ink rule on top; the rows inside are capped at 1280. */
 .site-footer {
-  padding: 48px 80px;
-  background-color: var(--cream);
-  border: 1px solid var(--ink);
+  padding: 48px 80px 40px;
+  background-color: var(--sy-theme-bg);
+  color: var(--sy-theme-text);
+  border-top: 1px solid var(--sy-theme-text);
 }
 /* Footer / Corporate: 18 px faceless sun next to the 20 px wordmark. */
 .site-footer .sun-logo {
@@ -408,6 +412,8 @@ input[type="checkbox"] {
   /* growth (seo): brand + four link groups (Platform, Explore, Support, Staryield). */
   grid-template-columns: minmax(220px, 1.8fr) 1fr 1fr 1fr 1.2fr;
   gap: 40px;
+  max-width: 1280px;
+  margin-inline: auto;
 }
 .mobile-navigation {
   display: none;
@@ -972,8 +978,8 @@ html:not([lang="en"]) .figma-content > .figma-section {
     font-size: 12px;
   }
   .promo-bar {
-    font-size: 9px;
-    padding: 10px;
+    font-size: 11px;
+    padding: 8px 16px;
   }
   .site-footer {
     padding: 40px 24px;
