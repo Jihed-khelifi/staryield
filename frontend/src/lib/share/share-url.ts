@@ -15,9 +15,14 @@ export type ShareUrlOptions = {
  * code (`?ref=`), so a friend who signs up from a shared result is counted as
  * invited.
  */
-export function calculatorShareUrl(kind: CalculatorKind, locale: string, { origin, referralCode }: ShareUrlOptions = {}): string {
+export function calculatorShareUrl(kind: CalculatorKind, locale: string, options: ShareUrlOptions = {}): string {
+  return sharePageUrl(`/calculators/${kind}`, locale, options);
+}
+
+/** A page of the site (locale-less `path`, no fragment) as a shareable link, with the sharer's invite code when there is one. */
+export function sharePageUrl(path: string, locale: string, { origin, referralCode }: ShareUrlOptions = {}): string {
   const base = origin ?? (typeof window !== "undefined" ? window.location.origin : "https://staryield.net");
-  const url = `${base.replace(/\/+$/, "")}/${locale}/calculators/${kind}`;
+  const url = `${base.replace(/\/+$/, "")}/${locale}${path}`;
   const code = normalizeReferralCode(referralCode);
   return code ? `${url}?${REFERRAL_PARAM}=${encodeURIComponent(code)}` : url;
 }
