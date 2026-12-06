@@ -89,7 +89,8 @@ Every value is a default from program settings and is editable per creator (a ne
   offer, once, at binding time (`GrantFreeMinutes`).
 * **Reading credits:** granted to the creator's own customer account when they accept the invite, tracked in
   `creators.reading_minutes_granted/used`, usable only in booked **partner readings** with the advisors listed in
-  `partner_advisor_ids` whose advisor share is ≥ `partner_min_share_percent` (20). A partner reading is a sponsored
+  `partner_advisor_ids` whose platform commission (`psychics.commission_percent`, see `advisor-commission.md`) is ≥
+  `partner_min_commission_percent` (20). A partner reading is a sponsored
   live chat (the platform pays the advisor at list rate, `domain.AdvisorGross`); each started minute increments
   `reading_minutes_used`; the session ends when the booked duration or the remaining partner minutes run out. Never
   counted as sales.
@@ -102,7 +103,7 @@ Every value is a default from program settings and is editable per creator (a ne
 
 ## 2. Data model (migration `0046_creator_program.sql`)
 
-Migrations 0043–0045 are taken by admin passkeys, link page groups and the per-advisor share.
+Migrations 0043–0045 are taken by admin passkeys, link page groups and the per-advisor commission.
 
 ```sql
 creator_milestone_sets(id, name ≤80, is_default bool, archived_at, created_at, updated_at)   -- one default (partial unique)
@@ -167,7 +168,7 @@ Every new mutable table has `created_at`/`updated_at` with the `touch_updated_at
   "require_tax_form": true,
   "cookie_days": 30, "codes_override_cookie": true, "bind_existing_by_code": true,
   "audience_bonus_minutes": 5,
-  "partner_advisor_ids": ["<psychic uuid>", ...], "partner_min_share_percent": 20,
+  "partner_advisor_ids": ["<psychic uuid>", ...], "partner_min_commission_percent": 20,
   "booking": { "days_ahead": 14, "min_notice_hours": 12, "first_slot": "10:00", "last_slot": "21:30", "step_minutes": 30 },
   "fraud": { "self_referral": true, "farming_signups_per_ip": 5, "refund_spike_percent": 20,
              "refund_spike_min_payments": 3, "code_leak": true, "coupon_hosts": ["retailmenot.com", ...] },
@@ -466,3 +467,14 @@ Switching the provider is the `payout_provider` setting; a new provider is one n
 * Tax forms: `creator-tax-forms/<creator>/<random>` in the private bucket, the bytes sealed with AES-GCM before
   upload, kept 7 years after the program ends (US 1099 / W-8BEN retention), then deleted by the maintenance job.
 * Cookies: `sy_cr` (strictly attribution, 30 days) is listed in the privacy policy's cookie table.
+
+## 12. Agreement and brief
+
+* The program agreement is a public legal page, `/[lang]/creator-agreement` (noindex, linked from the invite e-mail,
+  the join page, the portal's help block and the admin detail page), rendered from
+  `frontend/src/content/legal/creator-agreement/{en,fr,es}.ts` with the same `LegalMeta` shape as the terms. Its
+  version is `CREATOR_AGREEMENT_VERSION = "2026-12-06"` in `frontend/src/lib/legal/versions.ts` and
+  `domain.CreatorAgreementVersion` in the API (the two must match; `POST /me/creator/accept` checks it). A lawyer or an
+  admin reads it at that URL without an account.
+* The creator brief (what to post, disclosure rules such as #ad / "paid partnership", what not to claim) is a portal
+  page, `/[lang]/partners/brief`, rendered from `frontend/src/content/partners/brief/{en,fr,es}.ts`.
