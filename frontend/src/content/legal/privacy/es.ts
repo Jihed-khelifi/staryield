@@ -1456,7 +1456,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "La cookie de atribución de creador (sy_cr) la establece nuestro propio dominio solo cuando abre el enlace de un creador; no se establece por navegar de otro modo por nuestro sitio web. Contiene un identificador del creador y del enlace, la hora y una firma, nunca su identidad, y solo se nos envía a nosotros. Se conserva se permitan o no las analíticas, porque es necesaria para dar el crédito al creador si usted llega a través del enlace, y no se utiliza para analíticas, publicidad ni elaboración de perfiles. Los creadores nunca la reciben ni reciben información alguna sobre usted. Puede eliminarla en cualquier momento borrando las cookies de su navegador ([Sección 2.23](#creator-program))."
+          "text": "La cookie de atribución de creador (sy_cr) la establece nuestro propio dominio solo cuando abre el enlace de un creador; no se establece por navegar de otro modo por nuestro sitio web. Contiene un identificador del creador y del enlace, la hora y una firma, nunca su identidad, y solo se nos envía a nosotros. No se establece si ha desactivado la atribución de marketing en sus preferencias de privacidad o si su navegador envía una señal Global Privacy Control (el código de un creador que usted mismo introduzca sigue funcionando). Solo se utiliza para dar el crédito al creador si usted llega a través del enlace, nunca para analíticas, publicidad ni elaboración de perfiles. Los creadores nunca la reciben ni reciben información alguna sobre usted. Puede eliminarla en cualquier momento borrando las cookies de su navegador ([Sección 2.23](#creator-program))."
         },
         {
           "type": "p",

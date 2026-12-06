@@ -1456,7 +1456,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "The creator attribution cookie (sy_cr) is set by our own domain only when you open a creator’s link; it is not set by browsing our website otherwise. It holds an identifier of the creator and of the link, the time and a signature, never your identity, and it is sent only to us. It is kept whether or not analytics are allowed, because it is needed to credit the creator if you join through the link, and it is not used for analytics, advertising or profiling. Creators never receive it or any information about you. You can remove it at any time by clearing your browser’s cookies ([Section 2.23](#creator-program))."
+          "text": "The creator attribution cookie (sy_cr) is set by our own domain only when you open a creator’s link; it is not set by browsing our website otherwise. It holds an identifier of the creator and of the link, the time and a signature, never your identity, and it is sent only to us. It is not set if you have turned off marketing attribution in your privacy preferences or if your browser sends a Global Privacy Control signal (a creator’s code you type yourself still works). It is used only to credit the creator if you join through the link, never for analytics, advertising or profiling. Creators never receive it or any information about you. You can remove it at any time by clearing your browser’s cookies ([Section 2.23](#creator-program))."
         },
         {
           "type": "p",

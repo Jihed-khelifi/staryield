@@ -142,6 +142,11 @@ describe("Privacy Policy: the creator program", () => {
     expect(numberTokens(row?.[3] ?? "")).toEqual(["30"]);
     expect(row?.[4]).toBe({ en: "Creator attribution", fr: "Attribution de créateur", es: "Atribución de creador" }[l]);
     expect(section(doc, "cookies").blocks.map(textOf).join("\n")).toContain("(sy_cr)");
+    // Not set when marketing attribution is refused or the browser sends Global Privacy Control (the API honours both).
+    expect(section(doc, "cookies").blocks.map(textOf).join("\n")).toMatch(
+      { en: /turned off marketing attribution/, fr: /désactivé l’attribution marketing/, es: /desactivado la atribución de marketing/ }[l],
+    );
+    expect(section(doc, "cookies").blocks.map(textOf).join("\n")).toContain("Global Privacy Control");
   });
 
   const FACTS: Record<Locale, RegExp[]> = {
