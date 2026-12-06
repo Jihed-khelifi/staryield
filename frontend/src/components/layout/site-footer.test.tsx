@@ -94,4 +94,25 @@ describe("SiteFooter (revisions 5.0)", () => {
     renderFooter();
     expect(within(screen.getByRole("navigation", { name: "Staryield" })).getByRole("link", { name: "Advisor Integrity & Interaction Standards" }).getAttribute("href")).toBe("/en/standards");
   });
+
+  it("renders only the social profiles that have a URL, as 20px icons with new-tab labels", () => {
+    renderFooter();
+    const links = within(screen.getByTestId("social-links")).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("aria-label"))).toEqual(
+      ["Facebook", "Instagram", "TikTok", "X", "Threads"].map((name) => `Staryield on ${name} (opens in a new tab)`),
+    );
+    for (const link of links) {
+      expect(link.getAttribute("href")).toMatch(/^https:\/\//);
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      const icon = link.querySelector("img");
+      expect([icon?.getAttribute("width"), icon?.getAttribute("height")]).toEqual(["20", "20"]);
+    }
+    expect(screen.queryByRole("link", { name: /Pinterest|YouTube/ })).toBeNull();
+  });
+
+  it("keeps the four link groups and the Trustpilot invitation in one column next to the brand", () => {
+    renderFooter();
+    const column = screen.getByTestId("footer-links");
+    expect(within(column).getAllByRole("heading").map((h) => h.textContent)).toEqual(["PLATFORM", "EXPLORE", "SUPPORT", "STARYIELD"]);
+  });
 });

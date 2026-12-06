@@ -29,6 +29,7 @@ import {
   SeoTableOfContents,
   SeoToolEmbed,
 } from "@/components/seo/shared";
+import { topicCoverImage } from "@/data/topic-covers";
 
 beforeAll(() => {
   // jsdom has no layout: the field scrolls itself above the phone keyboard.
@@ -57,6 +58,13 @@ describe("SEO shared components", () => {
       </main>,
     );
     expect(await axeViolations()).toEqual([]);
+  });
+
+  it("shows a topic cover with its alt text in the related card", () => {
+    renderWithI18n(<SeoRelatedCard href="/en/tarot" category="TAROT" title="Tarot" excerpt="Cards." image={topicCoverImage("tarot", (source) => source)} />);
+    const cover = screen.getByRole("img", { name: "Three tarot cards illustration" });
+    expect(cover.getAttribute("src")).toMatch(/\/assets\/v3\/topics\/tarot-[0-9a-f]{10}\.svg$/);
+    expect(cover.closest("a")?.getAttribute("href")).toBe("/en/tarot");
   });
 
   it("marks the last breadcrumb as the current page and links the others", () => {

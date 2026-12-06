@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Kicker } from "@/components/seo/shared/kicker";
 import type { SeoImage } from "@/components/seo/shared/seo-tool-embed";
 
-/** "SEO / Related card" (Figma 1383:2905): a related page with a 16:9 cover, its category, title and one-line excerpt. The whole card is one link. */
+/** "SEO / Related card" (Figma 1383:2905): a related page with a 16:9 cover, its category, title and one-line excerpt. The whole card is one link. `image` is a topic cover (`topicCoverImage` in data/topic-covers) or the page's own picture. */
 export function SeoRelatedCard({ href, category, title, excerpt, image, className }: { href: string; category: string; title: string; excerpt: string; image?: SeoImage; className?: string }) {
   return (
     <Link

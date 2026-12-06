@@ -2849,6 +2849,111 @@
     "sha256": "03e4b554b403fface9d7d0c8162d594a4accb2936480f6761b20f17550ef383d"
   },
   {
+    "key": "assets/v3/social/facebook-241fdbed20.svg",
+    "url": "https://assets.staryield.net/assets/v3/social/facebook-241fdbed20.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 792,
+    "sha256": "241fdbed204a6ffcf202c9c6ae44102fd2b9f1519ef1ba4dc6ed73a882762bec"
+  },
+  {
+    "key": "assets/v3/social/instagram-3bdcd6251f.svg",
+    "url": "https://assets.staryield.net/assets/v3/social/instagram-3bdcd6251f.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 4030,
+    "sha256": "3bdcd6251fc20cce9a485a1cd07c22ab51801519963c173550f0d7de5b3c2158"
+  },
+  {
+    "key": "assets/v3/social/pinterest-e71fec5dd2.svg",
+    "url": "https://assets.staryield.net/assets/v3/social/pinterest-e71fec5dd2.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 1302,
+    "sha256": "e71fec5dd2183f8637e90b897e34de5177cbbfac82a839491bfbac916dae6384"
+  },
+  {
+    "key": "assets/v3/social/threads-a17edf58db.svg",
+    "url": "https://assets.staryield.net/assets/v3/social/threads-a17edf58db.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 1215,
+    "sha256": "a17edf58db296b173143566ab33d15e06370eec21acb01419475f0bf08544651"
+  },
+  {
+    "key": "assets/v3/social/tiktok-59e9143002.svg",
+    "url": "https://assets.staryield.net/assets/v3/social/tiktok-59e9143002.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 1223,
+    "sha256": "59e914300276317c82f909f131e82b91f1127384c0138ac2a220078718277a1e"
+  },
+  {
+    "key": "assets/v3/social/x-bc7e785953.svg",
+    "url": "https://assets.staryield.net/assets/v3/social/x-bc7e785953.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 420,
+    "sha256": "bc7e785953e7c9f38bf247676ba256c2e1b70c315f5d49f5199de44f3ee20d53"
+  },
+  {
+    "key": "assets/v3/social/youtubeshorts-72a1140fd3.svg",
+    "url": "https://assets.staryield.net/assets/v3/social/youtubeshorts-72a1140fd3.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 1316,
+    "sha256": "72a1140fd3e358cd8157cdfe96c74ad49a535df95a0dbed6f2a4404e293fefbb"
+  },
+  {
+    "key": "assets/v3/topics/astrology-2135efb8c1.svg",
+    "url": "https://assets.staryield.net/assets/v3/topics/astrology-2135efb8c1.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 14433,
+    "sha256": "2135efb8c18bcd77ddb43b75fea28b8bfa0af25429deba026a86f7f91d7d4ad6"
+  },
+  {
+    "key": "assets/v3/topics/generic-12f751da80.svg",
+    "url": "https://assets.staryield.net/assets/v3/topics/generic-12f751da80.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 3190,
+    "sha256": "12f751da80bcfc6f61da3bf3f0d8f6737c8ac170a798ead4b4985d573c0a1ecc"
+  },
+  {
+    "key": "assets/v3/topics/love-5f2ae081c9.svg",
+    "url": "https://assets.staryield.net/assets/v3/topics/love-5f2ae081c9.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 27231,
+    "sha256": "5f2ae081c9715b65ee0c7b209daf32cf191979a4ddd4c4e48934b0c0f2cc84c0"
+  },
+  {
+    "key": "assets/v3/topics/moon-transits-fa43dba181.svg",
+    "url": "https://assets.staryield.net/assets/v3/topics/moon-transits-fa43dba181.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 3913,
+    "sha256": "fa43dba18118ddcaec09de2a5ca739c7fa2121870f479279d9e95470268576e0"
+  },
+  {
+    "key": "assets/v3/topics/numerology-8bb3316f8d.svg",
+    "url": "https://assets.staryield.net/assets/v3/topics/numerology-8bb3316f8d.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 47533,
+    "sha256": "8bb3316f8d069ec4f64bb27a91e1c74b590588406e6d854f7363d0b2e732af75"
+  },
+  {
+    "key": "assets/v3/topics/tarot-cc7279350e.svg",
+    "url": "https://assets.staryield.net/assets/v3/topics/tarot-cc7279350e.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 3508,
+    "sha256": "cc7279350edb2701f7b1984bba45084f8a679a15af1d9c5e9f591bfc63719c39"
+  },
+  {
+    "key": "assets/v3/topics/tool-24a74d3734.svg",
+    "url": "https://assets.staryield.net/assets/v3/topics/tool-24a74d3734.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 15995,
+    "sha256": "24a74d37345167af1d990f644585b8fa71970d7576414647a155688226aa7f88"
+  },
+  {
+    "key": "assets/v3/topics/video-daf60e9414.svg",
+    "url": "https://assets.staryield.net/assets/v3/topics/video-daf60e9414.svg",
+    "contentType": "image/svg+xml",
+    "bytes": 19843,
+    "sha256": "daf60e941488a7adc5c543637cbb09951dd2d94e7c30967859e5b44559fb17eb"
+  },
+  {
     "key": "assets/zodiac/aquarius.png",
     "url": "https://assets.staryield.net/assets/zodiac/aquarius.png",
     "contentType": "image/png",

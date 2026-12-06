@@ -409,11 +409,39 @@ input[type="checkbox"] {
 }
 .footer-columns {
   display: grid;
-  /* growth (seo): brand + four link groups (Platform, Explore, Support, Staryield). */
-  grid-template-columns: minmax(220px, 1.8fr) 1fr 1fr 1fr 1.2fr;
-  gap: 40px;
+  gap: 28px;
   max-width: 1280px;
   margin-inline: auto;
+}
+/* Footer links: Platform, Explore, Support, Staryield (two by two on phones, one row from 1024px) and the Trustpilot invitation below them. */
+.footer-links-column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.footer-link-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+@media (min-width: 768px) {
+  .footer-link-groups {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 40px;
+  }
+}
+@media (min-width: 1024px) {
+  .footer-columns {
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    gap: 40px 64px;
+  }
+  .footer-links-column {
+    gap: 36px;
+    max-width: 860px;
+    justify-self: end;
+    width: 100%;
+  }
 }
 .mobile-navigation {
   display: none;
@@ -982,14 +1010,7 @@ html:not([lang="en"]) .figma-content > .figma-section {
     padding: 8px 16px;
   }
   .site-footer {
-    padding: 40px 24px;
-  }
-  .footer-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 24px;
-  }
-  .footer-columns > div {
-    grid-column: 1/-1;
+    padding: 40px 20px 32px;
   }
   /* Revisions 2.0 mobile tab bar (Figma 867:16324): a floating pill, the
      active tab is a cream capsule showing icon + label. */
@@ -3545,13 +3566,6 @@ html {
   .site-footer {
     padding: 40px 32px;
   }
-  .footer-columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px 24px;
-  }
-  .footer-columns > div:first-child {
-    grid-column: 1 / -1;
-  }
 }
 .footer-columns h2,
 .footer-columns a {
@@ -3563,7 +3577,7 @@ html {
 }
 /* Below 360px the link groups stack into one column. */
 @media (max-width: 359px) {
-  .footer-columns {
+  .footer-link-groups {
     grid-template-columns: minmax(0, 1fr);
   }
 }

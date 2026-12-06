@@ -17,7 +17,7 @@ const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
 /** The company behind the site: name, logo, address, support e-mail and social profiles (all in the footer). */
 export function organizationJsonLd(): JsonLdObject {
-  const sameAs = visibleSocialLinks().map((link) => link.href).filter((href): href is string => Boolean(href));
+  const sameAs = visibleSocialLinks().map((link) => link.href);
   return {
     "@context": CONTEXT,
     "@type": "Organization",
