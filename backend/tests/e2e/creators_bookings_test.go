@@ -19,15 +19,7 @@ func (w *creatorWorld) designate(psychic *client) uuid.UUID {
 	if err := w.e.app.DB.Exec("UPDATE psychics SET commission_percent = 40, listed = true WHERE user_id = ?", id).Error; err != nil {
 		w.e.t.Fatal(err)
 	}
-	var cur service.CreatorSettingsView
-	w.admin.must(http.StatusOK, http.MethodGet, "/api/v1/admin/creators/settings", nil, &cur)
-	in := service.CreatorProgramInput{CreatorProgram: cur.CreatorProgram, Version: &cur.Version}
-	in.PartnerAdvisorIDs = []uuid.UUID{id}
-	w.admin.stepUp()
-	w.admin.must(http.StatusOK, http.MethodPut, "/api/v1/admin/creators/settings", in, nil)
-	w.e.t.Cleanup(func() { // the settings row is shared by the tests of a database
-		w.e.app.DB.Exec(`UPDATE site_settings SET value = jsonb_set(value, '{partner_advisor_ids}', '[]'::jsonb), version = version + 1 WHERE key = 'creator_program'`)
-	})
+	w.setProgram(func(in *service.CreatorProgramInput) { in.PartnerAdvisorIDs = []uuid.UUID{id} })
 	return id
 }
 

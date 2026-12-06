@@ -3,6 +3,7 @@ package e2e
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -572,18 +573,29 @@ func TestCreatorManualProviderCancelReleasesLines(t *testing.T) {
 	}
 }
 
-// setProvider changes the program's payout provider through the settings API.
-func (w *creatorWorld) setProvider(provider string) {
+// setProgram edits the program settings through the API. The settings row is
+// shared by the tests of a database, so the previous value comes back at cleanup.
+func (w *creatorWorld) setProgram(edit func(*service.CreatorProgramInput)) {
 	w.e.t.Helper()
 	var cur service.CreatorSettingsView
 	w.admin.must(http.StatusOK, http.MethodGet, "/api/v1/admin/creators/settings", nil, &cur)
+	before, err := json.Marshal(cur.CreatorProgram)
+	if err != nil {
+		w.e.t.Fatal(err)
+	}
 	in := service.CreatorProgramInput{CreatorProgram: cur.CreatorProgram, Version: &cur.Version}
-	in.PayoutProvider = provider
+	edit(&in)
 	w.admin.stepUp()
 	w.admin.must(http.StatusOK, http.MethodPut, "/api/v1/admin/creators/settings", in, nil)
-	w.e.t.Cleanup(func() { // the settings row is shared by the tests of a database
-		w.e.app.DB.Exec(`UPDATE site_settings SET value = jsonb_set(value, '{payout_provider}', to_jsonb(?::text)), version = version + 1 WHERE key = 'creator_program'`, cur.PayoutProvider)
+	w.e.t.Cleanup(func() {
+		w.e.app.DB.Exec(`UPDATE site_settings SET value = ?::jsonb, version = version + 1 WHERE key = 'creator_program'`, string(before))
 	})
+}
+
+// setProvider changes the program's payout provider through the settings API.
+func (w *creatorWorld) setProvider(provider string) {
+	w.e.t.Helper()
+	w.setProgram(func(in *service.CreatorProgramInput) { in.PayoutProvider = provider })
 }
 
 func TestCreatorPayoutProviderUnavailableAndTransientFailure(t *testing.T) {
