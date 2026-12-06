@@ -404,7 +404,7 @@ func TestTimestampsAndSoftDeletedServices(t *testing.T) {
 	db := e.app.DB
 	// Every mutable table has created_at and updated_at.
 	for _, table := range []string{"user_profiles", "wallets", "admin_mfa", "refresh_tokens", "password_reset_tokens", "notifications",
-		"chat_attachments", "admin_sessions", "saved_messages", "email_outbox", "email_suppressions", "push_subscriptions"} {
+		"chat_attachments", "admin_sessions", "admin_passkeys", "saved_messages", "email_outbox", "email_suppressions", "push_subscriptions"} {
 		var cols []string
 		if err := db.Table("information_schema.columns").Where("table_schema = 'public' AND table_name = ?", table).
 			Pluck("column_name", &cols).Error; err != nil {

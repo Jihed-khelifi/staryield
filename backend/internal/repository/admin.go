@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/database"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
@@ -17,6 +18,15 @@ type AdminRepository interface {
 	GetMFAForUpdate(ctx context.Context, userID uuid.UUID) (*domain.AdminMFA, error)
 	SaveMFA(ctx context.Context, m *domain.AdminMFA) error
 	DeleteMFA(ctx context.Context, userID uuid.UUID) error
+
+	ListPasskeys(ctx context.Context, userID uuid.UUID) ([]domain.AdminPasskey, error)
+	CreatePasskey(ctx context.Context, p *domain.AdminPasskey) error
+	// SavePasskeyUsage persists what a successful assertion changes: the
+	// signature counter, the backup state and the last-used time.
+	SavePasskeyUsage(ctx context.Context, p *domain.AdminPasskey) error
+	RenamePasskey(ctx context.Context, userID, id uuid.UUID, name string) (*domain.AdminPasskey, error)
+	DeletePasskey(ctx context.Context, userID, id uuid.UUID) error
+	DeletePasskeys(ctx context.Context, userID uuid.UUID) error
 
 	CreateSession(ctx context.Context, s *domain.AdminSession) error
 	GetSessionByHash(ctx context.Context, hash string) (*domain.AdminSession, error)
@@ -104,4 +114,54 @@ func (r *GormAdminRepository) DeleteExpiredSessions(ctx context.Context, before 
 	res := database.Conn(ctx, r.db).Where("expires_at < ? OR (revoked_at IS NOT NULL AND revoked_at < ?)", before, before).
 		Delete(&domain.AdminSession{})
 	return res.RowsAffected, res.Error
+}
+
+func (r *GormAdminRepository) ListPasskeys(ctx context.Context, userID uuid.UUID) ([]domain.AdminPasskey, error) {
+	var out []domain.AdminPasskey
+	err := database.Conn(ctx, r.db).Where("user_id = ?", userID).Order("created_at, id").Find(&out).Error
+	return out, err
+}
+
+// CreatePasskey stores a credential; ErrDuplicate means the authenticator's
+// credential id is already registered.
+func (r *GormAdminRepository) CreatePasskey(ctx context.Context, p *domain.AdminPasskey) error {
+	if err := database.Conn(ctx, r.db).Create(p).Error; err != nil {
+		if isUnique(err, "admin_passkeys_credential_unique") {
+			return ErrDuplicate
+		}
+		return err
+	}
+	return nil
+}
+
+func (r *GormAdminRepository) SavePasskeyUsage(ctx context.Context, p *domain.AdminPasskey) error {
+	return database.Conn(ctx, r.db).Model(&domain.AdminPasskey{}).Where("id = ? AND user_id = ?", p.ID, p.UserID).
+		Updates(map[string]any{"sign_count": p.SignCount, "backup_state": p.BackupState, "last_used_at": p.LastUsedAt}).Error
+}
+
+func (r *GormAdminRepository) RenamePasskey(ctx context.Context, userID, id uuid.UUID, name string) (*domain.AdminPasskey, error) {
+	var p domain.AdminPasskey
+	res := database.Conn(ctx, r.db).Model(&p).Clauses(clause.Returning{}).Where("id = ? AND user_id = ?", id, userID).Update("name", name)
+	if res.Error != nil {
+		return nil, res.Error
+	}
+	if res.RowsAffected == 0 {
+		return nil, ErrNotFound
+	}
+	return &p, nil
+}
+
+func (r *GormAdminRepository) DeletePasskey(ctx context.Context, userID, id uuid.UUID) error {
+	res := database.Conn(ctx, r.db).Where("id = ? AND user_id = ?", id, userID).Delete(&domain.AdminPasskey{})
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (r *GormAdminRepository) DeletePasskeys(ctx context.Context, userID uuid.UUID) error {
+	return database.Conn(ctx, r.db).Where("user_id = ?", userID).Delete(&domain.AdminPasskey{}).Error
 }

@@ -69,7 +69,7 @@ func TestAdminAuthRequiresAdminOriginPasswordAndTOTP(t *testing.T) {
 		t.Fatalf("confirm: %d %s", r.status, r.body)
 	}
 	r.decode(t, &sess)
-	if sess.Admin.ID != id || len(sess.RecoveryCodes) != 10 || sess.CSRFToken == "" || sess.IdleTimeoutSeconds != 1800 {
+	if sess.Admin.ID != id || len(sess.RecoveryCodes) != 10 || sess.CSRFToken == "" || sess.IdleTimeoutSeconds != 4*3600 {
 		t.Fatalf("session: %+v", sess)
 	}
 	recoveryCodes := sess.RecoveryCodes
@@ -183,8 +183,8 @@ func TestAdminIdleTimeoutAndStepUp(t *testing.T) {
 	admin.stepUp()
 	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/users/"+target.user.ID.String(), map[string]any{"status": "banned", "status_reason": "Abuse"}, nil)
 
-	// Idle sessions expire (30 min without activity).
-	e.clock.Advance(31 * time.Minute)
+	// Idle sessions expire (4 h without activity).
+	e.clock.Advance(4*time.Hour + time.Minute)
 	if r := admin.call(http.MethodGet, "/api/v1/admin/users", nil); r.status != http.StatusUnauthorized || r.errCode(t) != "session_expired" {
 		t.Fatalf("idle session: %d %s", r.status, r.body)
 	}
