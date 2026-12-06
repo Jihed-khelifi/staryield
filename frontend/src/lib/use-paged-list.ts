@@ -75,6 +75,8 @@ function reducer<T>(state: State<T>, action: Action<T>): State<T> {
 
 export type PagedList<T> = {
   items: T[]
+  /** Every item from the first page to the one on screen ("load more" lists; `next()` appends the following page). */
+  accumulated: T[]
   /** 1-based page number, for display. */
   page: number
   hasPrev: boolean
@@ -160,8 +162,12 @@ export function usePagedList<T>(
     []
   )
 
+  const accumulated: T[] = []
+  for (let i = 0; i <= current.index; i++) accumulated.push(...(current.pages[i]?.items ?? []))
+
   return {
     items: cached?.items ?? [],
+    accumulated,
     page: current.index + 1,
     hasPrev: current.index > 0,
     hasNext,

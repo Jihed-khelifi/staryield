@@ -28,6 +28,9 @@ export const DISALLOWED_PATHS = [
   "/*/support/",
   // Short links (redirects to the API).
   "/go/",
+  // Creator links (redirects to the API) and the creator partner portal.
+  "/r/",
+  "/*/partners",
 ] as const;
 
 /** /robots.txt: public pages are open, private and utility paths are not; points to the sitemaps (pages, advisors). */

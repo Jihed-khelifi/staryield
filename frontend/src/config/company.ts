@@ -20,6 +20,8 @@ export const COMPANY = {
   /** The postal address on one line, as printed in the footer and the legal documents. */
   addressLine: "30 N Gould St, Ste N, Sheridan, WY 82801, United States",
   supportEmail: "support@staryield.net",
+  /** The creator partner program's mailbox (the portal's help block and the "not a partner" state). */
+  partnersEmail: "partners@staryield.net",
   /** What customers see on their card statement (Refund Policy §11; STARYIELD_PAYMENTS_STATEMENT_DESCRIPTOR). */
   statementDescriptor: "STARYIELD MEDIA LLC",
 } as const;

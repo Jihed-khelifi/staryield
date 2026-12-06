@@ -53,7 +53,7 @@ const withAliases = (ui: React.ReactElement) =>
     </ToastProvider>,
   );
 
-const paged = (): PagedList<ChatMessage> => ({ items: [], page: 1, hasPrev: false, hasNext: false, loading: false, error: null, next: vi.fn(), prev: vi.fn(), reset: vi.fn(), reload: vi.fn(), replaceItem: vi.fn(), removeItem: vi.fn(), prependItem: vi.fn() });
+const paged = (): PagedList<ChatMessage> => ({ items: [], accumulated: [], page: 1, hasPrev: false, hasNext: false, loading: false, error: null, next: vi.fn(), prev: vi.fn(), reset: vi.fn(), reload: vi.fn(), replaceItem: vi.fn(), removeItem: vi.fn(), prependItem: vi.fn() });
 
 describe("advisors see their nickname for a client everywhere (§23.4)", () => {
   it("client panel: the nickname as the name, the real name underneath", async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { PartnerBadge } from "@/components/chat/partner-badge";
 import { useI18n } from "@/i18n/i18n-provider";
 import { countryFlag, formatDate, regionName } from "@/lib/format";
 
@@ -18,6 +19,8 @@ export type ClientIdentityProps = {
   /** Fallbacks when the birth city / date are unknown. */
   countryCode?: string;
   age?: number;
+  /** The client is a partner creator (creator program). */
+  partner?: boolean;
 };
 
 /**
@@ -26,7 +29,7 @@ export type ClientIdentityProps = {
  * appears when the client shares it (the country is shown otherwise); the
  * date of birth always does, with the age ("{date} · {age} years old").
  */
-export function ClientIdentity({ name, accountName, online, sessions, location, birthDate, countryCode, age }: ClientIdentityProps) {
+export function ClientIdentity({ name, accountName, online, sessions, location, birthDate, countryCode, age, partner }: ClientIdentityProps) {
   const { text, locale } = useI18n();
   const flag = countryFlag(countryCode);
   const country = regionName(countryCode, locale);
@@ -35,6 +38,7 @@ export function ClientIdentity({ name, accountName, online, sessions, location, 
   return (
     <header className="client-identity">
       <h2 className="client-identity-name">{name}</h2>
+      {partner ? <PartnerBadge className="mt-1" /> : null}
       {accountName && accountName !== name ? (
         <p className="client-identity-account" data-testid="client-account-name">
           {text("Name on the account: {value0}", { value0: accountName })}
