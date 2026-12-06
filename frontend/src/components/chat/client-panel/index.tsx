@@ -54,6 +54,7 @@ export function ClientPanel({ conversationId, counterpart, online, saved, onRemo
       birthDate={p?.date_of_birth ?? p?.birth_details?.date_of_birth}
       countryCode={p?.country_code}
       age={p?.age}
+      partner={p?.partner_creator}
     />
   );
   const overview = profile.error ? (

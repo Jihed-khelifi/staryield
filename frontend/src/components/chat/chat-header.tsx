@@ -9,6 +9,7 @@ import { formatDate, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useClientName, usePrimeClientAliases } from "@/lib/chat/client-alias-provider";
 import { ClientNameField } from "@/components/chat/client-name-field";
+import { PartnerBadge } from "@/components/chat/partner-badge";
 import { ReaderAvatar } from "@/components/chat/reader-avatar";
 import { RatePrice } from "@/components/chat/rate-price";
 import { formatMoney, type RateView } from "@/components/chat/chat-model";
@@ -135,6 +136,7 @@ export function ChatHeader({ counterpart, conversationId = null, viewerRole = "c
           ) : (
             <span className="chat-header-name truncate font-serif text-[18px] font-bold">{text(counterpart.name)}</span>
           )}
+          {advisor && clientProfile.profile?.partner_creator ? <PartnerBadge /> : null}
           {advisor && conversationId && clientProfile.loading ? (
             <span className="chat-header-dob" aria-hidden data-testid="chat-header-dob-loading">
               <Skeleton className="h-3 w-24 bg-cream/70" />

@@ -31,6 +31,8 @@
   --sy-color-amber: #c29a3d;
   /* Preferences pill in the header (language / appearance). */
   --sy-pref-pill: #e8decd;
+  /* Fill of inputs and read-only value boxes on cards (partner portal forms). */
+  --sy-input-soft: #f2ebdd;
 
   /* Status pills and notices (theme/x/*). */
   --sy-theme-success: #548c54;
@@ -76,6 +78,7 @@
   --color-theme-on-accent: var(--sy-theme-on-accent);
   --color-theme-amber: var(--sy-color-amber);
   --color-theme-pref-pill: var(--sy-pref-pill);
+  --color-theme-input-soft: var(--sy-input-soft);
   --color-theme-success: var(--sy-theme-success);
   --color-theme-success-text: var(--sy-theme-success-text);
   --color-theme-warning: var(--sy-theme-warning);

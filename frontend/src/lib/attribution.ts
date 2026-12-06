@@ -15,6 +15,7 @@
 import type { AttributionInput } from "@/lib/api/types";
 import { analyticsAnonymousId, track } from "@/lib/analytics";
 import { referralCodeForSignup } from "@/lib/referral"; // growth: referrals
+import { creatorCodeForSignup } from "@/lib/creators/creator-code"; // creator program
 
 export const ATTRIBUTION_KEY = "staryield.attribution";
 export const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -195,5 +196,8 @@ export function attributionForSignup(now = Date.now()): AttributionInput | undef
   // growth: referrals — the invite link this visitor arrived with (first valid one, 30 days).
   const referralCode = referralCodeForSignup(now);
   if (referralCode) out.referral_code = referralCode;
+  // creator program: a creator code from a `?code=` link or typed in the sign-up form (wins over the creator cookie).
+  const creatorCode = creatorCodeForSignup(now);
+  if (creatorCode) out.creator_code = creatorCode;
   return Object.keys(out).length > 0 ? out : undefined;
 }

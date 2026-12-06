@@ -117,12 +117,15 @@ describe("PsychicsBrowse", () => {
 
   it("puts the standard book button on every card, with one waiting-list read", async () => {
     browse.mockResolvedValue(page(1, [advisor("ada", "online"), advisor("bea", "busy"), advisor("cyd", "offline")], 3));
-    mine.mockResolvedValue({ items: [{ slug: "cyd", name: "Cyd", image_url: "", status: "offline", joined_at: "2026-11-05T10:00:00Z" }] });
+    // The waiting-list read is held until the cards have rendered, so the first state is checked before it lands.
+    let releaseMine: (value: Awaited<ReturnType<typeof mine>>) => void = () => {};
+    mine.mockReturnValue(new Promise((resolve) => (releaseMine = resolve)));
     renderWithI18n(<PsychicsBrowse />);
     await screen.findByRole("heading", { name: /Ada/ });
     const buttons = screen.getAllByTestId("book-button");
     expect(buttons.map((b) => b.getAttribute("data-action"))).toEqual(["chat", "join_waitlist", "join_waitlist"]);
     expect(screen.getByRole("link", { name: /Chat now/ }).getAttribute("href")).toBe("/en/chatroom?reader=ada");
+    releaseMine({ items: [{ slug: "cyd", name: "Cyd", image_url: "", status: "offline", joined_at: "2026-11-05T10:00:00Z" }] });
     await waitFor(() => expect(buttons[2].getAttribute("data-action")).toBe("leave_waitlist"));
     expect(mine).toHaveBeenCalledOnce();
     // Each button is described by its advisor's heading.

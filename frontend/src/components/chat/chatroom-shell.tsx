@@ -55,6 +55,7 @@ import { SAVED_PAGE_SIZE } from "@/components/chat/saved-list";
 import { ReviewDialog } from "@/components/reviews/review-form";
 // revisions 6.0 (§26.1): free-trial hold
 import { ChatHoldProvider, type ChatHoldValue } from "@/components/chat/chat-hold-context";
+import { PartnerMinutesBanner } from "@/components/chat/partner-badge";
 import { HoldBanner } from "@/components/chat/hold-banner";
 import { HoldRevealDialog } from "@/components/chat/hold-reveal-dialog";
 import { useChatHoldState } from "@/components/chat/use-chat-hold";
@@ -1093,6 +1094,7 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
             )}
             {/* revisions 6.0 (§26.1): the countdown and "Top up" while the reading is held. */}
             <HoldBanner />
+            {role === "psychic" ? <PartnerMinutesBanner partner={session?.partner} /> : null}
             <ChatPushPrompt userId={meId} hasSent={hasSent} role={role} />
             <MessageComposer
               ref={composerRef}

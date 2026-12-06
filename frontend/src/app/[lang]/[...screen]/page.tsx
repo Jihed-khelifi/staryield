@@ -35,6 +35,8 @@ import { UnsubscribePage } from "@/components/marketing/unsubscribe-page"; // re
 // revisions 5.0: public pricing page and the Refund Policy (docs/platform-extensions.md §24.8).
 import RefundPolicy from "@/components/content/refund-policy";
 import CreatorAgreement from "@/components/content/creator-agreement"; // creator program
+import { PartnersPage, PARTNER_TITLES } from "@/components/partners/partners-page"; // creator program: the partner portal
+import { partnersScreen } from "@/lib/creators/routes";
 import { getLegalDocument } from "@/content/legal";
 import { PricingScreen } from "@/components/pricing/pricing-screen";
 import { isLocale } from "@/i18n/config";
@@ -158,6 +160,9 @@ export async function generateMetadata({
   // crawlers can read this directive. Its title is the document's own (a legal text, not site copy).
   if (route === "creator-agreement")
     return { title: getLegalDocument("creator-agreement", lang).meta.title, robots: NOINDEX };
+  // creator program: the partner portal is private (noindex, also in robots.txt); the invitation URL carries a token.
+  const partner = partnersScreen(screen);
+  if (partner) return { title: text(PARTNER_TITLES[partner]), robots: NOINDEX, ...(partner === "join" ? { referrer: "no-referrer" as const } : {}) };
   // One-time links: never indexed, and the URL (with its token) is never
   // sent as a referrer.
   if (Object.hasOwn(emailLinks, route) || route === "verify-email" || route === "auth/google" || route === "age-restricted" || route === "unsubscribe")
@@ -216,8 +221,9 @@ export default async function ScreenPage({ params }: RouteProps) {
   // growth (seo): a profile the API does not know is a real 404, decided before anything streams.
   const slug = advisorRoute(screen);
   if (slug && (await fetchAdvisor(slug))?.found === false) notFound();
-  const page = screenPage(lang, screen, route);
-  const data = pageSeo(route) ? screenJsonLd(route, lang, createTranslateCopy((await getDictionary(lang)).copy)) : [];
+  const text = createTranslateCopy((await getDictionary(lang)).copy);
+  const page = screenPage(lang, screen, route, text);
+  const data = pageSeo(route) ? screenJsonLd(route, lang, text) : [];
   return data.length ? (
     <>
       <JsonLd data={data} />
@@ -228,9 +234,12 @@ export default async function ScreenPage({ params }: RouteProps) {
   );
 }
 
-function screenPage(lang: Locale, screen: string[], route: string) {
+function screenPage(lang: Locale, screen: string[], route: string, text: TranslateCopy) {
   // revisions 5.1: fallback for the refund aliases (the proxy normally redirects them first), §25.6.
   if (screen.length === 1 && isRefundAlias(screen[0])) permanentRedirect(`/${lang}/refund-policy`);
+  // creator program: the partner portal (dashboard, links, earnings, payouts, booking, brief) and the invitation page.
+  const partner = partnersScreen(screen);
+  if (partner) return <PartnersPage route={partner} locale={lang} text={text} />;
   const Content = own<ComponentType>(content, route);
   if (Content) {
     return (

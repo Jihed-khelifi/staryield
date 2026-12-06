@@ -30,12 +30,18 @@ export function CreatorHeader({
   items,
   account,
   homeHref,
+  phoneNav = "row",
 }: {
   items: readonly CreatorNavItem[];
   /** Rendered after the preferences pill: `CreatorPayoutPill`, a bell, `HeaderAvatar`... */
   account?: React.ReactNode;
   /** The brand's link; the first item's by default. */
   homeHref?: string;
+  /**
+   * Below `lg` the navigation is a scrollable row under the bar ("row"), or absent ("none") when the page has its own
+   * phone navigation (the portal's bottom tab bar, Figma 1484:12102).
+   */
+  phoneNav?: "row" | "none";
 }) {
   const { text, t, locale } = useI18n();
   const pathname = usePathname();
@@ -46,7 +52,7 @@ export function CreatorHeader({
     <HeaderChrome
       width="portal"
       brand={<HeaderBrand href={homeHref ?? items[0]?.href ?? `/${locale}`} tag={text("partner")} />}
-      nav={<HeaderNav entries={entries} label={t("nav.menuTitle")} collapse={false} />}
+      nav={<HeaderNav entries={entries} label={t("nav.menuTitle")} collapse={phoneNav === "none"} />}
       actions={
         <>
           <PreferencesMenu />

@@ -3690,3 +3690,13 @@ html {
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }
+
+/* Partner portal: the indeterminate bar while a tax form uploads (fetch has no upload progress events). */
+@keyframes tax-upload {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
