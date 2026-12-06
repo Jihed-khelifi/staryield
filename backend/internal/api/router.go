@@ -528,6 +528,9 @@ func NewRouter(d Deps) *echo.Echo {
 	adm.POST("/auth/enroll", h.AdminEnroll, authRL)
 	adm.POST("/auth/enroll/confirm", h.AdminEnrollConfirm, authRL)
 	adm.POST("/auth/verify", h.AdminVerify, authRL)
+	adm.POST("/auth/passkey/verify", h.AdminVerifyPasskey, authRL)
+	adm.POST("/auth/enroll/passkey/options", h.AdminEnrollPasskeyOptions, authRL)
+	adm.POST("/auth/enroll/passkey", h.AdminEnrollPasskey, authRL)
 	adm.POST("/auth/logout", h.AdminLogout)
 
 	ad := adm.Group("", mw.AdminSession(d.AdminAuth, d.Cookies.Admin))
@@ -535,9 +538,20 @@ func NewRouter(d Deps) *echo.Echo {
 	adminRL := mw.RateLimit(limiter, rule("admin", cfg.RateLimit.Writes, scale*4), mw.ByUserOrIP, cfg.RateLimit.FailOpen)
 	ad.GET("/auth/session", h.AdminSessionInfo)
 	ad.POST("/auth/step-up", h.AdminStepUp, authRL)
+	ad.POST("/auth/step-up/passkey/options", h.AdminStepUpPasskeyOptions, authRL)
 	ad.GET("/auth/sessions", h.AdminAuthSessions)
 	ad.DELETE("/auth/sessions/:id", h.AdminRevokeAuthSession)
 	ad.POST("/auth/recovery-codes", h.AdminRecoveryCodes, stepUp)
+
+	// Second-factor management: passkeys and the sign-in method. Adding or
+	// removing a passkey and switching the method need a fresh step-up.
+	ad.GET("/me/passkeys", h.AdminPasskeys)
+	ad.POST("/me/passkeys/options", h.AdminPasskeyOptions, stepUp, authRL)
+	ad.POST("/me/passkeys", h.AdminAddPasskey, stepUp, authRL)
+	ad.PATCH("/me/passkeys/:id", h.AdminRenamePasskey, adminRL)
+	ad.DELETE("/me/passkeys/:id", h.AdminDeletePasskey, stepUp, adminRL)
+	ad.POST("/me/totp", h.AdminTOTPSetup, stepUp, authRL)
+	ad.PUT("/me/mfa-method", h.AdminSetMFAMethod, stepUp, authRL)
 
 	ad.GET("/users", h.AdminUsers)
 	ad.POST("/users", h.AdminCreateUser, adminRL)

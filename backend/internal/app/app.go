@@ -325,9 +325,13 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 		service.RequestSettings{AcceptTimeout: cfg.CustomRequests.AcceptTimeout, DeliveryTimeout: cfg.CustomRequests.DeliveryTimeout,
 			DisputeWindow: cfg.CustomRequests.DisputeWindow, MaxNoteLength: cfg.CustomRequests.MaxNoteLength,
 			MaxDelivery: cfg.CustomRequests.MaxDelivery}).WithNotifier(dispatcher)
-	adminAuthSvc := service.NewAdminAuthService(txm, authSvc, users, admins, audit, kv, sealer, track, clk, service.AdminAuthSettings{
+	adminAuthSvc, err := service.NewAdminAuthService(txm, authSvc, users, admins, audit, kv, sealer, track, clk, service.AdminAuthSettings{
 		SessionTTL: cfg.Admin.SessionTTL, IdleTimeout: cfg.Admin.IdleTimeout, StepUpWindow: cfg.Admin.StepUpWindow,
-		ChallengeTTL: cfg.Admin.ChallengeTTL, Issuer: cfg.Admin.TOTPIssuer, IPHashSecret: cfg.Analytics.IPHashSecret})
+		ChallengeTTL: cfg.Admin.ChallengeTTL, Issuer: cfg.Admin.TOTPIssuer, IPHashSecret: cfg.Analytics.IPHashSecret,
+		WebAuthnRPID: cfg.PasskeyRPID(), WebAuthnRPName: cfg.Admin.WebAuthnRPName, WebAuthnOrigins: cfg.Security.AdminOrigins})
+	if err != nil {
+		return nil, err
+	}
 	reviewSvc := service.NewReviewService(txm, reviewsRepo, chatRepo, users, psychics, audit, dispatcher, track, clk,
 		cfg.Reviews.Window, cfg.Analytics.IPHashSecret)
 	chatSvc.WithExtras(service.ChatExtras{Attachments: attachments, Store: chatStore, Insights: insights, Reviews: reviewSvc,

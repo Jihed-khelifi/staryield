@@ -398,9 +398,28 @@ type AdminConfig struct {
 	StepUpWindow time.Duration `env:"step_up_window"`
 	ChallengeTTL time.Duration `env:"challenge_ttl"`
 	TOTPIssuer   string        `env:"totp_issuer"`
+	// WebAuthnRPID is the passkey relying party id: a registrable suffix of
+	// every admin origin's host. Empty means the host of the first admin origin.
+	WebAuthnRPID string `env:"webauthn_rp_id"`
+	// WebAuthnRPName is the relying party name authenticators display.
+	WebAuthnRPName string `env:"webauthn_rp_name"`
 	// ConsoleURL is the admin console origin used in support e-mails
 	// (revisions 3.0: support desk).
 	ConsoleURL string `env:"console_url"`
+}
+
+// PasskeyRPID is the passkey relying party id: WebAuthnRPID, or the host of
+// the first admin origin when it is not set.
+func (c *Config) PasskeyRPID() string {
+	if id := strings.ToLower(strings.TrimSpace(c.Admin.WebAuthnRPID)); id != "" {
+		return id
+	}
+	if len(c.Security.AdminOrigins) > 0 {
+		if u, err := url.Parse(c.Security.AdminOrigins[0]); err == nil {
+			return strings.ToLower(u.Hostname())
+		}
+	}
+	return ""
 }
 
 // SupportConfig controls the support desk (revisions 3.0).
@@ -595,7 +614,7 @@ func defaults() Config {
 		Push: PushConfig{Enabled: true, Subject: "mailto:support@staryield.net", TTL: time.Hour, Timeout: 10 * time.Second,
 			Workers: 8, QueueSize: 10000, MaxPerUser: 10},
 		Worker:        WorkerConfig{Enabled: true, TickInterval: time.Second, PresenceSweep: 5 * time.Second, MaintenanceTick: 30 * time.Second, BatchSize: 100},
-		Admin:         AdminConfig{SessionTTL: 8 * time.Hour, IdleTimeout: 30 * time.Minute, StepUpWindow: 10 * time.Minute, ChallengeTTL: 5 * time.Minute, TOTPIssuer: "Staryield Admin", ConsoleURL: "http://localhost:3002"},
+		Admin:         AdminConfig{SessionTTL: 8 * time.Hour, IdleTimeout: 4 * time.Hour, StepUpWindow: 10 * time.Minute, ChallengeTTL: 5 * time.Minute, TOTPIssuer: "Staryield Admin", WebAuthnRPName: "Staryield admin", ConsoleURL: "http://localhost:3002"},
 		Support:       SupportConfig{Retention: 17520 * time.Hour, LinkTTL: 720 * time.Hour},
 		Links:         LinksConfig{PublicBaseURL: "http://localhost:3000/go", AllowedHosts: []string{}},
 		Reviews:       ReviewsConfig{Window: 168 * time.Hour},
@@ -862,6 +881,19 @@ func (c *Config) Validate() error {
 	}
 	if c.Admin.SessionTTL > 24*time.Hour {
 		add("%s must be at most 24h", e("admin.session_ttl"))
+	}
+	if strings.TrimSpace(c.Admin.WebAuthnRPName) == "" {
+		add("%s must not be empty", e("admin.webauthn_rp_name"))
+	}
+	for _, origin := range c.Security.AdminOrigins {
+		// A passkey is bound to an RP id that must be the origin's host or a
+		// parent domain of it, or the browser refuses the ceremony.
+		if u, err := url.Parse(origin); err == nil && u.Hostname() != "" {
+			host := strings.ToLower(u.Hostname())
+			if rp := c.PasskeyRPID(); rp == "" || (host != rp && !strings.HasSuffix(host, "."+rp)) {
+				add("%s %q must equal the host of, or be a parent domain of, the admin origin %q", e("admin.webauthn_rp_id"), rp, origin)
+			}
+		}
 	}
 	if u, err := url.Parse(c.Links.PublicBaseURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		add("%s must be an absolute http(s) URL", e("links.public_base_url"))
