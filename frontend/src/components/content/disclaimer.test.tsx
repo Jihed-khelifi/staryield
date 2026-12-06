@@ -74,6 +74,72 @@ const FACTS: Record<Locale, Record<string, RegExp[]>> = {
   },
 };
 
+const CREATORS = "creators-partners-and-affiliate-disclosure";
+/** Stable anchors of the creator program clauses (e.g. /en/disclaimer#affiliate-disclosure). */
+const CREATOR_CLAUSES = ["independent-creators", "affiliate-disclosure", "creator-statements", "readings-unchanged", "partner-readings"];
+const creatorsOf = (container: HTMLElement) => {
+  const section = container.querySelector<HTMLElement>(`section#${CREATORS}`);
+  if (!section) throw new Error("no creators section");
+  return section;
+};
+/** What each creator clause must say, per locale: independence, paid commission, own content, entertainment only. */
+const CREATOR_FACTS: Record<Locale, Record<string, RegExp[]>> = {
+  en: {
+    "independent-creators": [/independent third parties/, /not employees, agents, advisors or representatives/, /cannot speak for us or bind us/, /commission on purchases of Credits/, /complimentary reading time/],
+    "affiliate-disclosure": [/is paid when people sign up and buy/, /disclose this clearly/, /#ad/, /does not change the price you pay/],
+    "creator-statements": [/testimonials, reviews, ratings/, /is the creator’s own/, /not a statement of the Company/, /not typical/],
+    "readings-unchanged": [/for entertainment purposes only/, /not predictions/, /medical, psychological, legal or financial advice/],
+    "partner-readings": [/complimentary readings/, /not purchases/, /not endorsed by us or by the advisor/],
+  },
+  fr: {
+    "independent-creators": [/tiers indépendants/, /ni des employés, ni des agents, ni des conseillers, ni des représentants/, /ni nous engager/, /commission sur les achats de Crédits/, /temps de consultation/],
+    "affiliate-disclosure": [/rémunéré lorsque des personnes s’inscrivent et achètent/, /indiquer clairement/, /#pub/, /ne modifie pas le prix/],
+    "creator-statements": [/témoignages, avis, évaluations/, /lui est propre/, /pas une déclaration de la Société/, /pas représentative/],
+    "readings-unchanged": [/à des fins de divertissement uniquement/, /pas des prédictions/, /médicaux, psychologiques, juridiques ou financiers/],
+    "partner-readings": [/consultations offertes/, /pas des achats/, /cautionné ni par nous ni par le conseiller/],
+  },
+  es: {
+    "independent-creators": [/terceros independientes/, /No son empleados, agentes, asesores ni representantes/, /ni obligarnos/, /comisión por las compras de Créditos/, /tiempo de consulta gratuito/],
+    "affiliate-disclosure": [/cobra cuando las personas se registran y compran/, /indicarlo claramente/, /#publi/, /no modifica el precio/],
+    "creator-statements": [/testimonios, reseñas, valoraciones/, /es propio del creador/, /no es una declaración de la Compañía/, /no es típica/],
+    "readings-unchanged": [/solo para fines de entretenimiento/, /No son predicciones/, /médico, psicológico, jurídico o financiero/],
+    "partner-readings": [/consultas gratuitas/, /No son compras/, /no cuenta con el aval de nosotros ni del asesor/],
+  },
+};
+
+describe("Disclaimer page: creators, partners and affiliate disclosure", () => {
+  it.each(locales)("%s: the section and its clauses keep the same anchors in every locale", (locale) => {
+    const section = creatorsOf(renderIn(locale).container);
+    const heading = section.querySelector("h2");
+    expect(heading?.id).toBe(`${CREATORS}-title`);
+    expect(section.getAttribute("aria-labelledby")).toBe(heading?.id);
+    expect([...section.querySelectorAll("p[id]")].map((p) => p.id)).toEqual(CREATOR_CLAUSES);
+  });
+
+  it.each(locales)("%s: every clause says what the creator program does", (locale) => {
+    const { container } = renderIn(locale);
+    for (const [id, facts] of Object.entries(CREATOR_FACTS[locale])) {
+      const text = clauseText(container, id);
+      for (const fact of facts) expect(text, `${locale} #${id}`).toMatch(fact);
+    }
+  });
+
+  it.each(["fr", "es"] as const)("%s: the creators section is fully translated", (locale) => {
+    const english = creatorsOf(renderIn("en").container).textContent ?? "";
+    const translated = creatorsOf(renderIn(locale).container).textContent ?? "";
+    expect(translated).not.toBe(english);
+    expect(translated).not.toMatch(/independent third parties|affiliate|commission on purchases|testimonials|complimentary/);
+  });
+
+  it("the creators section follows the free tools section and is part of the same legal card", () => {
+    const { container } = renderIn("en");
+    const free = sectionOf(container);
+    const creators = creatorsOf(container);
+    expect(free.compareDocumentPosition(creators) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(free.parentElement).toBe(creators.parentElement);
+  });
+});
+
 describe("Disclaimer page: free calculators, guides, shared results and messages", () => {
   it.each(locales)("%s: the section and its clauses keep the same anchors in every locale", (locale) => {
     const { container } = renderIn(locale);
@@ -136,7 +202,7 @@ describe("Disclaimer page: free calculators, guides, shared results and messages
   it("has a single h1, an h2 for the new section and no serious accessibility violation", async () => {
     const { container } = renderIn("en");
     expect(container.querySelectorAll("h1")).toHaveLength(1);
-    expect(container.querySelectorAll("h2")).toHaveLength(1);
+    expect(container.querySelectorAll("h2")).toHaveLength(2);
     expect(await axeViolations(container)).toEqual([]);
   });
 });

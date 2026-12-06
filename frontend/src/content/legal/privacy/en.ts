@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-11-25",
-    "effective": "2026-11-25",
-    "lastUpdated": "2026-11-25",
+    "version": "2026-12-06",
+    "effective": "2026-12-06",
+    "lastUpdated": "2026-12-06",
     "badge": "STARYIELD PRIVACY AGREEMENT",
     "title": "Privacy Policy"
   },
@@ -495,6 +495,10 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
+          "text": "The same applies to any other image we offer for you to share, for example for a card or a page of our website: it shows our public content or a result you chose to create, never your birth details or your name, it is created for you to save or share, and what you share, and with whom, is your choice."
+        },
+        {
+          "type": "p",
           "text": "We record that the share window was opened and, if you shared, the method (share sheet, download or copy link) and the calculator concerned (see [Section 2.21](#feature-usage-measurement))."
         },
         {
@@ -534,6 +538,40 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Our administrators can see a delivery overview: for each type of email, how many were sent, are waiting, failed or were cancelled, and the most recent problems with the provider’s error code. This overview never shows recipients’ addresses or the content of emails. Administrators can also send a test email to an address they choose, to check that sending works; the test is sent at once and is not kept in our sending queue, and our audit log records it with the address partly masked. We use these records, on the basis of our legitimate interest, to make sure our emails reach you and to find and fix delivery problems."
+        },
+        {
+          "type": "h3",
+          "id": "creator-program",
+          "n": "2.23",
+          "title": "Creators and the creator program"
+        },
+        {
+          "type": "p",
+          "text": "Independent creators can promote Staryield through our creator program, in which we pay them a commission on purchases of Credits made by people who joined through them (see [Terms of Use, Section 4.21](/terms#creator-links-and-codes) and the [Creator Program Agreement](/creator-agreement)). The program involves two groups of people: creators, and clients who join through a creator. This section covers both."
+        },
+        {
+          "type": "p",
+          "text": "Creators. When a person is invited to the program or takes part, we process: their name or display name and email address; the social media accounts they list (platform and handle); their link and code; the agreement version they accepted, the time and a keyed hash of the IP address they accepted it from (never the address itself); the terms agreed with them (commission rate, attribution window and milestones); the records of clicks, sign-ups, purchases, commission lines, reversals, bonuses and payouts; any booked partner readings and the minutes used; their payout details (country, currency and bank account details, which we keep encrypted and reveal only to authorised staff, with an audit record, to make a payment; the screen shows only a short hint); their tax form (W-9 or W-8BEN), which is stored encrypted in private storage together with its review status; fraud flags and review notes; and the emails we send them (invitation, monthly report, milestones, payouts and reminders). We use this data to run the program and pay creators on the basis of our agreement with them, to keep tax and accounting records where the law requires it, and, for fraud prevention, on the basis of our legitimate interest."
+        },
+        {
+          "type": "p",
+          "text": "Clients who join through a creator. When you open a creator’s link, we record the click (with the same automated-preview filter and pseudonymous visitor code as for our other links, see [Section 2.6](#marketing-attribution)) and we set the cookie sy_cr in your browser for 30 days, which says which creator’s link it was (see [Section 11](#cookies)). When you create an account, or when you enter a creator’s code at sign-up or before your first purchase, we link your account to that creator, once and for good. We record the creator, whether the link was by link or by code, the time, the end of the attribution window (90 days or 12 months after your sign-up, depending on the creator), a keyed hash of the IP address you signed up from, the random browser identifier where analytics are allowed ([Section 2.10](#calculator-usage-measurement)) and any bonus minutes added. For each purchase of Credits you make during the window we record the amount, so that the creator’s commission can be calculated, approved, and reversed if the payment is refunded or disputed. Creators never receive your data."
+        },
+        {
+          "type": "p",
+          "text": "What each person sees. Creators see only counts and totals (clicks, sign-ups, purchases, amounts and their own commission); never who signed up or bought, and never a name, email address, message or reading. Our notifications to creators never name a client. Authorised staff can see, in our administration console, the initials of the clients attributed to a creator, and the commission records, to review commissions, refunds and fraud flags and to answer questions. A client’s data export says whether they joined through a creator."
+        },
+        {
+          "type": "p",
+          "text": "Fraud prevention. To prevent self-referral, free-minute farming, refund abuse and codes leaking to coupon sites, we compare keyed hashes of IP addresses and random browser identifiers between a creator’s signed-in sessions and the sign-ups attributed to them, we compare email domains and mailboxes, we compare the brand, last four digits and country of the cards used for purchases with the creator’s own cards on file, we count sign-ups from one IP hash or browser within 24 hours that used free minutes and never paid, we measure the share of a creator’s attributed payments that are refunded or disputed, and we note the website visitors came from when they used a code. These checks never use the content of messages or readings. A match opens a flag that holds the creator’s payouts until a person on our team reviews it; it may also leave a sign-up out of the creator’s figures and withhold its bonus. We do not make decisions with legal or similarly significant effects by automated means alone."
+        },
+        {
+          "type": "p",
+          "text": "Payout providers. We pay creators through Mercury and the banks it works with, by ACH transfer in the United States and by international wire in the creator’s currency elsewhere; where we pay manually we may use PayPal or Wise. The provider receives the creator’s name, the amount and currency, and the bank account details or recipient identifier, and for wires the country and the purpose (“creator commission”). International payments pass through banks outside the creator’s country ([Section 7](#international-data-transfers))."
+        },
+        {
+          "type": "p",
+          "text": "How long. A creator’s record, commission lines and payouts are accounting records and are kept for as long as the law requires; when a creator asks us to erase their data, or ends their participation and asks for erasure, the record is closed and their email address, social accounts, bank details and tax forms are deleted, while the amounts of commissions and payouts are kept for our accounting without further personal data. Tax forms are kept for 7 years after the creator’s participation ends, as required for US information returns and withholding certificates, and are then deleted. A client’s attribution record is kept as long as their account exists; when the account is erased, it is deleted and the commission records keep only the amounts. Fraud flags and their notes are kept with the creator’s record. A creator’s data export (creator.json) contains their own terms, commission lines and payouts, and never any client."
         }
       ]
     },
@@ -700,6 +738,21 @@ const content: LegalDocumentContent = {
               "Legitimate interest (check the description)"
             ],
             [
+              "To run the creator program: invite creators, record their agreement, count clicks, sign-ups and purchases made through their links and codes, calculate, approve and pay commissions and bonuses, and report to them in totals",
+              "Identifiers; Creator records (profile, agreement, terms, commission lines, payouts); Payout details (bank account); Attribution records of clients; Online activity data (clicks, sign-ups, purchases)",
+              "Performance of a contract with the creator; Performance of a contract with you (the bonus of a code you use)"
+            ],
+            [
+              "To keep tax and accounting records of creator payments, including W-9 and W-8BEN forms",
+              "Identifiers; Tax forms and their review status; Payout records",
+              "Legal obligation (tax and accounting records)"
+            ],
+            [
+              "To prevent fraud and abuse in the referral and creator programs (self-referral, free-minute farming, refund abuse, leaked codes) and to hold payouts while a flag is reviewed",
+              "Identifiers; Device and location data (keyed hashes of IP addresses, random browser identifier where analytics are allowed); Payment data (card brand, last four digits and country); Attribution and referral records",
+              "Legitimate interest (check the description)"
+            ],
+            [
               "To keep proof of the terms accepted with each purchase and to respond to payment disputes and chargebacks",
               "Purchase consent record; Billing records and credit lots; Payment-method data and card-network rules",
               "Legitimate interest (check the description)"
@@ -772,6 +825,10 @@ const content: LegalDocumentContent = {
           "text": "When keeping email delivery records: to make sure our emails reach you, to find and fix delivery problems, and to stop writing to addresses that bounce."
         },
         {
+          "type": "p",
+          "text": "When checking for fraud in the referral and creator programs: to make sure that commissions and bonuses go only to genuine new clients, to protect clients and creators from abuse and to protect the budget that pays advisors and creators. The checks use keyed hashes, random identifiers and card attributes, never names, messages or the content of readings; a match only holds a payout or a bonus until a person on our team reviews it."
+        },
+        {
           "type": "h3",
           "id": "automated-decisions",
           "title": "Important information"
@@ -807,6 +864,7 @@ const content: LegalDocumentContent = {
             "Marketing email delivery: If you choose to receive marketing emails (see [Section 2.15](#marketing-emails)), your email address, language and country are given to the email service provider that sends them for us.",
             "Push notifications: If you enable push notifications, they are delivered through your browser’s push service (for example Google, Mozilla, Apple or Microsoft). The content of each notification is encrypted so that the push service cannot read it.",
             "Payment processing: Card payments for credits are processed by Stripe (Stripe, Inc. and its affiliates). You enter your card details directly with Stripe, including when you use Apple Pay or Google Pay, so we never see your full card number or security code. We send Stripe your email address, your name, the amount and currency, and a reference to your purchase. While you pay, Stripe.js, which loads in your browser from js.stripe.com, also collects device and network data (such as your IP address, browser and device details and how you interact with the payment form) for fraud prevention. Stripe processes this data as our service provider and, for fraud prevention and to meet its own legal obligations, as an independent controller; see Stripe’s privacy policy at https://stripe.com/privacy. If we route a payment to another card processor instead, that processor receives the same kinds of data under its own privacy policy. Advisor withdrawals are paid by bank transfer or PayPal.",
+            "Creator payouts and tax forms: Creators are paid through Mercury (and the banks it works with) and, where we pay manually, PayPal or Wise; they receive the creator’s name, the amount and currency and the bank account details, and nothing about the clients who joined through the creator (see [Section 2.23](#creator-program)). Tax forms are stored encrypted in our private Cloudflare R2 storage and are not shared with other creators or clients.",
             "Place data: We use the GeoNames geographical database (CC BY 4.0) to suggest birthplaces. We host a copy of this database ourselves, so your searches are not sent to GeoNames.",
             "Analytics: Our analytics and error reporting are first-party and run on our own systems. We do not use third-party analytics, session-recording or advertising tools. The Trustpilot review widget described below is the only third-party content we embed in our pages.",
             "Google (sign-in): If you choose to sign up or sign in with your Google account, Google acts as an identity provider. It gives us your Google account identifier, your email address and whether it has verified that address; we send Google nothing about your readings, purchases or messages. Google learns that you used your Google account to sign in to Staryield and processes that information under its own privacy policy. Google is not involved if you sign in with your email address and password.",
@@ -1039,6 +1097,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Email confirmation, invitations, reminders and delivery records. Email confirmation link records are deleted about a day after the link expires; the date your address was confirmed is kept for as long as your account exists. Referral codes and records are kept while the inviter’s account exists; when an invited friend’s account is erased, an unfinished referral is deleted and a decided one is kept without any link to the friend (see [Section 2.17](#referral-program)). Reminder records are kept for as long as your account exists (see [Section 2.18](#lifecycle-messages)). Email delivery records are deleted 30 days after the email was sent or finally failed. The dates of birth you enter in the tarot birth card and compatibility calculators are not stored, and the invitation code kept in your browser is removed after 30 days or once you sign up."
+        },
+        {
+          "type": "p",
+          "text": "Creator program. Creators’ commission lines and payouts are kept as accounting records for as long as the law requires, and tax forms for 7 years after a creator’s participation ends; a creator’s email address, social accounts, bank details and tax files are deleted when their erasure is processed. A client’s creator attribution record is kept while the account exists and is deleted with it. The creator attribution cookie (sy_cr) lasts 30 days (see [Section 2.23](#creator-program))."
         }
       ]
     },
@@ -1144,6 +1206,10 @@ const content: LegalDocumentContent = {
             [
               "Sensitive personal information (contents of communications, account access information)",
               "Hosting, storage and delivery providers; Advisors you chat with (your conversations with them)"
+            ],
+            [
+              "Financial and tax information of creators (bank account details, tax forms)",
+              "Payout providers (Mercury and the banks it works with; PayPal or Wise where used); not disclosed to anyone else"
             ],
             [
               "Inferences drawn from Personal Information",
@@ -1358,6 +1424,13 @@ const content: LegalDocumentContent = {
               "Invitations"
             ],
             [
+              "sy_cr",
+              "Cookie",
+              "Records which creator’s link brought you, so that the creator can be credited if you sign up and buy; used for nothing else. A later creator link replaces it; a creator code you enter takes priority",
+              "30 days",
+              "Creator attribution"
+            ],
+            [
               "staryield.referral.welcome-dismissed",
               "Session storage",
               "Remembers that you closed the “A friend invited you to Staryield” banner",
@@ -1380,6 +1453,14 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "The invitation item (staryield.referral) is kept whether or not analytics are allowed, because it is needed to credit the friend who invited you if you sign up. It holds only the invitation code and the time you first opened the link, it is not used for analytics, and you can remove it at any time by clearing your browser’s site data."
+        },
+        {
+          "type": "p",
+          "text": "The creator attribution cookie (sy_cr) is set by our own domain only when you open a creator’s link; it is not set by browsing our website otherwise. It holds an identifier of the creator and of the link, the time and a signature, never your identity, and it is sent only to us. It is kept whether or not analytics are allowed, because it is needed to credit the creator if you join through the link, and it is not used for analytics, advertising or profiling. Creators never receive it or any information about you. You can remove it at any time by clearing your browser’s cookies ([Section 2.23](#creator-program))."
+        },
+        {
+          "type": "p",
+          "text": "Staff passkeys. Staff who use our administration console can sign in with a passkey. The console stores the passkey’s public key, its identifier, a name the staff member gives it and the dates it was created and last used; the private key and any fingerprint or face data stay on the staff member’s device and never reach us. Passkeys are not available to clients or advisors, so this does not affect you."
         }
       ]
     },

@@ -8,9 +8,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-11-25",
-    "effective": "2026-11-25",
-    "lastUpdated": "2026-11-25",
+    "version": "2026-12-06",
+    "effective": "2026-12-06",
+    "lastUpdated": "2026-12-06",
     "badge": "STARYIELD · POLICIES",
     "title": "Refund & Cancellation Policy"
   },
@@ -190,6 +190,15 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Minutes earned by inviting friends ([Terms of Use, Section 4.20](/terms#referral-program)) are free minutes and follow the rules above. A reward is added to your account shortly after your friend qualifies; until then, a pending reward cannot be used, refunded or exchanged. Once minutes are added, a later refund or payment dispute by the friend you invited does not change them, and changing, pausing or ending the program does not take them away. Before a reward is added, we may withhold or reject it if we reasonably believe it breaks the program rules or our Terms. If we suspend or close an account for abusing the program, its pending rewards and free minutes may be forfeited."
+        },
+        {
+          "type": "h4",
+          "id": "refund-creator-minutes",
+          "title": "Creator code and partner minutes:"
+        },
+        {
+          "type": "p",
+          "text": "Bonus minutes added with a creator’s code ([Terms of Use, Section 4.21.2](/terms#creator-bonus-minutes)) are free minutes and follow the rules above: they are not independently refundable, have no cash value and cannot be exchanged for money or Credits, and bonus minutes that remain when your account is closed for good are forfeited, like the other free minutes. Bonus minutes obtained in breach of the [Terms of Use](/terms#creator-abuse) may be withdrawn. Reading time that creators receive from us as partner readings is complimentary and is not a purchase, so there is nothing to refund."
         }
       ]
     },
@@ -270,6 +279,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Refunds generally use the original purchase currency. External financial institutions control their own posting times and currency conversion."
+        },
+        {
+          "type": "p",
+          "text": "If you joined through a creator. A refund or a chargeback of a payment reverses the commission that the creator earned on that payment. This is a matter between Staryield and the creator: it does not change the amount we refund you, the rules of this policy or your rights, and the creator is not told that you asked for a refund, and never learns who you are."
         }
       ]
     },

@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-11-25",
-    "effective": "2026-11-25",
-    "lastUpdated": "2026-11-25",
+    "version": "2026-12-06",
+    "effective": "2026-12-06",
+    "lastUpdated": "2026-12-06",
     "badge": "ACUERDO DEL SISTEMA STARYIELD",
     "title": "Términos de uso"
   },
@@ -713,6 +713,84 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Mientras su Cuenta esté desactivada o su cierre esté pendiente, su enlace de invitación no funciona y no se añaden minutos. Cuando el cierre se hace definitivo ([Sección 3.6](#account-deletion)), se eliminan su código de invitación y el registro de los amigos que invitó, se pierden las recompensas aún no añadidas y se pierden los minutos gratuitos de su Cuenta, como los Créditos no utilizados. Si la Cuenta de un amigo invitado se cierra definitivamente antes de que cumpla las condiciones, su invitación deja de contar."
+        },
+        {
+          "type": "h3",
+          "id": "creator-links-and-codes",
+          "n": "4.21",
+          "title": "Enlaces y códigos de creadores"
+        },
+        {
+          "type": "p",
+          "text": "Creadores independientes, por ejemplo personas que publican en redes sociales, pueden promocionar Staryield con un enlace personal o un código personal. Esta sección explica qué significa para usted, como cliente, el enlace o el código de un creador. Los creadores son terceros independientes y no son empleados ni representantes de la Compañía ([Sección 5.5](#creators-and-sponsored-content)). Las normas que se aplican a los propios creadores figuran en nuestro [Acuerdo del programa de creadores](/creator-agreement)."
+        },
+        {
+          "type": "h4",
+          "id": "creator-how-linked",
+          "n": "4.21.1",
+          "title": "Cómo se vincula su cuenta a un creador"
+        },
+        {
+          "type": "p",
+          "text": "Si abre el enlace de un creador, recordamos en su navegador, durante 30 días, de qué creador se trataba; si abre el enlace de otro creador, el último sustituye al anterior ([Política de Privacidad, Sección 2.23](/privacy#creator-program)). Si después crea una Cuenta, esta se vincula a ese creador. Si introduce un código de creador al registrarse, o antes de su primera compra de Créditos, el código prevalece sobre un enlace. Una Cuenta se vincula a un solo creador, una sola vez, y la vinculación no puede modificarse después."
+        },
+        {
+          "type": "p",
+          "text": "El enlace solo registra quién le presentó. No modifica el precio de los Créditos, sus Créditos, sus minutos gratuitos (salvo la bonificación de la [Sección 4.21.2](#creator-bonus-minutes)) ni la forma en que le tratamos. Staryield, y no usted, paga al creador una comisión sobre sus compras de Créditos durante un tiempo limitado, y el creador solo ve totales, nunca su nombre, su correo electrónico, sus consultas ni sus compras."
+        },
+        {
+          "type": "h4",
+          "id": "creator-bonus-minutes",
+          "n": "4.21.2",
+          "title": "Minutos de bonificación con un código de creador"
+        },
+        {
+          "type": "p",
+          "text": "Cuando utiliza el código de un creador, podemos añadir a su Cuenta, una sola vez, minutos de chat gratuitos de bonificación, en el momento en que su Cuenta se vincula al creador, además de la oferta de bienvenida estándar ([Sección 6.1.4](#free-trials-and-promotional-offers)). Staryield fija el número de minutos de bonificación, puede cambiarlo en cualquier momento (un cambio se aplica solo a los códigos utilizados después) y lo muestra donde usted introduce el código; actualmente es de 5 minutos. Los minutos de bonificación son minutos gratuitos promocionales: se utilizan de la misma forma que los Créditos de su Saldo, y antes que ellos, no tienen valor en efectivo y no pueden venderse, transferirse, canjearse por dinero o Créditos ni reembolsarse (véase nuestra [Política de reembolso](/refund-policy#refund-creator-minutes)). Abrir el enlace de un creador sin introducir un código no le da minutos de bonificación."
+        },
+        {
+          "type": "h4",
+          "id": "creator-code-rules",
+          "n": "4.21.3",
+          "title": "Un código por cuenta y cuándo puede añadirse"
+        },
+        {
+          "type": "p",
+          "text": "Puede utilizar un solo código de creador por Cuenta. Puede introducirlo al registrarse. Si ya tiene una Cuenta, solo puede introducirlo antes de su primera compra de Créditos: una vez que haya comprado Créditos, o una vez que su Cuenta esté vinculada a un creador, ya no puede añadirse ni modificarse un código. Un código no puede utilizarse en la Cuenta de un creador ni en una Cuenta que razonablemente consideremos que pertenece al creador o que se utiliza desde los dispositivos, la red o el dominio de correo electrónico del creador."
+        },
+        {
+          "type": "h4",
+          "id": "creator-abuse",
+          "n": "4.21.4",
+          "title": "Abuso y nuestro derecho a retener o anular bonificaciones"
+        },
+        {
+          "type": "p",
+          "text": "No puede obtener minutos de bonificación mediante el enlace o el código de un creador invitándose a sí mismo, utilizando su propio código o el de un conocido en cuentas que usted controle, creando varias cuentas o cuentas falsas, utilizando herramientas automatizadas, comprando o vendiendo códigos, publicando códigos en sitios web de cupones, ofertas o vales, o pagando o recompensando a personas para que se registren. Para proteger el programa, comprobamos automáticamente los registros ([Política de Privacidad, Sección 2.23](/privacy#creator-program)); un registro que parezca sospechoso puede retenerse para que nuestro equipo lo revise."
+        },
+        {
+          "type": "p",
+          "text": "Podemos rechazar, retener, anular o retirar los minutos de bonificación, incluidos los ya añadidos, que razonablemente consideremos obtenidos incumpliendo estos Términos, y podemos suspender o cerrar las Cuentas afectadas ([Sección 3.4](#account-suspension-or-termination)); los minutos de bonificación de una Cuenta cerrada por abuso se pierden. Si cree que una decisión es errónea, contacte con nuestro [centro de soporte](/contact)."
+        },
+        {
+          "type": "h4",
+          "id": "creator-partner-readings",
+          "n": "4.21.5",
+          "title": "Consultas para socios"
+        },
+        {
+          "type": "p",
+          "text": "De vez en cuando ofrecemos a los creadores tiempo de consulta gratuito con asesores seleccionados, reservado con antelación (“consultas para socios”), para que puedan probar el Servicio. Una consulta para socios no es una compra: no se ofrece a otros clientes, no puede comprarse y no da a nadie derecho a un asesor, una hora o un número de minutos concretos. Staryield, y no el creador, paga al asesor por ella a su tarifa habitual ([Sección 6.4](#advisor-earnings-and-withdrawals)). Como toda consulta, es solo para fines de entretenimiento, y no convierte al creador en un aval de Staryield ni del asesor."
+        },
+        {
+          "type": "h4",
+          "id": "creator-changes",
+          "n": "4.21.6",
+          "title": "Cambios y retirada de enlaces y códigos"
+        },
+        {
+          "type": "p",
+          "text": "Podemos cambiar, pausar, retirar o desactivar en cualquier momento los enlaces, códigos y bonificaciones de creadores, por ejemplo cuando se abusa de un código o un creador abandona el programa. Un cambio se aplica a los registros posteriores; no retira los minutos de bonificación ya añadidos, salvo en los casos previstos en la [Sección 4.21.4](#creator-abuse). Si usted participa como creador, el [Acuerdo del programa de creadores](/creator-agreement) también se aplica a usted."
         }
       ]
     },
@@ -768,6 +846,24 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Si encuentra contenido de terceros dañino, engañoso u ofensivo mientras utiliza el Servicio, puede informarlo a la Compañía. Sin embargo, la Compañía no está obligada a investigar, eliminar ni tomar medidas contra el contenido de terceros a menos que lo exija la ley. También puede usar «Informar de un problema» en la sala de chat para comunicar un problema con la conversación que tiene en pantalla; nuestro equipo de soporte revisa estos informes como se describe en nuestra [Política de privacidad](/privacy#support-requests)."
+        },
+        {
+          "type": "h3",
+          "id": "creators-and-sponsored-content",
+          "n": "5.5",
+          "title": "Creadores y contenido patrocinado"
+        },
+        {
+          "type": "p",
+          "text": "Los creadores que promocionan Staryield con un enlace o un código son terceros independientes. No son empleados, agentes, asesores ni representantes de la Compañía y no pueden hablar en nuestro nombre ni obligarnos. Staryield les paga una comisión por las compras de Créditos realizadas por las personas que llegaron a través de ellos, y puede ofrecerles tiempo de consulta gratuito; deben indicarlo claramente cuando nos promocionen."
+        },
+        {
+          "type": "p",
+          "text": "Lo que un creador dice, muestra o publica, incluidas publicaciones, vídeos, historias, testimonios, valoraciones y cualquier afirmación sobre consultas, asesores, precios u ofertas, es propio del creador. No lo elaboramos ni lo aprobamos salvo que lo indiquemos nosotros mismos, y constituye Materiales de terceros según esta Sección 5. Las ofertas y los precios que se aplican a usted son únicamente los que figuran en el Servicio y en estos Términos; si la publicación de un creador difiere, prevalecen estos Términos. Diga lo que diga un creador, las consultas siguen siendo solo para fines de entretenimiento ([Sección 2.1](#entertainment-purposes-no-legal-health-financial-or-other-professional-advice))."
+        },
+        {
+          "type": "p",
+          "text": "Si la publicación de un creador le induce a error o no indica que se trata de una colaboración con nosotros, háganoslo saber a través de nuestro [centro de soporte](/contact)."
         }
       ]
     },
@@ -877,6 +973,10 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
+          "text": "Minutos gratuitos de un código de creador. Los minutos de bonificación añadidos con el código de un creador ([Sección 4.21.2](#creator-bonus-minutes)) se suman a sus minutos gratuitos y siguen las mismas reglas de uso: se utilizan antes que cualquier Crédito, no tienen valor en efectivo y no pueden transferirse, canjearse ni reembolsarse."
+        },
+        {
+          "type": "p",
           "text": "Una sola oferta de bienvenida por persona. Los minutos gratuitos de bienvenida se limitan a una Cuenta por persona. Crear Cuentas adicionales para volver a recibirlos no está permitido y constituye un incumplimiento de estos Términos ([Sección 3.4](#account-suspension-or-termination))."
         },
         {
@@ -962,6 +1062,14 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Consultas en espera. Cuando se agotan los minutos gratuitos o los Créditos de un cliente durante una consulta en vivo y la consulta se pone en espera (véase la [Sección 6.1.4](#free-trials-and-promotional-offers)), no gana nada por el tiempo en espera. Si el cliente continúa la consulta, el minuto siguiente se factura con normalidad y usted recibe su parte acordada como siempre. Si el cliente revela después sus respuestas ocultas, usted recibe su parte acordada de un minuto a su tarifa de lista para esa consulta. Si el cliente no hace ninguna de las dos cosas, no gana nada por ese tiempo."
+        },
+        {
+          "type": "p",
+          "text": "Comisión de la plataforma y su parte. Su parte de los ingresos de una consulta es lo que queda después de la comisión de la plataforma que Staryield y usted acuerdan individualmente; no es el mismo porcentaje para todos los asesores. La comisión que se le aplica se muestra en su cuenta. Un cambio se aplica desde la fecha indicada en su cuenta y no afecta a las consultas ya completadas."
+        },
+        {
+          "type": "p",
+          "text": "Consultas para socios. Cuando un creador ha reservado una consulta para socios con usted ([Sección 4.21.5](#creator-partner-readings)), la paga Staryield, y no el creador, a su tarifa normal por minuto, como cualquier otra consulta, y las ganancias se registran de la misma forma. Solo se le comunicarán el nombre de pila del creador y la hora de la reserva."
         }
       ]
     },
@@ -1032,6 +1140,7 @@ const content: LegalDocumentContent = {
             "Enviar correos electrónicos comerciales no solicitados o participar en actividades relacionadas con spam.",
             "Participar en cualquier actividad que pueda perjudicar, empañar o dañar la reputación de la Compañía o del Servicio.",
             "Usar el Servicio en violación de cualquier ley o reglamento aplicable.",
+            "Hacer un uso indebido de las ofertas promocionales y de los códigos de creadores: invitarse a sí mismo, crear varias cuentas o cuentas falsas para recibir una oferta más de una vez, o comprar, vender o publicar códigos en sitios de cupones (véase la [Sección 4.21](#creator-links-and-codes)).",
             "Intentar cualquiera de las acciones anteriores o infringir de otro modo estos Términos u otras políticas y reglas aplicables, incluidas nuestras [Normas de integridad de los asesores](/standards)."
           ]
         },

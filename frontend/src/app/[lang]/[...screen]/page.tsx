@@ -34,6 +34,8 @@ import { LinkTicketPage, MyTicketPage, SupportRequestsPage } from "@/components/
 import { UnsubscribePage } from "@/components/marketing/unsubscribe-page"; // revisions 6.0 (§26.4)
 // revisions 5.0: public pricing page and the Refund Policy (docs/platform-extensions.md §24.8).
 import RefundPolicy from "@/components/content/refund-policy";
+import CreatorAgreement from "@/components/content/creator-agreement"; // creator program
+import { getLegalDocument } from "@/content/legal";
 import { PricingScreen } from "@/components/pricing/pricing-screen";
 import { isLocale } from "@/i18n/config";
 import { isRefundAlias } from "@/lib/legal/refund-aliases"; // revisions 5.1
@@ -55,7 +57,7 @@ const content = {
   disclaimer: Disclaimer,
 };
 // Legal documents are server-rendered from src/content/legal and need the locale.
-const legal = { terms: Terms, privacy: Privacy, "refund-policy": RefundPolicy }; // revisions 5.0: refund-policy
+const legal = { terms: Terms, privacy: Privacy, "refund-policy": RefundPolicy, "creator-agreement": CreatorAgreement }; // revisions 5.0: refund-policy
 const auth: Record<string, AuthStep> = {
   signup: "email",
   "signup/password": "password",
@@ -151,6 +153,11 @@ export async function generateMetadata({
   // revisions 6.0: the invoice and the payment return page are private.
   if (invoiceRoute(screen)) return { title: text("Invoice"), robots: NOINDEX, referrer: "no-referrer" };
   if (route === "credits/return") return { title, robots: NOINDEX, referrer: "no-referrer" };
+  // creator program: the agreement is public and reachable (invite e-mail, join page, portal, console) but never
+  // indexed: it is not in PAGE_SEO (so not in the sitemap, no canonical or hreflang) and robots.txt leaves it open so
+  // crawlers can read this directive. Its title is the document's own (a legal text, not site copy).
+  if (route === "creator-agreement")
+    return { title: getLegalDocument("creator-agreement", lang).meta.title, robots: NOINDEX };
   // One-time links: never indexed, and the URL (with its token) is never
   // sent as a referrer.
   if (Object.hasOwn(emailLinks, route) || route === "verify-email" || route === "auth/google" || route === "age-restricted" || route === "unsubscribe")

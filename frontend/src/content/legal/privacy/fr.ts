@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-11-25",
-    "effective": "2026-11-25",
-    "lastUpdated": "2026-11-25",
+    "version": "2026-12-06",
+    "effective": "2026-12-06",
+    "lastUpdated": "2026-12-06",
     "badge": "ACCORD DE CONFIDENTIALITÉ STARYIELD",
     "title": "Politique de confidentialité"
   },
@@ -495,6 +495,10 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
+          "text": "Il en va de même pour toute autre image que nous vous proposons de partager, par exemple pour une carte ou une page de notre site : elle montre notre contenu public ou un résultat que vous avez choisi de créer, jamais vos données de naissance ni votre nom, elle est créée pour que vous l’enregistriez ou la partagiez, et ce que vous partagez, et avec qui, relève de votre choix."
+        },
+        {
+          "type": "p",
           "text": "Nous enregistrons que la fenêtre de partage a été ouverte et, si vous avez partagé, la méthode (menu de partage, téléchargement ou copie du lien) et le calculateur concerné (voir la [section 2.21](#feature-usage-measurement))."
         },
         {
@@ -534,6 +538,40 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Nos administrateurs peuvent consulter une vue d’ensemble des envois : pour chaque type d’e-mail, combien ont été envoyés, sont en attente, ont échoué ou ont été annulés, ainsi que les problèmes les plus récents avec le code d’erreur du prestataire. Cette vue n’affiche jamais l’adresse des destinataires ni le contenu des e-mails. Les administrateurs peuvent aussi envoyer un e-mail de test à l’adresse de leur choix pour vérifier que l’envoi fonctionne ; le test est envoyé immédiatement et n’est pas conservé dans notre file d’envoi, et notre journal d’audit l’enregistre avec l’adresse partiellement masquée. Nous utilisons ces enregistrements, sur la base de notre intérêt légitime, pour nous assurer que nos e-mails vous parviennent et pour détecter et corriger les problèmes de distribution."
+        },
+        {
+          "type": "h3",
+          "id": "creator-program",
+          "n": "2.23",
+          "title": "Créateurs et programme créateurs"
+        },
+        {
+          "type": "p",
+          "text": "Des créateurs indépendants peuvent promouvoir Staryield via notre programme créateurs, dans lequel nous leur versons une commission sur les achats de Crédits effectués par les personnes arrivées par leur intermédiaire (voir les [Conditions d’utilisation, section 4.21](/terms#creator-links-and-codes) et le [Contrat du programme créateurs](/creator-agreement)). Le programme concerne deux catégories de personnes : les créateurs, et les clients qui arrivent par l’intermédiaire d’un créateur. Cette section traite des deux."
+        },
+        {
+          "type": "p",
+          "text": "Créateurs. Lorsqu’une personne est invitée au programme ou y participe, nous traitons : son nom ou nom d’affichage et son adresse e-mail ; les comptes de réseaux sociaux qu’elle indique (plateforme et identifiant) ; son lien et son code ; la version du contrat acceptée, l’heure et une empreinte à clé de l’adresse IP depuis laquelle elle l’a accepté (jamais l’adresse elle-même) ; les conditions convenues avec elle (taux de commission, fenêtre d’attribution et paliers) ; les enregistrements de clics, d’inscriptions, d’achats, de lignes de commission, d’annulations, de bonus et de paiements ; les éventuelles consultations partenaires réservées et les minutes utilisées ; ses coordonnées de paiement (pays, devise et coordonnées bancaires, que nous conservons chiffrées et ne révélons qu’au personnel autorisé, avec une trace d’audit, pour effectuer un paiement ; l’écran n’en montre qu’un court indice) ; son formulaire fiscal (W-9 ou W-8BEN), stocké chiffré dans un espace privé avec son état de vérification ; les signalements de fraude et les notes d’examen ; et les e-mails que nous lui envoyons (invitation, rapport mensuel, paliers, paiements et rappels). Nous utilisons ces données pour gérer le programme et payer les créateurs sur la base de notre contrat avec eux, pour tenir les registres fiscaux et comptables lorsque la loi l’exige et, pour la prévention de la fraude, sur la base de notre intérêt légitime."
+        },
+        {
+          "type": "p",
+          "text": "Clients qui arrivent par l’intermédiaire d’un créateur. Lorsque vous ouvrez le lien d’un créateur, nous enregistrons le clic (avec le même filtre des aperçus automatiques et le même code visiteur pseudonyme que pour nos autres liens, voir la [section 2.6](#marketing-attribution)) et nous déposons dans votre navigateur le cookie sy_cr, pour 30 jours, qui indique de quel créateur provenait le lien (voir la [section 11](#cookies)). Lorsque vous créez un compte, ou lorsque vous saisissez le code d’un créateur à l’inscription ou avant votre premier achat, nous associons votre compte à ce créateur, une fois pour toutes. Nous enregistrons le créateur, le mode d’association (lien ou code), l’heure, la fin de la fenêtre d’attribution (90 jours ou 12 mois après votre inscription, selon le créateur), une empreinte à clé de l’adresse IP depuis laquelle vous vous êtes inscrit, l’identifiant aléatoire du navigateur lorsque les statistiques sont autorisées ([section 2.10](#calculator-usage-measurement)) et les éventuelles minutes bonus ajoutées. Pour chaque achat de Crédits que vous effectuez pendant la fenêtre, nous enregistrons le montant, afin que la commission du créateur puisse être calculée, approuvée, et annulée si le paiement est remboursé ou contesté. Les créateurs ne reçoivent jamais vos données."
+        },
+        {
+          "type": "p",
+          "text": "Ce que voit chaque personne. Les créateurs ne voient que des nombres et des totaux (clics, inscriptions, achats, montants et leur propre commission) ; jamais qui s’est inscrit ou a acheté, ni aucun nom, adresse e-mail, message ou consultation. Nos notifications aux créateurs ne nomment jamais un client. Le personnel autorisé peut voir, dans notre console d’administration, les initiales des clients attribués à un créateur, ainsi que les enregistrements de commissions, pour examiner les commissions, les remboursements et les signalements de fraude et répondre aux questions. L’export de données d’un client indique s’il est arrivé par l’intermédiaire d’un créateur."
+        },
+        {
+          "type": "p",
+          "text": "Prévention de la fraude. Pour prévenir l’auto-parrainage, la collecte abusive de minutes offertes, les abus de remboursement et la diffusion de codes sur des sites de coupons, nous comparons les empreintes à clé des adresses IP et les identifiants aléatoires de navigateur entre les sessions connectées d’un créateur et les inscriptions qui lui sont attribuées, nous comparons les domaines et les boîtes e-mail, nous comparons la marque, les quatre derniers chiffres et le pays des cartes utilisées pour les achats avec les cartes du créateur enregistrées, nous comptons les inscriptions provenant d’une même empreinte IP ou d’un même navigateur en 24 heures qui ont utilisé des minutes offertes sans jamais payer, nous mesurons la part des paiements attribués à un créateur qui sont remboursés ou contestés, et nous notons le site d’où venaient les visiteurs lorsqu’ils ont utilisé un code. Ces vérifications n’utilisent jamais le contenu des messages ou des consultations. Une concordance ouvre un signalement qui bloque les paiements du créateur jusqu’à l’examen par une personne de notre équipe ; elle peut aussi exclure une inscription des chiffres du créateur et retenir son bonus. Nous ne prenons pas de décisions produisant des effets juridiques ou significatifs de façon similaire par des moyens exclusivement automatisés."
+        },
+        {
+          "type": "p",
+          "text": "Prestataires de paiement. Nous payons les créateurs via Mercury et les banques avec lesquelles il travaille, par virement ACH aux États-Unis et par virement international dans la devise du créateur ailleurs ; lorsque nous payons manuellement, nous pouvons utiliser PayPal ou Wise. Le prestataire reçoit le nom du créateur, le montant et la devise, ainsi que les coordonnées bancaires ou l’identifiant du bénéficiaire, et, pour les virements internationaux, le pays et le motif (« commission de créateur »). Les paiements internationaux transitent par des banques situées en dehors du pays du créateur ([section 7](#international-data-transfers))."
+        },
+        {
+          "type": "p",
+          "text": "Durée de conservation. Le dossier d’un créateur, ses lignes de commission et ses paiements sont des pièces comptables et sont conservés aussi longtemps que la loi l’exige ; lorsqu’un créateur nous demande d’effacer ses données, ou met fin à sa participation et demande l’effacement, le dossier est clôturé et son adresse e-mail, ses comptes de réseaux sociaux, ses coordonnées bancaires et ses formulaires fiscaux sont supprimés, tandis que les montants des commissions et des paiements sont conservés pour notre comptabilité sans autre donnée personnelle. Les formulaires fiscaux sont conservés 7 ans après la fin de la participation du créateur, comme l’exigent les déclarations d’information et certificats de retenue à la source américains, puis supprimés. L’enregistrement d’attribution d’un client est conservé tant que son compte existe ; lorsque le compte est effacé, il est supprimé et les enregistrements de commissions ne gardent que les montants. Les signalements de fraude et leurs notes sont conservés avec le dossier du créateur. L’export de données d’un créateur (creator.json) contient ses propres conditions, lignes de commission et paiements, et jamais aucun client."
         }
       ]
     },
@@ -700,6 +738,21 @@ const content: LegalDocumentContent = {
               "Intérêt légitime (voir la description)"
             ],
             [
+              "Pour gérer le programme créateurs : inviter les créateurs, enregistrer leur contrat, compter les clics, inscriptions et achats effectués via leurs liens et codes, calculer, approuver et payer les commissions et bonus, et leur rendre compte sous forme de totaux",
+              "Identifiants ; Dossiers de créateurs (profil, contrat, conditions, lignes de commission, paiements) ; Coordonnées de paiement (compte bancaire) ; Enregistrements d’attribution des clients ; Données d’activité en ligne (clics, inscriptions, achats)",
+              "Exécution d’un contrat avec le créateur ; Exécution d’un contrat avec vous (le bonus d’un code que vous utilisez)"
+            ],
+            [
+              "Pour tenir les registres fiscaux et comptables des paiements aux créateurs, y compris les formulaires W-9 et W-8BEN",
+              "Identifiants ; Formulaires fiscaux et leur état de vérification ; Enregistrements de paiements",
+              "Obligation légale (registres fiscaux et comptables)"
+            ],
+            [
+              "Pour prévenir la fraude et les abus dans les programmes de parrainage et de créateurs (auto-parrainage, collecte abusive de minutes offertes, abus de remboursement, codes diffusés) et retenir les paiements pendant l’examen d’un signalement",
+              "Identifiants ; Données d’appareil et de localisation (empreintes à clé d’adresses IP, identifiant aléatoire du navigateur lorsque les statistiques sont autorisées) ; Données de paiement (marque, quatre derniers chiffres et pays de la carte) ; Enregistrements d’attribution et de parrainage",
+              "Intérêt légitime (voir la description)"
+            ],
+            [
               "Conserver la preuve des conditions acceptées lors de chaque achat et répondre aux litiges de paiement et aux rétrofacturations",
               "Registre de consentement à l’achat ; Registres de facturation et lots de crédits ; Données du moyen de paiement et règles des réseaux de cartes",
               "Intérêt légitime (voir la description)"
@@ -772,6 +825,10 @@ const content: LegalDocumentContent = {
           "text": "Lorsque nous conservons les enregistrements de distribution des e-mails : pour nous assurer que nos e-mails vous parviennent, détecter et corriger les problèmes de distribution et cesser d’écrire aux adresses qui rejettent nos messages."
         },
         {
+          "type": "p",
+          "text": "Lors du contrôle de la fraude dans les programmes de parrainage et de créateurs : pour s’assurer que les commissions et les bonus ne vont qu’à de véritables nouveaux clients, protéger les clients et les créateurs contre les abus et protéger le budget qui rémunère les conseillers et les créateurs. Les contrôles utilisent des empreintes à clé, des identifiants aléatoires et des attributs de carte, jamais les noms, les messages ni le contenu des consultations ; une concordance ne fait que retenir un paiement ou un bonus jusqu’à l’examen par une personne de notre équipe."
+        },
+        {
           "type": "h3",
           "id": "automated-decisions",
           "title": "Informations importantes"
@@ -807,6 +864,7 @@ const content: LegalDocumentContent = {
             "Envoi d’e-mails marketing : si vous choisissez de recevoir des e-mails marketing (voir la [section 2.15](#marketing-emails)), votre adresse e-mail, votre langue et votre pays sont transmis au prestataire d’e-mails qui les envoie pour notre compte.",
             "Notifications push : si vous activez les notifications push, elles sont distribuées par le service push de votre navigateur (par exemple Google, Mozilla, Apple ou Microsoft). Le contenu de chaque notification est chiffré afin que le service push ne puisse pas le lire.",
             "Traitement des paiements : les paiements par carte des crédits sont traités par Stripe (Stripe, Inc. et ses sociétés affiliées). Vous saisissez les données de votre carte directement auprès de Stripe, y compris lorsque vous utilisez Apple Pay ou Google Pay, de sorte que nous ne voyons jamais le numéro complet de votre carte ni son code de sécurité. Nous transmettons à Stripe votre adresse e-mail, votre nom, le montant et la devise, ainsi qu’une référence de votre achat. Pendant que vous payez, Stripe.js, qui se charge dans votre navigateur depuis js.stripe.com, collecte aussi des données d’appareil et de réseau (telles que votre adresse IP, des informations sur votre navigateur et votre appareil et la manière dont vous interagissez avec le formulaire de paiement) pour prévenir la fraude. Stripe traite ces données en tant que notre prestataire de services et, pour prévenir la fraude et respecter ses propres obligations légales, en tant que responsable de traitement indépendant ; consultez la politique de confidentialité de Stripe à l’adresse https://stripe.com/privacy. Si nous acheminons un paiement vers un autre prestataire de cartes, celui-ci reçoit les mêmes types de données conformément à sa propre politique de confidentialité. Les retraits des conseillers sont versés par virement bancaire ou PayPal.",
+            "Paiements aux créateurs et formulaires fiscaux : Les créateurs sont payés via Mercury (et les banques avec lesquelles il travaille) et, lorsque nous payons manuellement, via PayPal ou Wise ; ces prestataires reçoivent le nom du créateur, le montant et la devise et les coordonnées bancaires, et rien sur les clients arrivés par l’intermédiaire du créateur (voir la [section 2.23](#creator-program)). Les formulaires fiscaux sont stockés chiffrés dans notre espace privé Cloudflare R2 et ne sont partagés ni avec d’autres créateurs ni avec des clients.",
             "Données de lieux : nous utilisons la base de données géographique GeoNames (CC BY 4.0) pour suggérer des lieux de naissance. Nous hébergeons nous-mêmes une copie de cette base de données, de sorte que vos recherches ne sont pas transmises à GeoNames.",
             "Statistiques : nos statistiques et nos rapports d’erreurs sont internes et fonctionnent sur nos propres systèmes. Nous n’utilisons pas d’outils tiers de statistiques, d’enregistrement de sessions ou de publicité. Le widget d’avis Trustpilot décrit ci-dessous est le seul contenu tiers que nous intégrons à nos pages.",
             "Google (connexion) : si vous choisissez de créer un compte ou de vous connecter avec votre compte Google, Google intervient comme fournisseur d’identité. Il nous transmet l’identifiant de votre compte Google, votre adresse e-mail et l’indication qu’il a vérifié ou non cette adresse ; nous n’envoyons à Google rien concernant vos lectures, vos achats ou vos messages. Google apprend que vous avez utilisé votre compte Google pour vous connecter à Staryield et traite cette information conformément à sa propre politique de confidentialité. Google n’intervient pas si vous vous connectez avec votre adresse e-mail et votre mot de passe.",
@@ -1039,6 +1097,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Confirmation d’e-mail, invitations, rappels et enregistrements de distribution. Les enregistrements des liens de confirmation d’e-mail sont supprimés environ un jour après l’expiration du lien ; la date de confirmation de votre adresse est conservée tant que votre compte existe. Les codes et enregistrements de parrainage sont conservés tant que le compte de la personne qui invite existe ; lorsque le compte d’un ami invité est effacé, un parrainage non abouti est supprimé et un parrainage déjà tranché est conservé sans aucun lien avec l’ami (voir la [section 2.17](#referral-program)). Les enregistrements des rappels sont conservés tant que votre compte existe (voir la [section 2.18](#lifecycle-messages)). Les enregistrements de distribution des e-mails sont supprimés 30 jours après l’envoi ou l’échec définitif de l’e-mail. Les dates de naissance saisies dans les calculateurs de carte de naissance du tarot et de compatibilité ne sont pas conservées, et le code d’invitation gardé dans votre navigateur est supprimé au bout de 30 jours ou dès votre inscription."
+        },
+        {
+          "type": "p",
+          "text": "Programme créateurs. Les lignes de commission et les paiements des créateurs sont conservés comme pièces comptables aussi longtemps que la loi l’exige, et les formulaires fiscaux pendant 7 ans après la fin de la participation d’un créateur ; l’adresse e-mail, les comptes de réseaux sociaux, les coordonnées bancaires et les fichiers fiscaux d’un créateur sont supprimés lorsque son effacement est traité. L’enregistrement d’attribution d’un client à un créateur est conservé tant que le compte existe et supprimé avec lui. Le cookie d’attribution de créateur (sy_cr) dure 30 jours (voir la [section 2.23](#creator-program))."
         }
       ]
     },
@@ -1144,6 +1206,10 @@ const content: LegalDocumentContent = {
             [
               "Informations personnelles sensibles (contenu des communications, informations d’accès au compte)",
               "Prestataires d’hébergement, de stockage et de diffusion; Conseillers avec lesquels vous échangez (vos conversations avec eux)"
+            ],
+            [
+              "Informations financières et fiscales des créateurs (coordonnées bancaires, formulaires fiscaux)",
+              "Prestataires de paiement (Mercury et les banques avec lesquelles il travaille ; PayPal ou Wise le cas échéant) ; non communiquées à d’autres"
             ],
             [
               "Déductions tirées des informations personnelles",
@@ -1358,6 +1424,13 @@ const content: LegalDocumentContent = {
               "Invitations"
             ],
             [
+              "sy_cr",
+              "Cookie",
+              "Enregistre de quel créateur provenait le lien qui vous a amené, afin que ce créateur puisse être crédité si vous vous inscrivez et achetez ; n’est utilisé à aucune autre fin. Le lien d’un autre créateur ouvert ensuite le remplace ; un code de créateur que vous saisissez est prioritaire",
+              "30 jours",
+              "Attribution de créateur"
+            ],
+            [
               "staryield.referral.welcome-dismissed",
               "Stockage de session",
               "Mémorise que vous avez fermé le bandeau « Un ami vous invite sur Staryield »",
@@ -1380,6 +1453,14 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "L’élément d’invitation (staryield.referral) est conservé que les statistiques soient autorisées ou non, car il est nécessaire pour créditer l’ami qui vous a invité si vous vous inscrivez. Il ne contient que le code d’invitation et l’heure à laquelle vous avez ouvert le lien pour la première fois, il n’est pas utilisé pour les statistiques, et vous pouvez le supprimer à tout moment en effaçant les données du site dans votre navigateur."
+        },
+        {
+          "type": "p",
+          "text": "Le cookie d’attribution de créateur (sy_cr) est déposé par notre propre domaine uniquement lorsque vous ouvrez le lien d’un créateur ; il n’est pas déposé par la simple navigation sur notre site. Il contient un identifiant du créateur et du lien, l’heure et une signature, jamais votre identité, et n’est envoyé qu’à nous. Il est conservé que les statistiques soient autorisées ou non, parce qu’il est nécessaire pour créditer le créateur si vous arrivez par le lien, et il n’est utilisé ni pour des statistiques, ni pour la publicité, ni pour du profilage. Les créateurs ne le reçoivent jamais, ni aucune information vous concernant. Vous pouvez le supprimer à tout moment en effaçant les cookies de votre navigateur ([section 2.23](#creator-program))."
+        },
+        {
+          "type": "p",
+          "text": "Clés d’accès du personnel. Le personnel qui utilise notre console d’administration peut se connecter avec une clé d’accès (passkey). La console enregistre la clé publique, son identifiant, un nom que le membre du personnel lui donne et les dates de création et de dernière utilisation ; la clé privée et toute donnée d’empreinte digitale ou de visage restent sur l’appareil du membre du personnel et ne nous parviennent jamais. Les clés d’accès ne sont pas disponibles pour les clients ni les conseillers : cela ne vous concerne donc pas."
         }
       ]
     },
