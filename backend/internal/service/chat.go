@@ -41,21 +41,23 @@ type ChatSettings struct {
 
 // ChatService implements live chat (spec §5, §6, FR-09–FR-12).
 type ChatService struct {
-	tx           database.TxManager
-	chat         repository.ChatRepository
-	users        repository.UserRepository
-	psychicsRepo repository.PsychicRepository
-	psychics     *PsychicService
-	wallet       *WalletService
-	wallets      repository.WalletRepository
-	earnings     repository.EarningRepository
-	presence     realtime.Presence
-	events       EventPublisher
-	tracker      analytics.Tracker
-	limiter      ratelimit.Limiter
-	clock        clock.Clock
-	cfg          ChatSettings
-	extras       ChatExtras
+	// partnerLookup tells whether a client is an active creator partner (SetPartnerLookup).
+	partnerLookup func(ctx context.Context, userID uuid.UUID) bool
+	tx            database.TxManager
+	chat          repository.ChatRepository
+	users         repository.UserRepository
+	psychicsRepo  repository.PsychicRepository
+	psychics      *PsychicService
+	wallet        *WalletService
+	wallets       repository.WalletRepository
+	earnings      repository.EarningRepository
+	presence      realtime.Presence
+	events        EventPublisher
+	tracker       analytics.Tracker
+	limiter       ratelimit.Limiter
+	clock         clock.Clock
+	cfg           ChatSettings
+	extras        ChatExtras
 	// unread is the optional unread cache and message push (revisions 3.0: chat unread).
 	unread *chatUnread
 	// discountFor returns a client's member chat discount in basis points

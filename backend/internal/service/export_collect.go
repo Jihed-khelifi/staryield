@@ -204,6 +204,10 @@ func (s *ExportService) collect(ctx context.Context, userID uuid.UUID) (*ExportB
 	if err := s.collectReferrals(ctx, b, u.ID, rows); err != nil {
 		return nil, err
 	}
+	// creator program (never the creator's customers)
+	if err := s.collectCreator(ctx, b, u.ID, rows); err != nil {
+		return nil, err
+	}
 	if p != nil && p.AvatarKey != "" && s.d.Avatars != nil {
 		if data, _, err := s.d.Avatars.Get(ctx, p.AvatarKey, 4<<20); err == nil {
 			b.Blobs = append(b.Blobs, ExportBlob{Path: "profile/avatar.jpg", Data: data})

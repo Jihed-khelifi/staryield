@@ -55,6 +55,9 @@ const (
 	EventClientAliasUpdated = "client_alias.updated"
 
 	EventWalletUpdated = "wallet.updated"
+	// EventCreatorUpdated tells a creator's portal that something it shows changed
+	// (docs/creator-program.md §8): data {reason: ledger|payout|tax|booking|terms}.
+	EventCreatorUpdated = "creator.updated"
 
 	// revisions 6.0 (§26.1), all durable: a reading was held for a top-up, the
 	// hold was extended while a payment processes, the hold ended (converted or

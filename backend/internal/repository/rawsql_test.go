@@ -62,6 +62,20 @@ var allowedRawSQL = map[string]int{
 	"stats.go:GormStatsRepository.FreeToPaid":     1,
 	"stats.go:GormStatsRepository.PaidToRetained": 1,
 	"stats.go:GormStatsRepository.RepeatGap":      1,
+	// Creator partner program: a transaction-scoped advisory lock (founding
+	// quota), DISTINCT ON for the terms in force, EXISTS card matching and the
+	// admin/portal aggregates (FILTER, one grouped statement per page instead of
+	// per row). Every value is bound as a parameter; no identifiers are spliced.
+	"creators.go:GormCreatorRepository.CountFoundingUsed":   1,
+	"creators.go:GormCreatorRepository.CurrentTerms":        1,
+	"creators.go:GormCreatorRepository.OwnCardUsed":         1,
+	"creators_admin.go:GormCreatorRepository.CustomersPage": 1,
+	"creators_admin.go:GormCreatorRepository.LinkStats":     2,
+	"creators_admin.go:GormCreatorRepository.Metrics":       1,
+	"creators_admin.go:GormCreatorRepository.Summary":       3,
+	"creators_admin.go:GormCreatorRepository.setRows":       1,
+	"creators_portal.go:GormCreatorRepository.Earnings":     1,
+	"creators_portal.go:GormCreatorRepository.Funnel":       3,
 	// Growth reports (bucketExpr allow-list).
 	"growth.go:GormGrowthRepository.ByCampaign":     1,
 	"growth.go:GormGrowthRepository.ByLink":         1,

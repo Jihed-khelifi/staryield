@@ -247,6 +247,8 @@ func TestExplainHotQueries(t *testing.T) {
 	checks = append(checks, emailVerificationChecks(live)...)
 	// growth: the referral loop
 	checks = append(checks, referralChecks(live)...)
+	// creator partner program: admin list, ledger pages, approval claim, click and code lookups
+	checks = append(checks, creatorChecks(live)...)
 
 	var lines []string
 	for _, qc := range checks {

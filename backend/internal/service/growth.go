@@ -359,8 +359,11 @@ type LinkView struct {
 	Active       bool       `json:"active"`
 	ExpiresAt    *time.Time `json:"expires_at,omitempty"`
 	Clicks       int64      `json:"clicks"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at"`
+	// CreatorID and PostSlug label creator-program links (listed with creator=include|only).
+	CreatorID *uuid.UUID `json:"creator_id,omitempty"`
+	PostSlug  string     `json:"post_slug,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 }
 
 // LinkInput creates or updates a short link.
@@ -462,6 +465,7 @@ func (s *GrowthService) linkView(l *domain.ShortLink, campaignName string) LinkV
 	return LinkView{ID: l.ID, Code: l.Code, ShortURL: s.ShortURL(l.Code), Destination: l.Destination, FullURL: s.FullURL(l),
 		CampaignID: l.CampaignID, CampaignName: campaignName, UTMSource: l.UTMSource, UTMMedium: l.UTMMedium, UTMCampaign: l.UTMCampaign,
 		UTMContent: l.UTMContent, UTMTerm: l.UTMTerm, Label: l.Label, Active: l.Active, ExpiresAt: l.ExpiresAt, Clicks: l.Clicks,
+		CreatorID: l.CreatorID, PostSlug: l.PostSlug,
 		CreatedAt: l.CreatedAt, UpdatedAt: l.UpdatedAt}
 }
 
@@ -556,6 +560,60 @@ func randomCode() string {
 // reservedCodes cannot be chosen as custom short codes.
 var reservedCodes = map[string]bool{"admin": true, "api": true, "login": true, "signup": true, "go": true, "static": true}
 
+// insertLink stores a link under the custom code, or under a random one
+// (retrying collisions). Inside a transaction a collision aborts it, which is
+// why callers inside one use a random code only (collisions are ~1e-12).
+func (s *GrowthService) insertLink(ctx context.Context, l *domain.ShortLink, custom string) error {
+	var err error
+	for attempt := 0; attempt < 6; attempt++ {
+		l.Code = custom
+		if custom == "" {
+			l.Code = randomCode()
+		}
+		if err = s.repo.CreateLink(ctx, l); !errors.Is(err, repository.ErrDuplicate) {
+			break
+		}
+		if custom != "" {
+			return apperror.Conflict(apperror.CodeConflict, "This short code is already taken.")
+		}
+	}
+	if err != nil {
+		return apperror.Internal(err)
+	}
+	return nil
+}
+
+// CreatorLinkSpec describes a creator-program link (built by CreatorService).
+type CreatorLinkSpec struct {
+	CreatorID   uuid.UUID
+	PostSlug    string
+	CampaignID  *uuid.UUID
+	Destination string
+	UTMSource   string
+	UTMMedium   string
+	UTMCampaign string
+	UTMContent  string
+	Label       string
+	CreatedBy   *uuid.UUID
+}
+
+// CreateCreatorLink stores a short link owned by a creator. The destination
+// and UTM values go through the same rules as an admin-made link.
+func (s *GrowthService) CreateCreatorLink(ctx context.Context, sp CreatorLinkSpec) (*domain.ShortLink, error) {
+	dest, ok := s.NormalizeDestination(sp.Destination)
+	if !ok {
+		return nil, apperror.Validation(map[string]string{"destination": "Use a site path such as /en/psychics or an https link on an allowed domain."})
+	}
+	now := s.clock.Now()
+	l := &domain.ShortLink{ID: domain.NewID(), Destination: dest, UTMSource: cleanUTM(sp.UTMSource), UTMMedium: cleanUTM(sp.UTMMedium),
+		UTMCampaign: cleanUTM(sp.UTMCampaign), UTMContent: cleanUTM(sp.UTMContent), Label: CleanLine(sp.Label), Active: true,
+		CampaignID: sp.CampaignID, CreatorID: &sp.CreatorID, PostSlug: sp.PostSlug, CreatedBy: sp.CreatedBy, CreatedAt: now, UpdatedAt: now}
+	if err := s.insertLink(ctx, l, ""); err != nil {
+		return nil, err
+	}
+	return l, nil
+}
+
 // CreateLink adds a short link.
 func (s *GrowthService) CreateLink(ctx context.Context, in LinkInput) (*LinkView, error) {
 	upd, fields, campaign := s.validateLink(ctx, in, true)
@@ -589,21 +647,8 @@ func (s *GrowthService) CreateLink(ctx context.Context, in LinkInput) (*LinkView
 	if v, ok := upd["active"].(bool); ok {
 		l.Active = v
 	}
-	var err error
-	for attempt := 0; attempt < 6; attempt++ {
-		l.Code = custom
-		if custom == "" {
-			l.Code = randomCode()
-		}
-		if err = s.repo.CreateLink(ctx, l); !errors.Is(err, repository.ErrDuplicate) {
-			break
-		}
-		if custom != "" {
-			return nil, apperror.Conflict(apperror.CodeConflict, "This short code is already taken.")
-		}
-	}
-	if err != nil {
-		return nil, apperror.Internal(err)
+	if err := s.insertLink(ctx, l, custom); err != nil {
+		return nil, err
 	}
 	s.record(ctx, "link.created", "short_link", l.ID.String(), map[string]any{"code": l.Code, "destination": l.Destination,
 		"utm_source": l.UTMSource, "utm_medium": l.UTMMedium, "utm_campaign": l.UTMCampaign})
@@ -662,7 +707,7 @@ func (s *GrowthService) DeleteLink(ctx context.Context, id uuid.UUID) error {
 	if err != nil {
 		return mapRepoErr(err, "Link")
 	}
-	if l.Clicks > 0 {
+	if l.Clicks > 0 || l.CreatorID != nil { // creator links are never hard-deleted
 		if err := s.repo.UpdateLink(ctx, id, map[string]any{"active": false}); err != nil {
 			return mapRepoErr(err, "Link")
 		}
@@ -755,28 +800,47 @@ func referrerHost(ref string) string {
 // Click records a short-link visit and returns where to redirect. Unknown,
 // inactive or expired codes send visitors to the home page.
 func (s *GrowthService) Click(ctx context.Context, code, ip, userAgent, referrer string) string {
-	home := s.frontend.String()
 	if !ValidLinkCode(code) {
-		return home
+		return s.frontend.String()
 	}
 	l, err := s.repo.GetLinkByCode(ctx, code)
 	if err != nil {
 		if !errors.Is(err, repository.ErrNotFound) {
 			warnErr(ctx, "growth: link lookup", err)
 		}
-		return home
+		return s.frontend.String()
 	}
-	now := s.clock.Now()
-	if !l.Active || (l.ExpiresAt != nil && !now.Before(*l.ExpiresAt)) {
-		return home
+	return s.ClickLink(ctx, l, ip, userAgent, referrer).URL
+}
+
+// ClickResult is the outcome of a recorded visit.
+type ClickResult struct {
+	// URL is where to redirect (the home page for an inactive link).
+	URL string
+	// Click is the recorded visit; nil when the link is inactive or recording failed.
+	Click *domain.LinkClick
+}
+
+// Live reports whether the link accepts visits now.
+func (s *GrowthService) Live(l *domain.ShortLink) bool {
+	return l.Active && (l.ExpiresAt == nil || s.clock.Now().Before(*l.ExpiresAt))
+}
+
+// ClickLink records a visit of a resolved link (bot filter, visitor hash) and
+// returns the redirect with the click id attached. Both /l/<code> and the
+// creator route /r/<slug> go through it.
+func (s *GrowthService) ClickLink(ctx context.Context, l *domain.ShortLink, ip, userAgent, referrer string) ClickResult {
+	home := s.frontend.String()
+	if !s.Live(l) {
+		return ClickResult{URL: home}
 	}
 	device := ClassifyDevice(userAgent)
 	click := &domain.LinkClick{ID: domain.NewID(), LinkID: l.ID, CampaignID: l.CampaignID,
 		VisitorHash: securityKeyed(s.cfg.IPHashSecret, ip+"|"+userAgent), ReferrerHost: referrerHost(referrer),
-		Device: device, IsBot: device == "bot", CreatedAt: now}
+		Device: device, IsBot: device == "bot", CreatedAt: s.clock.Now()}
 	if err := s.repo.RecordClick(ctx, click); err != nil {
 		warnErr(ctx, "growth: record click", err)
-		return s.FullURL(l)
+		return ClickResult{URL: s.FullURL(l)}
 	}
 	if !click.IsBot {
 		s.tracker.Track(ctx, "growth.link_clicked", map[string]any{"link_id": l.ID, "campaign_id": uuidString(l.CampaignID),
@@ -784,12 +848,12 @@ func (s *GrowthService) Click(ctx context.Context, code, ip, userAgent, referrer
 	}
 	u, err := url.Parse(s.FullURL(l))
 	if err != nil {
-		return home
+		return ClickResult{URL: home, Click: click}
 	}
 	q := u.Query()
 	q.Set("sy_click", click.ID.String())
 	u.RawQuery = q.Encode()
-	return u.String()
+	return ClickResult{URL: u.String(), Click: click}
 }
 
 // ---------------------------------------------------------------------------
@@ -814,6 +878,9 @@ type AttributionInput struct {
 	// growth: referrals — the invite code the browser kept (?ref=CODE). Only
 	// ReferralService.Attribute reads it; GrowthService ignores it.
 	ReferralCode string `json:"referral_code"`
+	// creator program: the creator code the person typed at sign-up (beats the
+	// sy_cr cookie). Only CreatorService.Attribute reads it.
+	CreatorCode string `json:"creator_code"`
 }
 
 // AttributionView is a user's acquisition source.
@@ -858,6 +925,20 @@ func cleanUTM(v string) string {
 	return v
 }
 
+// RecentClick returns the click a browser reports (the sy_click id) when it
+// exists and was made in the last 90 days; nil otherwise. Never trusted beyond that.
+func (s *GrowthService) RecentClick(ctx context.Context, raw string) *domain.LinkClick {
+	id, err := uuid.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return nil
+	}
+	click, err := s.repo.GetClick(ctx, id)
+	if err != nil || !click.CreatedAt.After(s.clock.Now().AddDate(0, 0, -90)) {
+		return nil
+	}
+	return click
+}
+
 // Attribute stores a new user's first-touch attribution. Invalid parts are
 // dropped (never trusted); failures never block sign-up.
 func (s *GrowthService) Attribute(ctx context.Context, userID uuid.UUID, in *AttributionInput) {
@@ -875,24 +956,22 @@ func (s *GrowthService) Attribute(ctx context.Context, userID uuid.UUID, in *Att
 		t := in.FirstSeenAt.UTC()
 		a.FirstSeenAt = &t
 	}
-	if id, err := uuid.Parse(strings.TrimSpace(in.ClickID)); err == nil {
-		// Only clicks made in the last 90 days count; the link supplies the
-		// campaign and fills UTM values the browser did not keep.
-		if click, err := s.repo.GetClick(ctx, id); err == nil && click.CreatedAt.After(now.AddDate(0, 0, -90)) {
-			a.ClickID, a.LinkID, a.CampaignID = &click.ID, &click.LinkID, click.CampaignID
-			if l, err := s.repo.GetLink(ctx, click.LinkID); err == nil {
-				if a.UTMSource == "" {
-					a.UTMSource = l.UTMSource
-				}
-				if a.UTMMedium == "" {
-					a.UTMMedium = l.UTMMedium
-				}
-				if a.UTMCampaign == "" {
-					a.UTMCampaign = l.UTMCampaign
-				}
-				if a.UTMContent == "" {
-					a.UTMContent = l.UTMContent
-				}
+	// The link of a recent click supplies the campaign and fills UTM values the
+	// browser did not keep.
+	if click := s.RecentClick(ctx, in.ClickID); click != nil {
+		a.ClickID, a.LinkID, a.CampaignID = &click.ID, &click.LinkID, click.CampaignID
+		if l, err := s.repo.GetLink(ctx, click.LinkID); err == nil {
+			if a.UTMSource == "" {
+				a.UTMSource = l.UTMSource
+			}
+			if a.UTMMedium == "" {
+				a.UTMMedium = l.UTMMedium
+			}
+			if a.UTMCampaign == "" {
+				a.UTMCampaign = l.UTMCampaign
+			}
+			if a.UTMContent == "" {
+				a.UTMContent = l.UTMContent
 			}
 		}
 	}
@@ -1082,6 +1161,11 @@ func (s *GrowthService) CampaignReport(ctx context.Context, id uuid.UUID, r Rang
 		budget = c.BudgetCents
 	}
 	return s.report(ctx, repository.GrowthScope{CampaignID: &id}, r, interval, budget)
+}
+
+// CreatorReport is the acquisition funnel of a creator: clicks of all their links, sign-ups and purchases of the customers bound to them.
+func (s *GrowthService) CreatorReport(ctx context.Context, creatorID uuid.UUID, r Range, interval string) (*GrowthReport, error) {
+	return s.report(ctx, repository.GrowthScope{CreatorID: &creatorID}, r, interval, 0)
 }
 
 // LinkReport is a link's acquisition funnel.

@@ -526,6 +526,8 @@ func (s *CreditService) refund(ctx context.Context, purchaseID uuid.UUID) error 
 		s.notifyRefunded(ctx, bought)           // revisions 5.1 (§25.5)
 		bought.Status = domain.PurchaseRefunded // revisions 6.0
 		s.purchaseSettled(ctx, bought)
+		s.paymentReversed(ctx, PaymentReversal{PurchaseID: bought.ID, EventID: bought.ID.String(), Kind: ReversalRefund,
+			AmountCents: bought.PriceCents, At: s.clock.Now()})
 	}
 	return err
 }

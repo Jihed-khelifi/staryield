@@ -97,6 +97,10 @@ type Services struct {
 	EmailVerification *service.EmailVerificationService
 	// --- end growth: e-mail verification ---
 
+	// --- creator program ---
+	Creators *service.CreatorService
+	// --- end creator program ---
+
 	// --- growth: referrals ---
 	Referrals *service.ReferralService
 	// --- end growth: referrals ---

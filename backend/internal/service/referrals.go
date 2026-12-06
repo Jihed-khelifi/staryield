@@ -21,7 +21,6 @@ import (
 	"github.com/Jihed-khelifi/staryield/backend/internal/mail"
 	"github.com/Jihed-khelifi/staryield/backend/internal/repository"
 	"github.com/Jihed-khelifi/staryield/backend/internal/reqctx"
-	"github.com/Jihed-khelifi/staryield/backend/internal/security"
 )
 
 // Growth: the referral loop. Every client can invite friends with a personal
@@ -51,9 +50,6 @@ const (
 	// referralBurstWindow before further sign-ups are held for review.
 	referralBurstLimit  = 10
 	referralBurstWindow = 24 * time.Hour
-	// referralNetworkWindow is how far back an inviter's device counts as
-	// "the same network" as a new sign-up.
-	referralNetworkWindow = 30 * 24 * time.Hour
 
 	// referralCodeAttempts bounds the retries of a code collision.
 	referralCodeAttempts = 8
@@ -87,8 +83,9 @@ type ReferralDeps struct {
 
 // ReferralService owns the referral rules.
 type ReferralService struct {
-	d    ReferralDeps
-	wake chan struct{}
+	d       ReferralDeps
+	signals AttributionSignals
+	wake    chan struct{}
 }
 
 // NewReferralService wires the referral service.
@@ -105,7 +102,7 @@ func NewReferralService(d ReferralDeps) *ReferralService {
 	if d.NewCode == nil {
 		d.NewCode = randomReferralCode
 	}
-	return &ReferralService{d: d, wake: make(chan struct{}, 1)}
+	return &ReferralService{d: d, signals: NewAttributionSignals(d.Repo, d.Cfg.IPHashSecret), wake: make(chan struct{}, 1)}
 }
 
 // Wake is signalled when rewards may be ready to grant (the job runs early).
@@ -209,27 +206,19 @@ func (s *ReferralService) Attribute(ctx context.Context, userID uuid.UUID, in *A
 		return
 	}
 	now := s.d.Clock.Now()
-	ipHash := security.Keyed(s.d.Cfg.IPHashSecret, reqctx.MetaFrom(ctx).IP, 32)
+	sig := s.signals.Check(ctx, userID, inviter, in.AnonymousID, now)
+	ipHash := sig.IPHash
 	ref := &domain.Referral{ID: domain.NewID(), ReferrerID: inviter, RefereeID: &userID, Code: code, Status: domain.ReferralJoined,
 		Flags: domain.StringList{}, SignupIPHash: ipHash, JoinedAt: now, CreatedAt: now, UpdatedAt: now}
-
 	// The browser the account was created in: first linked to the inviter
 	// (self-referral), or to another account (one person, several accounts).
-	// The sign-up itself links a fresh browser to the new account first.
-	owner := uuid.Nil
-	if ValidAnonymousID(in.AnonymousID) {
-		owner, err = s.d.Repo.VisitorOwner(ctx, in.AnonymousID)
-		warnErr(ctx, "referrals: check the browser link", err)
-	}
-	if owner == inviter {
+	if sig.Self {
 		ref.Status, ref.RejectReason = domain.ReferralRejected, domain.ReferralRejectSelf
 	} else {
-		if owner != uuid.Nil && owner != userID {
+		if sig.SharedBrowser {
 			ref.Flags = append(ref.Flags, domain.ReferralFlagSharedBrowser)
 		}
-		shared, err := s.d.Repo.SharesSessionNetwork(ctx, inviter, ipHash, now.Add(-referralNetworkWindow))
-		warnErr(ctx, "referrals: check the network", err)
-		if shared {
+		if sig.SameNetwork {
 			ref.Flags = append(ref.Flags, domain.ReferralFlagSameNetwork)
 		}
 		recent, err := s.d.Repo.JoinedSince(ctx, inviter, now.Add(-referralBurstWindow))

@@ -103,7 +103,7 @@ func (h *Handler) GoogleCallback(c echo.Context) error {
 		h.rotateCSRF(c)
 	}
 	if out.Created {
-		h.afterSignup(ctx, out.UserID, out.Locale, out.Attribution)
+		h.afterSignup(ctx, c.Request(), out.UserID, out.Locale, out.Attribution)
 	}
 	if !out.KeepCookie {
 		h.clearOAuthCookie(c)
@@ -140,7 +140,7 @@ func (h *Handler) GoogleCallbackGuard(next echo.HandlerFunc) echo.HandlerFunc {
 // created with a password (POST /auth/register) or with Google: first-touch
 // attribution and the calculator link (revisions 3.0). Steps that only need
 // the account itself are registration hooks (AuthService.AddRegistrationHook).
-func (h *Handler) afterSignup(ctx context.Context, userID uuid.UUID, loc string, attribution *service.AttributionInput) {
+func (h *Handler) afterSignup(ctx context.Context, r *http.Request, userID uuid.UUID, loc string, attribution *service.AttributionInput) {
 	ctx = reqctx.WithPrincipal(ctx, reqctx.Principal{UserID: userID, Role: domain.RoleClient})
 	if h.svc.Growth != nil {
 		h.svc.Growth.Attribute(ctx, userID, attribution)
@@ -148,6 +148,11 @@ func (h *Handler) afterSignup(ctx context.Context, userID uuid.UUID, loc string,
 	if h.svc.Calculators != nil {
 		h.svc.Calculators.LinkSignup(ctx, userID, loc, attribution)
 	}
+	// --- creator program (sign-up attribution): a typed code beats the sy_cr cookie ---
+	if h.svc.Creators != nil {
+		h.svc.Creators.Attribute(ctx, userID, attribution, h.creatorCookieValue(r))
+	}
+	// --- end creator program (sign-up attribution) ---
 	// --- growth: referrals (sign-up attribution) ---
 	if h.svc.Referrals != nil {
 		h.svc.Referrals.Attribute(ctx, userID, attribution)
@@ -191,7 +196,7 @@ func (h *Handler) GoogleComplete(c echo.Context) error {
 	}
 	h.clearOAuthCookie(c)
 	if res.Created {
-		h.afterSignup(c.Request().Context(), res.UserID, res.Locale, res.Attribution)
+		h.afterSignup(c.Request().Context(), c.Request(), res.UserID, res.Locale, res.Attribution)
 	}
 	return h.session(c, res.Auth, http.StatusCreated)
 }

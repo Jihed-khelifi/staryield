@@ -478,3 +478,42 @@ Switching the provider is the `payout_provider` setting; a new provider is one n
   admin reads it at that URL without an account.
 * The creator brief (what to post, disclosure rules such as #ad / "paid partnership", what not to claim) is a portal
   page, `/[lang]/partners/brief`, rendered from `frontend/src/content/partners/brief/{en,fr,es}.ts`.
+
+## 13. Phase 1 implementation notes (deviations and refinements)
+
+Phase 1 (core: attribution, ledger, maintenance job, admin and portal read/accept paths) is implemented. Where it
+refines or deviates from the sections above:
+
+* **Invite requires `code`.** `POST /admin/creators` takes the (normalized) `code` field; use `GET /admin/creators/suggest`
+  and `GET /admin/creators/code-check` first. `POST /admin/creator-milestone-sets` answers `201`.
+* **Reversal lines.** A refund before approval marks the commission `reversed` and also writes a `reversal` line
+  (status `reversed`, negative amount) so the ledger shows the event. Idempotency keys: `commission:<purchase>`,
+  `reversal:<EventID>`, `restore:<EventID>`, `milestone:<creator>:<threshold>`, `adjustment:<creator>:<key>`.
+  `BillingService.OnPaymentReversal` fires after commit for refunds, un-refunds, dispute activation, dispute won and the
+  legacy credit refund.
+* **Binding time.** A customer is bound at sign-up (cookie or typed code) or, for existing customers, by
+  `POST /me/creator-code` only while they have never purchased. Attribution rows are immutable; erasure deletes them.
+* **Self-referral and mail domains.** The signals are shared with referrals (`AttributionSignals`): same account, same
+  network or browser, same mailbox, and a shared non-public mail domain counts as the creator's own company. A match
+  blocks binding and raises a `self_referral` flag. A card matching the creator's own cards yields no commission and the
+  same flag.
+* **Consent.** `GET /r/:slug[/:post]` never sets `sy_cr` when the request has `Sec-GPC: 1` or a `sy_consent` cookie with
+  `m=0` (same decoding as the front end's `decodeConsent`: `service.AttributionAllowed`). The click is still recorded
+  and the redirect still happens. At sign-up the `sy_cr` cookie is ignored under the same conditions; a typed
+  `creator_code` always works.
+* **Cookie.** `sy_cr` = `v1.<creator>.<link>.<unix>.<hmac>` (HMAC with the CSRF secret), path `/`, HttpOnly, SameSite=Lax,
+  Max-Age = program `cookie_days`.
+* **Post links.** The slug is the slugified post name; a clash on another platform appends the platform. At most 50 post
+  links per creator per day (`429 rate_limited`).
+* **Reading minutes** are tracked on `creators.reading_minutes_granted`, not the wallet.
+* **`GET /me/creator/invite`** works signed out (optional auth); statuses: `valid`, `expired`, `used`, `email_mismatch`,
+  `sign_in_required`.
+* **`partner_creator`** (boolean) is added to the advisor's client card, `creator?: {status, founding}` to `GET /me`.
+* **Admin links.** `GET /admin/links` accepts `?creator=exclude|only|include` (default `exclude`); `LinkView` gains
+  optional `creator_id` and `post_slug`.
+* **Maintenance job** `creator-maintenance` (15 min): approves due lines (`FOR UPDATE SKIP LOCKED`, batches of 500),
+  awards milestones, publishes `creator.updated`. Phase 2 plugs its steps in through `AddMaintenanceStep`.
+* **Phase 2 (not built):** payouts and the Mercury/manual providers, tax forms and payout accounts (writes, uploads,
+  deleting tax files on erasure), bookings and the partner reading flow, fraud checks (farming, refund spike, code leak),
+  tax reminders and booking expiry steps, the `creator-payouts` job and monthly reports, payout/tax/booking e-mails, and
+  the payout, tax, payout-account and booking endpoints (admin and portal), payouts in the export.

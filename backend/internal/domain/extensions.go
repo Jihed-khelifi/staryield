@@ -167,8 +167,12 @@ type ShortLink struct {
 	ExpiresAt   *time.Time
 	Clicks      int64      `gorm:"not null"`
 	CreatedBy   *uuid.UUID `gorm:"type:uuid"`
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	// CreatorID and PostSlug mark a creator-program link (/r/<slug>[/<post>]);
+	// the main link has an empty PostSlug.
+	CreatorID *uuid.UUID `gorm:"type:uuid"`
+	PostSlug  string     `gorm:"not null"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 func (ShortLink) TableName() string { return "short_links" }

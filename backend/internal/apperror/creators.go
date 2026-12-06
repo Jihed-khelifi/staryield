@@ -1,0 +1,86 @@
+package apperror
+
+import "net/http"
+
+// The creator partner program (docs/creator-program.md §10).
+
+// Creator error codes.
+const (
+	CodeNotACreator               Code = "not_a_creator"
+	CodeCreatorCodeUnknown        Code = "creator_code_unknown"
+	CodeCreatorCodeNotEligible    Code = "creator_code_not_eligible"
+	CodeCodeTaken                 Code = "code_taken"
+	CodeSlugTaken                 Code = "slug_taken"
+	CodeFoundingSpotsFull         Code = "founding_spots_full"
+	CodeInviteExpired             Code = "invite_expired"
+	CodeInviteUsed                Code = "invite_used"
+	CodeEmailMismatch             Code = "email_mismatch"
+	CodeAgreementOutdated         Code = "agreement_outdated"
+	CodePayoutBlocked             Code = "payout_blocked"
+	CodePayoutProviderUnavailable Code = "payout_provider_unavailable"
+	CodeSlotTaken                 Code = "slot_taken"
+	CodeNotEnoughMinutes          Code = "not_enough_minutes"
+	CodeAdvisorUnavailable        Code = "advisor_unavailable"
+	CodeAdvisorOffline            Code = "advisor_offline"
+	CodeInUse                     Code = "in_use"
+)
+
+// NotACreator: the signed-in user has no creator record.
+func NotACreator() *Error {
+	return New(CodeNotACreator, http.StatusNotFound, "You are not part of the creator program.")
+}
+
+// CreatorCodeUnknown: no active creator code matches.
+func CreatorCodeUnknown() *Error {
+	return New(CodeCreatorCodeUnknown, http.StatusNotFound, "This creator code does not exist.")
+}
+
+// CreatorCodeNotEligible: the code cannot be applied to this account.
+func CreatorCodeNotEligible() *Error {
+	return New(CodeCreatorCodeNotEligible, http.StatusConflict, "This creator code cannot be applied to your account.")
+}
+
+// CodeIsTaken: the creator code is used by another creator.
+func CodeIsTaken() *Error {
+	return New(CodeCodeTaken, http.StatusConflict, "This creator code is already taken.")
+}
+
+// SlugIsTaken: the link slug is used by another creator.
+func SlugIsTaken() *Error {
+	return New(CodeSlugTaken, http.StatusConflict, "This link name is already taken.")
+}
+
+// EmailIsTaken: another creator record uses the address.
+func EmailIsTaken() *Error {
+	return New(CodeEmailTaken, http.StatusConflict, "A creator with this email address already exists.")
+}
+
+// FoundingSpotsFull: no founding partner spot is left.
+func FoundingSpotsFull() *Error {
+	return New(CodeFoundingSpotsFull, http.StatusConflict, "All founding partner spots are taken.")
+}
+
+// InviteExpired: the invitation link is no longer valid.
+func InviteExpired() *Error {
+	return New(CodeInviteExpired, http.StatusConflict, "This invitation has expired. Ask for a new one.")
+}
+
+// InviteUsed: the invitation was already accepted.
+func InviteUsed() *Error {
+	return New(CodeInviteUsed, http.StatusConflict, "This invitation has already been accepted.")
+}
+
+// EmailMismatch: the account's verified address differs from the invitation's.
+func EmailMismatch() *Error {
+	return New(CodeEmailMismatch, http.StatusForbidden, "Sign in with the email address the invitation was sent to.")
+}
+
+// AgreementOutdated: the client accepted a version other than the current one.
+func AgreementOutdated() *Error {
+	return New(CodeAgreementOutdated, http.StatusConflict, "The partner agreement was updated. Reload the page and read it again.")
+}
+
+// InUse: the item is referenced and cannot be deleted.
+func InUse() *Error {
+	return New(CodeInUse, http.StatusConflict, "This item is in use and cannot be deleted.")
+}

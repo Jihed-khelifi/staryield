@@ -73,12 +73,7 @@ type ReferralRepository interface {
 
 	// JoinedSince counts the referrals credited to an inviter since a time.
 	JoinedSince(ctx context.Context, referrerID uuid.UUID, since time.Time) (int64, error)
-	// SharesSessionNetwork reports whether the user has an active device
-	// seen since a time from the given keyed IP hash.
-	SharesSessionNetwork(ctx context.Context, userID uuid.UUID, ipHash string, since time.Time) (bool, error)
-	// VisitorOwner returns the account a browser (anonymous id) was first
-	// linked to; uuid.Nil when the browser is unknown or linked to nobody.
-	VisitorOwner(ctx context.Context, anonymousID string) (uuid.UUID, error)
+	AttributionSignalRepository
 
 	// EmailVerified reports whether the user's address is verified.
 	EmailVerified(ctx context.Context, userID uuid.UUID) (bool, error)
@@ -129,11 +124,14 @@ type ReferralRepository interface {
 }
 
 // GormReferralRepository implements ReferralRepository.
-type GormReferralRepository struct{ db *gorm.DB }
+type GormReferralRepository struct {
+	SignalRepository
+	db *gorm.DB
+}
 
 // NewReferralRepository returns a GORM referral repository.
 func NewReferralRepository(db *gorm.DB) *GormReferralRepository {
-	return &GormReferralRepository{db: db}
+	return &GormReferralRepository{SignalRepository: NewSignalRepository(db), db: db}
 }
 
 func (r *GormReferralRepository) conn(ctx context.Context) *gorm.DB { return database.Conn(ctx, r.db) }
@@ -227,29 +225,6 @@ func (r *GormReferralRepository) JoinedSince(ctx context.Context, referrerID uui
 	var n int64
 	err := r.conn(ctx).Model(&domain.Referral{}).Where("referrer_id = ? AND joined_at >= ?", referrerID, since).Count(&n).Error
 	return n, err
-}
-
-// SharesSessionNetwork implements ReferralRepository (user_sessions_active_idx).
-func (r *GormReferralRepository) SharesSessionNetwork(ctx context.Context, userID uuid.UUID, ipHash string, since time.Time) (bool, error) {
-	if ipHash == "" {
-		return false, nil
-	}
-	var n int64
-	err := r.conn(ctx).Model(&domain.UserSession{}).
-		Where("user_id = ? AND revoked_at IS NULL AND last_seen_at >= ? AND ip_hash = ?", userID, since, ipHash).
-		Limit(1).Count(&n).Error
-	return n > 0, err
-}
-
-// VisitorOwner implements ReferralRepository (web_visitors primary key).
-func (r *GormReferralRepository) VisitorOwner(ctx context.Context, anonymousID string) (uuid.UUID, error) {
-	var owners []uuid.UUID
-	err := r.conn(ctx).Table("web_visitors").Where("anonymous_id = ? AND user_id IS NOT NULL", anonymousID).
-		Limit(1).Pluck("user_id", &owners).Error
-	if err != nil || len(owners) == 0 {
-		return uuid.Nil, err
-	}
-	return owners[0], nil
 }
 
 // EmailVerified implements ReferralRepository.
