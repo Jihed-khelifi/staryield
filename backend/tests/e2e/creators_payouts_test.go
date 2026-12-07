@@ -14,6 +14,7 @@ import (
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"
+	"gorm.io/gorm"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/config"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
@@ -711,6 +712,31 @@ func TestSeedCreatesDemoCreatorsIdempotently(t *testing.T) {
 	}
 	clean()
 	t.Cleanup(clean)
+	// The seed names partner readers only while the program has none: start from none, and put the program back.
+	var program domain.SiteSetting
+	if err := db.First(&program, "key = ?", domain.SiteSettingCreatorProgram).Error; err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		db.Model(&domain.SiteSetting{}).Where("key = ?", program.Key).Updates(map[string]any{"value": program.Value, "version": gorm.Expr("version + 1")})
+		e.siteChanged()
+	})
+	setReaders := func(ids []string) {
+		t.Helper()
+		if err := db.Exec(`UPDATE site_settings SET value = jsonb_set(value, '{partner_advisor_ids}', ?::jsonb), version = version + 1 WHERE key = ?`,
+			string(mustJSON(t, ids)), domain.SiteSettingCreatorProgram).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	readers := func() []string {
+		t.Helper()
+		var raw string
+		db.Raw(`SELECT coalesce(value->>'partner_advisor_ids', '') FROM site_settings WHERE key = ?`, domain.SiteSettingCreatorProgram).Scan(&raw)
+		var ids []string
+		_ = json.Unmarshal([]byte(raw), &ids)
+		return ids
+	}
+	setReaders([]string{})
 	opts := seed.Options{Creators: &seed.Creators{Email: lunaEmail, Password: lunaPassword,
 		InviteEmail: novaEmail, InvitePassword: novaPassword, InviteToken: token}}
 	for i := 0; i < 2; i++ {
@@ -739,10 +765,39 @@ func TestSeedCreatesDemoCreatorsIdempotently(t *testing.T) {
 		} `json:"credits"`
 		PayoutAccountSaved bool `json:"payout_account_saved"`
 	}
-	e.login(lunaEmail, lunaPassword).must(http.StatusOK, http.MethodGet, "/api/v1/me/creator", nil, &dash)
+	luna := e.login(lunaEmail, lunaPassword)
+	luna.must(http.StatusOK, http.MethodGet, "/api/v1/me/creator", nil, &dash)
 	if dash.Creator.Status != "active" || !dash.Creator.Founding || dash.Terms.CommissionPercent != 20 || dash.Terms.WindowDays != 365 ||
 		dash.Credits.Granted != 60 || dash.PayoutAccountSaved {
 		t.Fatalf("luna dashboard: %+v", dash)
+	}
+
+	// She can book a partner reading with the seeded readers, Ramone and Theo.
+	e.siteChanged()
+	var slugs []string
+	for deadline := time.Now().Add(3 * time.Second); ; {
+		var options service.BookingOptions
+		luna.must(http.StatusOK, http.MethodGet, "/api/v1/me/creator/booking-options", nil, &options)
+		slugs = slugs[:0]
+		for _, a := range options.Advisors {
+			slugs = append(slugs, a.Slug)
+		}
+		if len(slugs) == 2 && len(options.Days) > 0 || time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	if strings.Join(slugs, ",") != "ramone,theo" {
+		t.Fatalf("partner readers: %v", slugs)
+	}
+	// A list an admin chose is kept by a later run.
+	chosen := readers()[1:]
+	setReaders(chosen)
+	if err := seed.Run(context.Background(), db, security.NewPasswordHasher(1024, 1, 1), opts, zap.NewNop()); err != nil {
+		t.Fatal(err)
+	}
+	if got := readers(); len(got) != 1 || got[0] != chosen[0] {
+		t.Fatalf("the seed replaced the admin's readers: %v", got)
 	}
 
 	// Nova: her own account sees a valid invitation and accepts it.

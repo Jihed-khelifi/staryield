@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
@@ -53,6 +54,11 @@ const (
 	minInviteToken = 16
 )
 
+// partnerReaders are the seeded advisors the demo creators can book partner
+// readings with (their commission, seedCommissionPercent, is above the
+// program's 20% minimum).
+var partnerReaders = []string{"ramone", "theo"}
+
 // accountEnsurer finds or creates a site account (see Run).
 type accountEnsurer func(ctx context.Context, email, password string, role domain.Role, name string, freeMinutes int) (*domain.User, bool, error)
 
@@ -73,6 +79,50 @@ func ensureCreators(ctx context.Context, db *gorm.DB, c Creators, ensure account
 		if err := ensureCreator(ctx, db, repo, txm, nova, c.InviteEmail, c.InvitePassword, c.InviteToken, ensure, log); err != nil {
 			return err
 		}
+	}
+	return ensurePartnerReaders(ctx, db, txm, log)
+}
+
+// ensurePartnerReaders names the partnerReaders as the program's partner
+// advisors while the program has none, so a demo creator can book a reading.
+// A list an admin chose is kept.
+func ensurePartnerReaders(ctx context.Context, db *gorm.DB, txm *database.GormTxManager, log *zap.Logger) error {
+	var ids []uuid.UUID
+	if err := db.WithContext(ctx).Model(&domain.Psychic{}).Where("slug IN ?", partnerReaders).Order("sort_order").Pluck("user_id", &ids).Error; err != nil {
+		return fmt.Errorf("seed partner readers: %w", err)
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	site := repository.NewSiteRepository(db)
+	saved := false
+	err := txm.WithinTx(ctx, func(ctx context.Context) error {
+		st, err := site.SettingForUpdate(ctx, domain.SiteSettingCreatorProgram)
+		if errors.Is(err, repository.ErrNotFound) {
+			return nil // migration 0046 adds the row; without it the program runs on its defaults
+		} else if err != nil {
+			return err
+		}
+		if current, ok := st.Value["partner_advisor_ids"].([]any); ok && len(current) > 0 {
+			return nil
+		}
+		value := domain.JSONMap{}
+		for k, v := range st.Value {
+			value[k] = v
+		}
+		list := make([]string, len(ids))
+		for i, id := range ids {
+			list[i] = id.String()
+		}
+		value["partner_advisor_ids"] = list
+		saved = true
+		return site.SaveSetting(ctx, domain.SiteSettingCreatorProgram, value, st.Version+1, nil, time.Now().UTC())
+	})
+	if err != nil {
+		return fmt.Errorf("seed partner readers: %w", err)
+	}
+	if saved {
+		log.Info("seeded partner readers", zap.Strings("slugs", partnerReaders))
 	}
 	return nil
 }

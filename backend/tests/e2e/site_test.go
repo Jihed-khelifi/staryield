@@ -100,6 +100,17 @@ type siteBanner struct {
 	Audience string `json:"audience"`
 }
 
+// siteChanged announces site settings written outside the API, as another
+// instance does: the API drops its copy (asynchronously, on the bus message),
+// and the Redis snapshot is dropped as writers do.
+func (e *env) siteChanged() {
+	e.t.Helper()
+	if err := cache.NewRedisBus(e.app.Redis, e.app.Config.Redis.KeyPrefix).Publish(context.Background(), service.SiteChangedChannel, "changed"); err != nil {
+		e.t.Fatal(err)
+	}
+	_ = cache.NewRedis(e.app.Redis, e.app.Config.Redis.KeyPrefix).Del(context.Background(), "site:config:v3")
+}
+
 func (e *env) siteConfig(locale string) (siteConfig, response) {
 	e.t.Helper()
 	c := e.client()
@@ -828,13 +839,7 @@ func TestSignupOfferIsSharedAcrossInstances(t *testing.T) {
 	if cfg, _ := e.siteConfig("en"); cfg.SignupOffer.FreeMinutes != 9 {
 		t.Fatalf("expected the cached copy until invalidated: %+v", cfg.SignupOffer)
 	}
-	bus := cache.NewRedisBus(e.app.Redis, e.app.Config.Redis.KeyPrefix)
-	if err := bus.Publish(context.Background(), service.SiteChangedChannel, "changed"); err != nil {
-		t.Fatal(err)
-	}
-	// The Redis snapshot is dropped by writers; emulate that too.
-	kv := cache.NewRedis(e.app.Redis, e.app.Config.Redis.KeyPrefix)
-	_ = kv.Del(context.Background(), "site:config:v3")
+	e.siteChanged()
 	deadline := time.Now().Add(3 * time.Second)
 	for {
 		cfg, _ := e.siteConfig("en")

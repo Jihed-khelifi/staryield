@@ -581,6 +581,9 @@ hold payouts.
 - `STARYIELD_SEED_CREATOR_INVITE_EMAIL` / `_INVITE_PASSWORD` / `_INVITE_TOKEN` (token at least 16 characters): Nova, an
   invited standard creator (code `NOVA`, 20 percent for 90 days, 60 reading minutes) with her own verified site account,
   who accepts at `<frontend>/<locale>/partners/join?token=<token>`.
+- While the program lists no partner advisors, the seed names the seeded advisors Ramone and Theo (commission 40 percent,
+  above the 20 percent minimum), so a demo creator can book a partner reading. A list an administrator chose is kept. A
+  running API picks the change up within the settings cache lifetime (5 minutes) or at its next start.
 Running the seed again changes nothing.
 
 ### Hardening (security review, migration `0048_creator_payout_hardening.sql`)
