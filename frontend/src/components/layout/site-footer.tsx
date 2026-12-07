@@ -111,7 +111,7 @@ export function SiteFooter() {
           <p data-testid="footer-age-line">{text("18+ only · For entertainment purposes only.")}</p>
         </div>
         <nav aria-label={text("Social platforms")} data-testid="social-links">
-          <ul className="-m-1 flex flex-wrap items-center gap-2">
+          <ul className="flex flex-wrap items-center gap-2">
             {footerSocialLinks().map((link) => (
               <li key={link.id}>
                 <a
@@ -119,6 +119,7 @@ export function SiteFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={text("Staryield on {value0} (opens in a new tab)", { value0: link.label })}
+                  // A 28px target around the 20px icon, inside the row (a negative margin would overflow it).
                   className="block rounded-sm p-1 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-theme-text"
                 >
                   <img src={link.icon} alt="" width={SOCIAL_ICON_SIZE} height={SOCIAL_ICON_SIZE} />

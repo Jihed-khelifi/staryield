@@ -413,7 +413,7 @@ input[type="checkbox"] {
   max-width: 1280px;
   margin-inline: auto;
 }
-/* Footer links: Platform, Explore, Support, Staryield (two by two on phones, one row from 1024px) and the Trustpilot invitation below them. */
+/* Footer links: Platform, Explore, Support, Staryield (two by two on phones, one row from 768px) and the Trustpilot invitation below them. */
 .footer-links-column {
   display: flex;
   flex-direction: column;
@@ -431,7 +431,8 @@ input[type="checkbox"] {
     gap: 32px 40px;
   }
 }
-@media (min-width: 1024px) {
+/* The brand sits beside the links from 1280px: narrower, the four headings would not fit their columns. */
+@media (min-width: 1280px) {
   .footer-columns {
     grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
     gap: 40px 64px;
@@ -3562,7 +3563,7 @@ html {
     gap: 12px;
   }
 }
-/* Tablets: the five-column footer only fits from 1024px. */
+/* Tablets: the brand above the four link groups, with narrower side padding. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .site-footer {
     padding: 40px 32px;

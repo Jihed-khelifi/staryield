@@ -99,9 +99,10 @@ test.describe("responsive landing page and footer @responsive", () => {
 
         const footer = await footerColumns(page);
         // Four link groups (Platform, Explore, Support, Staryield): two by two on phones, one row from 768px;
-        // the brand sits beside them from 1024px.
+        // the brand sits beside them from 1280px.
         expect(footer.groupsPerRow, `${locale} @${width} footer groups per row`).toBe(width >= 768 ? 4 : width >= 360 ? 2 : 1);
-        if (width < 1024) expect(footer.brandWidth).toBeGreaterThanOrEqual(footer.container - 1);
+        if (width < 1280) expect(footer.brandWidth).toBeGreaterThanOrEqual(footer.container - 1);
+        else expect(footer.brandWidth).toBeLessThanOrEqual(320);
       }
       expect(problems, problems.join("\n")).toEqual([]);
     });
