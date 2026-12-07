@@ -668,38 +668,78 @@ func multipartForm(t *testing.T, field, name string, data []byte, values map[str
 	return &buf, mw.FormDataContentType()
 }
 
-// The dev seed adds the demo creator Luna once; her invite works and a second
-// seed run neither duplicates nor resets her.
-func TestSeedCreatesLunaIdempotently(t *testing.T) {
+// The dev seed adds the demo partners once: Luna is active and signs in to her
+// portal with the founding deal; Nova is invited, has her own verified account
+// and can accept. A second seed run neither duplicates nor resets them.
+func TestSeedCreatesDemoCreatorsIdempotently(t *testing.T) {
 	e := newEnv(t)
 	db := e.app.DB
+	const (
+		lunaEmail, lunaPassword = "luna@creators.staryield.test", "Lun4!Partner#2026"
+		novaEmail, novaPassword = "nova@creators.staryield.test", "N0va!Partner#2026"
+		token                   = "nova-test-invite-token-1"
+	)
 	clean := func() {
-		db.Exec(`DELETE FROM creator_codes WHERE creator_id IN (SELECT id FROM creators WHERE slug='luna')`)
-		db.Exec(`DELETE FROM creator_terms WHERE creator_id IN (SELECT id FROM creators WHERE slug='luna')`)
-		db.Exec(`DELETE FROM creators WHERE slug='luna'`)
+		for _, q := range []string{
+			`DELETE FROM creator_codes WHERE creator_id IN (SELECT id FROM creators WHERE slug IN ('luna','nova'))`,
+			`DELETE FROM creator_terms WHERE creator_id IN (SELECT id FROM creators WHERE slug IN ('luna','nova'))`,
+			`DELETE FROM creators WHERE slug IN ('luna','nova')`,
+		} {
+			db.Exec(q)
+		}
 	}
 	clean()
 	t.Cleanup(clean)
-	const token = "luna-test-invite-token-1"
-	opts := seed.Options{Creator: &seed.Creator{Email: "luna@creators.staryield.test", InviteToken: token}}
+	opts := seed.Options{Creators: &seed.Creators{Email: lunaEmail, Password: lunaPassword,
+		InviteEmail: novaEmail, InvitePassword: novaPassword, InviteToken: token}}
 	for i := 0; i < 2; i++ {
 		if err := seed.Run(context.Background(), db, security.NewPasswordHasher(1024, 1, 1), opts, zap.NewNop()); err != nil {
 			t.Fatalf("seed run %d: %v", i, err)
 		}
 	}
 	var n int64
-	db.Raw(`SELECT count(*) FROM creators WHERE slug='luna'`).Scan(&n)
-	if n != 1 {
+	db.Raw(`SELECT count(*) FROM creators WHERE slug IN ('luna','nova')`).Scan(&n)
+	if n != 2 {
 		t.Fatalf("creators: %d", n)
 	}
+
+	// Luna: the portal opens with the founding deal and her partner minutes.
+	var dash struct {
+		Creator struct {
+			Status   string `json:"status"`
+			Founding bool   `json:"founding"`
+		} `json:"creator"`
+		Terms struct {
+			CommissionPercent float64 `json:"commission_percent"`
+			WindowDays        int     `json:"window_days"`
+		} `json:"terms"`
+		Credits struct {
+			Granted int `json:"granted"`
+		} `json:"credits"`
+		PayoutAccountSaved bool `json:"payout_account_saved"`
+	}
+	e.login(lunaEmail, lunaPassword).must(http.StatusOK, http.MethodGet, "/api/v1/me/creator", nil, &dash)
+	if dash.Creator.Status != "active" || !dash.Creator.Founding || dash.Terms.CommissionPercent != 20 || dash.Terms.WindowDays != 365 ||
+		dash.Credits.Granted != 60 || dash.PayoutAccountSaved {
+		t.Fatalf("luna dashboard: %+v", dash)
+	}
+
+	// Nova: her own account sees a valid invitation and accepts it.
+	novaClient := e.login(novaEmail, novaPassword)
 	var info struct {
 		Status string `json:"status"`
 	}
-	e.client().must(http.StatusOK, http.MethodGet, "/api/v1/me/creator/invite?token="+token, nil, &info)
-	if info.Status != "valid" && info.Status != "sign_in_required" {
+	novaClient.must(http.StatusOK, http.MethodGet, "/api/v1/me/creator/invite?token="+token, nil, &info)
+	if info.Status != "valid" {
 		t.Fatalf("invite: %+v", info)
 	}
-	bad := seed.Options{Creator: &seed.Creator{Email: "x@y.test", InviteToken: "short"}}
+	novaClient.must(http.StatusOK, http.MethodPost, "/api/v1/me/creator/accept",
+		map[string]any{"token": token, "agreement_version": domain.CreatorAgreementVersion}, &dash)
+	if dash.Creator.Status != "active" || dash.Creator.Founding || dash.Terms.WindowDays != 90 {
+		t.Fatalf("nova after accepting: %+v", dash)
+	}
+
+	bad := seed.Options{Creators: &seed.Creators{InviteEmail: "x@y.test", InviteToken: "short"}}
 	if seed.Run(context.Background(), db, security.NewPasswordHasher(1024, 1, 1), bad, zap.NewNop()) == nil {
 		t.Fatal("short token accepted")
 	}

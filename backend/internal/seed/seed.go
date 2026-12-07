@@ -29,7 +29,7 @@ type Options struct {
 	PsychicPassword string // shared password for demo advisor logins; empty skips logins
 	DemoClient      *Account
 	DemoCredits     int64
-	Creator         *Creator // the demo partner Luna; nil skips
+	Creators        *Creators // the demo partner program data (Luna, Nova); nil skips
 }
 
 type service struct {
@@ -227,8 +227,8 @@ func Run(ctx context.Context, db *gorm.DB, hasher *security.PasswordHasher, opts
 			log.Info("seeded demo client", zap.String("email", opts.DemoClient.Email))
 		}
 	}
-	if opts.Creator != nil {
-		if err := ensureCreator(ctx, db, *opts.Creator, log); err != nil {
+	if opts.Creators != nil {
+		if err := ensureCreators(ctx, db, *opts.Creators, ensureUser, log); err != nil {
 			return err
 		}
 	}
