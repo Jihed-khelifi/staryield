@@ -3659,7 +3659,9 @@ html {
    rule would win over a Tailwind `md:hidden`, so the media query decides). It
    floats above the mobile tab bar (bottom 12px + 56px + a gap), keeps the
    safe-area insets, and the page reserves its height (`has-booking-bar`) so
-   the end of the page stays reachable. */
+   the end of the page stays reachable. The bar publishes its rendered height
+   as `--booking-bar-h` on <html> (an offer or a longer translation wraps the
+   button onto two lines); 64px, its one-line height, is the fallback. */
 .booking-bar {
   display: none;
 }
@@ -3681,7 +3683,7 @@ html {
     backdrop-filter: blur(8px);
   }
   .psychic-profile.has-booking-bar {
-    padding-bottom: calc(26px + 64px);
+    padding-bottom: calc(26px + var(--booking-bar-h, 64px));
   }
   /* Public frame (visitors): no bottom navigation pill, so the bar sits at the screen edge and the room
      for it goes under the footer, which follows the profile (§27.2). */
@@ -3689,7 +3691,7 @@ html {
     bottom: calc(12px + env(safe-area-inset-bottom));
   }
   .public-frame:has(> .psychic-profile.has-booking-bar) {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(12px + var(--booking-bar-h, 64px) + env(safe-area-inset-bottom));
   }
 }
 

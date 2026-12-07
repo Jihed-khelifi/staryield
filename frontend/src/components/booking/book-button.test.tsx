@@ -497,8 +497,27 @@ describe("BookingBar", () => {
     // ...shown, fixed and padded for the notch and home indicator below the tablet width only.
     const phone = css.slice(css.lastIndexOf("@media (max-width: 767px) {"));
     expect(phone).toMatch(/\.booking-bar \{[^}]*position: fixed;[^}]*env\(safe-area-inset-left\)[^}]*env\(safe-area-inset-right\)[^}]*bottom: calc\(76px \+ env\(safe-area-inset-bottom\)\)[^}]*display: flex;/);
-    // The page reserves room under the bar.
-    expect(phone).toMatch(/\.psychic-profile\.has-booking-bar \{\s*padding-bottom:/);
+    // The page reserves the bar's measured height under it, in the app frame and under the visitor footer.
+    expect(phone).toMatch(/\.psychic-profile\.has-booking-bar \{\s*padding-bottom: calc\(26px \+ var\(--booking-bar-h, 64px\)\);/);
+    expect(phone).toMatch(/\.public-frame:has\(> \.psychic-profile\.has-booking-bar\) \{\s*padding-bottom: calc\(12px \+ var\(--booking-bar-h, 64px\) \+ env\(safe-area-inset-bottom\)\);/);
+  });
+
+  it("publishes its rendered height for the room the page reserves, and takes it back when it leaves", () => {
+    session = client();
+    const root = document.documentElement;
+    const height = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ height: 104.4 } as DOMRect);
+    try {
+      const { unmount } = renderWithI18n(
+        <WaitlistProvider>
+          <BookingBar advisor={theo("online")} />
+        </WaitlistProvider>,
+      );
+      expect(root.style.getPropertyValue("--booking-bar-h")).toBe("105px");
+      unmount();
+      expect(root.style.getPropertyValue("--booking-bar-h")).toBe("");
+    } finally {
+      height.mockRestore();
+    }
   });
 
   it("is not shown to advisor accounts", () => {
