@@ -182,6 +182,7 @@ func (s *Server) runWS(conn *websocket.Conn, c *Client, resume string) {
 		// Over the per-user cap across instances: close like the local cap.
 		c.Close(CloseTooManyConns, "too many connections")
 		<-writerDone
+		lingerAfterClose(conn)
 		_ = conn.Close()
 		s.hub.Unregister(c)
 		return
@@ -192,8 +193,29 @@ func (s *Server) runWS(conn *websocket.Conn, c *Client, resume string) {
 
 	c.Close(CloseNormal, "")
 	<-writerDone
+	lingerAfterClose(conn)
 	_ = conn.Close()
 	s.close(c)
+}
+
+// closeLinger bounds the wait for the peer's answer to our close frame.
+const closeLinger = time.Second
+
+// lingerAfterClose completes the close handshake after the writer sent the
+// close frame: it reads, and discards, what the peer still sends until its own
+// close frame (or an error) arrives, for at most closeLinger. Closing a socket
+// whose input was not read makes the kernel reset the connection, and the
+// reset can overtake the close frame: the client would then see a reset
+// instead of why it was closed (4008 rate limit, 4009 too many connections).
+// A peer that is already gone ends the wait at once (the read error is
+// permanent).
+func lingerAfterClose(conn *websocket.Conn) {
+	_ = conn.SetReadDeadline(time.Now().Add(closeLinger))
+	for {
+		if _, _, err := conn.NextReader(); err != nil {
+			return
+		}
+	}
 }
 
 // admit registers the connection's presence, enforcing the per-user
