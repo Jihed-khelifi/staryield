@@ -36,6 +36,15 @@ Two shapes were weighed.
   (`afterSignup`), the self-referral signals (`VisitorOwner`, `SharesSessionNetwork`, keyed IP hashes) and code
   normalization live in one `attributionSignals` helper used by both services.
 
+**Build or buy (checked December 2026).** Hosted affiliate tools were priced against the spec: Rewardful
+($49 / $99 / $149 a month) and FirstPromoter ($49 / $99 / $149+ a month). Both track Stripe subscriptions and pay
+through PayPal, Wise or their own rails; neither pays out through Mercury (ACH in the US, international wire in the
+creator's currency), grants partner reading minutes with our advisors, applies the program's fraud signals (shared
+session network, visitor ownership, refund spikes, code leaks) or keeps one-time-purchase-only, approval-after-30-days
+lines in our own ledger next to the wallet. Buying would still have meant building the payout, reading-minute,
+fraud and tax-form parts and syncing two sources of truth, so the program is built in-house on the shared
+primitives above.
+
 ## 1. Program rules (enforced server-side)
 
 | Rule | Founding partner | Standard creator |
