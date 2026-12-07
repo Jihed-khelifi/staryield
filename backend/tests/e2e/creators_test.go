@@ -745,8 +745,16 @@ func TestCreatorInviteAcceptRules(t *testing.T) {
 	}
 	w.e.app.DB.Exec("UPDATE users SET email_verified_at = now() WHERE id = ?", acct.user.ID)
 	acct.must(http.StatusOK, http.MethodPost, "/api/v1/me/creator/accept", map[string]any{"token": token, "agreement_version": domain.CreatorAgreementVersion}, nil)
-	if r := acct.call(http.MethodPost, "/api/v1/me/creator/accept", map[string]any{"token": token, "agreement_version": domain.CreatorAgreementVersion}); r.status != http.StatusNotFound && r.errCode(t) != "invite_used" {
+	if r := acct.call(http.MethodPost, "/api/v1/me/creator/accept", map[string]any{"token": token, "agreement_version": domain.CreatorAgreementVersion}); r.status != http.StatusConflict || r.errCode(t) != "invite_used" {
 		t.Fatalf("reuse: %d %s", r.status, r.body)
+	}
+	// The link says it was used, signed in or out.
+	for _, c := range []*client{acct, w.e.client()} {
+		var used service.CreatorInviteInfo
+		c.must(http.StatusOK, http.MethodGet, "/api/v1/me/creator/invite?token="+token, nil, &used)
+		if used.Status != service.InviteUsed {
+			t.Fatalf("used invite: %+v", used)
+		}
 	}
 
 	// Expiry and re-sending: a new token works, the old one does not.

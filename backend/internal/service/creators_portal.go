@@ -347,7 +347,9 @@ func (s *CreatorService) Accept(ctx context.Context, userID uuid.UUID, token, ag
 		if err != nil {
 			return err
 		}
-		fields := map[string]any{"user_id": userID, "status": domain.CreatorActive, "accepted_at": now, "invite_token_hash": "",
+		// The token hash stays: the status already refuses a second accept, and the link can say it was used
+		// (GET /me/creator/invite). Ending or erasing the creator clears it.
+		fields := map[string]any{"user_id": userID, "status": domain.CreatorActive, "accepted_at": now,
 			"invite_expires_at": nil, "agreement_version": agreementVersion, "agreement_accepted_at": now,
 			"agreement_ip_hash": s.d.Signals.IPHash(ctx), "reading_minutes_granted": t.CreditMinutes}
 		if err := s.d.Repo.UpdateCreator(ctx, c.ID, fields); err != nil {

@@ -507,7 +507,9 @@ refines or deviates from the sections above:
   links per creator per day (`429 rate_limited`).
 * **Reading minutes** are tracked on `creators.reading_minutes_granted`, not the wallet.
 * **`GET /me/creator/invite`** works signed out (optional auth); statuses: `valid`, `expired`, `used`, `email_mismatch`,
-  `sign_in_required`.
+  `sign_in_required`. Accepting keeps the token's hash (the status refuses a second accept with 409 `invite_used`), so
+  the link says it was used; ending or erasing the creator, or sending a new invitation, clears or replaces it, and the
+  old link then answers 404, which the landing page shows as "no longer valid".
 * **`partner_creator`** (boolean) is added to the advisor's client card, `creator?: {status, founding}` to `GET /me`.
 * **Admin links.** `GET /admin/links` accepts `?creator=exclude|only|include` (default `exclude`); `LinkView` gains
   optional `creator_id` and `post_slug`.
