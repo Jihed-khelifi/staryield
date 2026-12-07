@@ -115,6 +115,7 @@ test.describe("portal", () => {
     await page.getByTestId("address-line1").fill("1 Main St");
     await page.getByTestId("address-city").fill("Austin");
     await page.getByTestId("address-postal").fill("73301");
+    await page.getByTestId("bank-password").fill(creator.password);
     await page.getByTestId("bank-save").click();
     await expect(page.getByTestId("bank-saved")).toBeVisible();
     await expect(page.getByTestId("bank-hint")).toContainText("6789");

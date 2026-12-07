@@ -3314,6 +3314,8 @@
   "postal code": "código postal",
   "country of your address": "país de tu dirección",
   "Save bank details": "Guardar datos bancarios",
+  "recent bank details change": "cambio reciente de datos bancarios",
+  "We ask for it every time bank details change.": "Te la pedimos cada vez que cambian los datos bancarios.",
   "bank details": "datos bancarios",
   "missing": "falta",
   "Your bank details could not be loaded.": "No se pudieron cargar tus datos bancarios.",

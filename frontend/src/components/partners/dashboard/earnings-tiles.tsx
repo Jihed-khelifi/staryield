@@ -6,7 +6,7 @@ import { formatMoney, formatMoneyWhole, formatShortDate } from "@/lib/creators/f
 import { cn } from "@/lib/utils";
 import { Kicker, PortalCard } from "@/components/partners/ui";
 
-const HOLD_REASON_LABELS: Record<PayoutHoldReason, string> = { tax_form: "tax form", bank_details: "bank details", review: "review" };
+const HOLD_REASON_LABELS: Record<PayoutHoldReason, string> = { tax_form: "tax form", bank_details: "bank details", review: "review", account_recently_changed: "recent bank details change" };
 
 /** "tax form, bank details" in the viewer's language. */
 export function holdReasonsText(reasons: readonly PayoutHoldReason[], text: ReturnType<typeof useI18n>["text"]): string {

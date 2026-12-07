@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -48,6 +49,15 @@ func deAccountInput() map[string]any {
 		"swift_bic": "COBADEFF", "address": addressInput("DE")}
 }
 
+// withPassword adds the client's password to a payout account body (every save re-checks it).
+func withPassword(c *client, in map[string]any) map[string]any {
+	out := map[string]any{"password": c.pw}
+	for k, v := range in {
+		out[k] = v
+	}
+	return out
+}
+
 type payoutWorld struct {
 	*creatorWorld
 	merc *mercurytest.Server
@@ -82,7 +92,7 @@ func (w *payoutWorld) ready(o readyOpts) (*client, service.AdminCreator) {
 	if o.account == nil {
 		o.account = usAccountInput()
 	}
-	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", o.account, nil)
+	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, o.account), nil)
 	w.admin.stepUp()
 	if o.tax != "-" {
 		w.admin.must(http.StatusOK, http.MethodPut, "/api/v1/admin/creators/"+cr.ID.String()+"/tax-status", map[string]any{"status": "external", "note": "W-9 via Mercury"}, nil)
@@ -170,7 +180,7 @@ func TestCreatorPayoutAccountValidationAndSealing(t *testing.T) {
 	}
 	bad := usAccountInput()
 	bad["routing_number"], bad["account_number"], bad["address"] = "021000022", "12", map[string]any{"line1": "", "country": "US"}
-	r := acct.call(http.MethodPut, "/api/v1/me/creator/payout-account", bad)
+	r := acct.call(http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, bad))
 	f := failOf(t, r)
 	if r.status != http.StatusUnprocessableEntity || f.Error.Details.Fields["routing_number"] == "" || f.Error.Details.Fields["account_number"] == "" ||
 		f.Error.Details.Fields["address.line1"] == "" || f.Error.Details.Fields["address.city"] == "" {
@@ -178,17 +188,17 @@ func TestCreatorPayoutAccountValidationAndSealing(t *testing.T) {
 	}
 	usd := deAccountInput()
 	usd["currency"] = "USD"
-	if r := acct.call(http.MethodPut, "/api/v1/me/creator/payout-account", usd); failOf(t, r).Error.Details.Fields["currency"] == "" {
+	if r := acct.call(http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, usd)); failOf(t, r).Error.Details.Fields["currency"] == "" {
 		t.Fatalf("never USD outside the US: %d %s", r.status, r.body)
 	}
 	badIBAN := deAccountInput()
 	badIBAN["iban"] = "DE89370400440532013001"
-	if r := acct.call(http.MethodPut, "/api/v1/me/creator/payout-account", badIBAN); failOf(t, r).Error.Details.Fields["iban"] == "" {
+	if r := acct.call(http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, badIBAN)); failOf(t, r).Error.Details.Fields["iban"] == "" {
 		t.Fatalf("IBAN checksum: %d %s", r.status, r.body)
 	}
 
 	var view service.PayoutAccountView
-	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", usAccountInput(), &view)
+	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, usAccountInput()), &view)
 	if view.Method != "ach" || view.Hint != "•••• 6789" || view.AccountHolder != "Maya Rossi" {
 		t.Fatalf("view: %+v", view)
 	}
@@ -224,16 +234,16 @@ func TestCreatorPayoutAccountValidationAndSealing(t *testing.T) {
 
 	// Changing the account drops the linked recipient; saving the same one keeps it.
 	de := deAccountInput()
-	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", de, &view)
+	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, de), &view)
 	if view.Method != "international_wire" || view.Hint != "•••• 3000" {
 		t.Fatalf("international view: %+v", view)
 	}
 	w.admin.must(http.StatusOK, http.MethodPut, path+"/provider", map[string]any{"provider_recipient_id": "linked_de_1"}, nil)
-	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", de, nil)
+	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, de), nil)
 	if got := w.detail(cr.ID); got.PayoutAccount == nil || !got.PayoutAccount.ProviderRecipientLinked {
 		t.Fatalf("the same account keeps its recipient: %+v", got.PayoutAccount)
 	}
-	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", usAccountInput(), nil)
+	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, usAccountInput()), nil)
 	if got := w.detail(cr.ID); got.PayoutAccount.ProviderRecipientLinked {
 		t.Fatal("a different account drops the recipient")
 	}
@@ -243,7 +253,7 @@ func TestCreatorPayoutAccountValidationAndSealing(t *testing.T) {
 
 	// Details are bound to their creator: a copied ciphertext does not open under another id.
 	other, ocr := w.invite()
-	other.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", usAccountInput(), nil)
+	other.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(other, usAccountInput()), nil)
 	w.e.app.DB.Exec("UPDATE creator_payout_accounts SET details_enc = (SELECT details_enc FROM creator_payout_accounts WHERE creator_id = ?) WHERE creator_id = ?", cr.ID, ocr.ID)
 	if r := w.admin.call(http.MethodGet, "/api/v1/admin/creators/"+ocr.ID.String()+"/payout-account?reason=Checking+binding", nil); r.status == http.StatusOK {
 		t.Fatal("sealed details must not open under another creator's id")
@@ -526,10 +536,21 @@ func TestCreatorPayNowMarkPaidCancel(t *testing.T) {
 		t.Fatalf("key format: %d", r.status)
 	}
 
-	// Mark paid (a Mercury request approved outside the API) settles the payout and its lines.
+	// Mercury owns a submitted payout: it can be neither marked paid nor cancelled by hand.
+	for action, body := range map[string]map[string]any{"mark-paid": {"reference": "MERC-1234"}, "cancel": {"reason": "Nope, just checking"}} {
+		r := w.admin.call(http.MethodPost, "/api/v1/admin/creator-payouts/"+p.ID.String()+"/"+action, body)
+		if r.status != http.StatusConflict || failOf(t, r).Error.Code != "payout_in_flight" {
+			t.Fatalf("%s of a submitted provider payout: %d %s", action, r.status, r.body)
+		}
+	}
+	// Once Mercury reports it failed it is the administrator's again; the provider's reference is kept.
+	w.merc.SetTransactionStatus(strings.TrimPrefix(p.ProviderRef, "txn:"), "failed")
+	w.e.clock.Advance(10 * time.Minute)
+	w.runPayouts()
+	w.admin.stepUp()
 	var done service.CreatorPayoutView
 	w.admin.must(http.StatusOK, http.MethodPost, "/api/v1/admin/creator-payouts/"+p.ID.String()+"/mark-paid", map[string]any{"reference": "MERC-1234"}, &done)
-	if done.Status != "paid" || done.ProviderRef != "MERC-1234" || done.PaidAt == nil {
+	if done.Status != "paid" || done.ProviderRef != p.ProviderRef || done.PaidAt == nil {
 		t.Fatalf("mark paid: %+v", done)
 	}
 	if r := w.admin.call(http.MethodPost, "/api/v1/admin/creator-payouts/"+p.ID.String()+"/mark-paid", map[string]any{"reference": "again"}); r.status != http.StatusConflict {
@@ -602,7 +623,7 @@ func TestCreatorPayoutProviderUnavailableAndTransientFailure(t *testing.T) {
 	// Without Mercury credentials the program's default provider cannot send money.
 	w := newCreatorWorld(t)
 	acct, cr := w.invite()
-	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", usAccountInput(), nil)
+	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, usAccountInput()), nil)
 	w.admin.stepUp()
 	w.admin.must(http.StatusOK, http.MethodPut, "/api/v1/admin/creators/"+cr.ID.String()+"/tax-status", map[string]any{"status": "external", "note": "W-9 in Mercury"}, nil)
 	w.fund(cr.ID, 3000)
@@ -742,5 +763,293 @@ func TestSeedCreatesDemoCreatorsIdempotently(t *testing.T) {
 	bad := seed.Options{Creators: &seed.Creators{InviteEmail: "x@y.test", InviteToken: "short"}}
 	if seed.Run(context.Background(), db, security.NewPasswordHasher(1024, 1, 1), bad, zap.NewNop()) == nil {
 		t.Fatal("short token accepted")
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Hardening (security review): in-flight payouts, payout account re-auth and
+// cooldown, cancelled scheduled payouts.
+// ---------------------------------------------------------------------------
+
+func (w *payoutWorld) payoutAction(id uuid.UUID, action string, body map[string]any) response {
+	w.e.t.Helper()
+	w.admin.stepUp()
+	return w.admin.call(http.MethodPost, "/api/v1/admin/creator-payouts/"+id.String()+"/"+action, body)
+}
+
+// A response lost after Mercury accepted the transfer leaves the payout
+// pending but attempted: cancelling it (or marking it paid) would pay twice.
+func TestCreatorPayoutLostAnswerCannotBeCancelledOrMarkedPaid(t *testing.T) {
+	w := newPayoutWorld(t)
+	_, cr := w.ready(readyOpts{cents: 3000})
+	w.merc.DropAfterAccept("/transactions", 100)
+	w.admin.stepUp()
+	var p service.CreatorPayoutView
+	w.admin.must(http.StatusCreated, http.MethodPost, "/api/v1/admin/creators/"+cr.ID.String()+"/payouts", map[string]any{"idempotency_key": uniq("pay-")}, &p)
+	if p.Status != "pending" {
+		t.Fatalf("a lost answer leaves the payout pending: %+v", p)
+	}
+	var attempted *time.Time
+	w.e.app.DB.Raw("SELECT submit_attempted_at FROM creator_payouts WHERE id = ?", p.ID).Scan(&attempted)
+	if attempted == nil {
+		t.Fatal("the attempt is marked before the provider is called")
+	}
+	for action, body := range map[string]map[string]any{"cancel": {"reason": "Looks stuck"}, "mark-paid": {"reference": "BANK-1"}} {
+		r := w.payoutAction(p.ID, action, body)
+		if r.status != http.StatusConflict || failOf(t, r).Error.Code != "payout_in_flight" {
+			t.Fatalf("%s while in flight: %d %s", action, r.status, r.body)
+		}
+	}
+	var linked int64
+	w.e.app.DB.Raw("SELECT count(*) FROM creator_ledger WHERE payout_id = ?", p.ID).Scan(&linked)
+	if linked != 1 {
+		t.Fatalf("the lines stay linked: %d", linked)
+	}
+
+	// The hourly resubmit keeps the idempotency key: Mercury replays the transfer it accepted.
+	w.merc.DropAfterAccept("/transactions", 0)
+	w.e.clock.Advance(10 * time.Minute)
+	w.runPayouts()
+	w.runPayouts()
+	keys := map[any]bool{}
+	for _, r := range w.posts("/transactions") {
+		keys[r.Body["idempotencyKey"]] = true
+	}
+	var got domain.CreatorPayout
+	w.e.app.DB.First(&got, "id = ?", p.ID)
+	if got.Status != "submitted" || len(keys) != 1 || !keys[p.ID.String()] {
+		t.Fatalf("resolved by the same key: %s %v", got.Status, keys)
+	}
+
+	// Mercury refuses it later: now the administrator may cancel it.
+	w.merc.SetTransactionStatus(strings.TrimPrefix(got.ProviderRef, "txn:"), "failed")
+	w.e.clock.Advance(10 * time.Minute)
+	w.runPayouts()
+	var cancelled service.CreatorPayoutView
+	w.admin.stepUp()
+	w.admin.must(http.StatusOK, http.MethodPost, "/api/v1/admin/creator-payouts/"+p.ID.String()+"/cancel", map[string]any{"reason": "Mercury refused it"}, &cancelled)
+	if cancelled.Status != "cancelled" {
+		t.Fatalf("a failed payout can be cancelled: %+v", cancelled)
+	}
+}
+
+func TestCreatorMarkPaidKeepsProviderReference(t *testing.T) {
+	w := newPayoutWorld(t)
+	_, cr := w.ready(readyOpts{cents: 3000})
+	w.admin.stepUp()
+	var p service.CreatorPayoutView
+	w.admin.must(http.StatusCreated, http.MethodPost, "/api/v1/admin/creators/"+cr.ID.String()+"/payouts", map[string]any{"idempotency_key": uniq("pay-")}, &p)
+	w.merc.SetTransactionStatus(strings.TrimPrefix(p.ProviderRef, "txn:"), "failed")
+	w.e.clock.Advance(10 * time.Minute)
+	w.runPayouts()
+	var done service.CreatorPayoutView
+	w.admin.stepUp()
+	w.admin.must(http.StatusOK, http.MethodPost, "/api/v1/admin/creator-payouts/"+p.ID.String()+"/mark-paid", map[string]any{"reference": "WIRE-77"}, &done)
+	var ref string
+	w.e.app.DB.Raw("SELECT metadata->>'reference' FROM audit_logs WHERE action = 'creator.payout_marked_paid' AND target_id = ?", cr.ID.String()).Scan(&ref)
+	if done.Status != "paid" || done.ProviderRef != p.ProviderRef || ref != "WIRE-77" {
+		t.Fatalf("the provider's reference stays, the admin's is audited: %+v audit %q", done, ref)
+	}
+}
+
+func TestCreatorPayoutAccountNeedsPasswordAndNotifiesChange(t *testing.T) {
+	w := newPayoutWorld(t)
+	acct, cr := w.invite()
+	path := "/api/v1/me/creator/payout-account"
+	noPw := usAccountInput()
+	if r := acct.call(http.MethodPut, path, noPw); r.status != http.StatusUnprocessableEntity || failOf(t, r).Error.Details.Fields["password"] == "" {
+		t.Fatalf("no password: %d %s", r.status, r.body)
+	}
+	bad := withPassword(acct, usAccountInput())
+	bad["password"] = "Not-the-password-1"
+	if r := acct.call(http.MethodPut, path, bad); r.status != http.StatusUnprocessableEntity || failOf(t, r).Error.Details.Fields["password"] == "" {
+		t.Fatalf("wrong password: %d %s", r.status, r.body)
+	}
+	var none int64
+	w.e.app.DB.Raw("SELECT count(*) FROM creator_payout_accounts WHERE creator_id = ?", cr.ID).Scan(&none)
+	if none != 0 {
+		t.Fatal("nothing is saved without the password")
+	}
+	acct.must(http.StatusOK, http.MethodPut, path, withPassword(acct, usAccountInput()), nil)
+	acct.must(http.StatusOK, http.MethodPut, path, withPassword(acct, usAccountInput()), nil) // the same account again
+	w.admin.stepUp()
+	w.admin.must(http.StatusOK, http.MethodPut, "/api/v1/admin/creators/"+cr.ID.String()+"/tax-status", map[string]any{"status": "external", "note": "W-9 via Mercury"}, nil)
+	w.fund(cr.ID, 3000)
+	if pv := w.detail(cr.ID).NextPayout; len(pv.Blockers) != 0 {
+		t.Fatalf("a first save and a re-save hold nothing: %+v", pv)
+	}
+	if n := w.e.auditCount("creator.payout_account_saved", cr.ID); n != 2 {
+		t.Fatalf("audit: %d", n)
+	}
+
+	// A different account: notice (in-app + e-mail) and a hold.
+	acct.must(http.StatusOK, http.MethodPut, path, withPassword(acct, deAccountInput()), nil)
+	if n := w.notifications(acct.user.ID, "creator.payout_account_changed"); n != 1 {
+		t.Fatalf("the change is announced once: %d", n)
+	}
+	var changed string
+	w.e.app.DB.Raw("SELECT metadata->>'changed' FROM audit_logs WHERE action = 'creator.payout_account_saved' AND target_id = ? ORDER BY created_at DESC LIMIT 1", cr.ID.String()).Scan(&changed)
+	if changed != "true" {
+		t.Fatalf("audit changed flag: %q", changed)
+	}
+	w.admin.stepUp()
+	w.admin.must(http.StatusOK, http.MethodPut, "/api/v1/admin/creators/"+cr.ID.String()+"/payout-account/provider", map[string]any{"provider_recipient_id": "linked_de_1"}, nil)
+	w.fund(cr.ID, 3000) // the international minimum is higher
+	pv := w.detail(cr.ID).NextPayout
+	if len(pv.Blockers) != 1 || pv.Blockers[0] != service.BlockerAccountRecentlyChanged {
+		t.Fatalf("hold after a change: %+v", pv)
+	}
+	var portal service.PortalPayouts
+	acct.must(http.StatusOK, http.MethodGet, "/api/v1/me/creator/payouts", nil, &portal)
+	if portal.Next.Status != "on_hold" || len(portal.Next.HoldReasons) != 1 || portal.Next.HoldReasons[0] != "account_recently_changed" {
+		t.Fatalf("portal hold: %+v", portal.Next)
+	}
+	w.admin.stepUp()
+	r := w.admin.call(http.MethodPost, "/api/v1/admin/creators/"+cr.ID.String()+"/payouts", map[string]any{"idempotency_key": uniq("pay-")})
+	if r.status != http.StatusConflict || failOf(t, r).Error.Code != "payout_blocked" {
+		t.Fatalf("pay now during the cooldown: %d %s", r.status, r.body)
+	}
+	if pv = w.detail(cr.ID).NextPayout; len(pv.Blockers) != 1 {
+		t.Fatalf("still held: %+v", pv)
+	}
+	w.e.clock.Advance(73 * time.Hour)
+	w.admin = w.e.createAdmin()
+	if pv = w.detail(cr.ID).NextPayout; len(pv.Blockers) == 1 && pv.Blockers[0] == service.BlockerAccountRecentlyChanged {
+		t.Fatalf("the hold ends after 72 hours: %+v", pv)
+	}
+}
+
+// A payout created before the account changed waits out the cooldown and then goes to the new account.
+func TestCreatorPendingPayoutWaitsOutAccountCooldown(t *testing.T) {
+	w := newPayoutWorld(t)
+	acct, cr := w.ready(readyOpts{cents: 3000})
+	w.merc.FailNext("/transactions", http.StatusServiceUnavailable, 100)
+	w.admin.stepUp()
+	var p service.CreatorPayoutView
+	w.admin.must(http.StatusCreated, http.MethodPost, "/api/v1/admin/creators/"+cr.ID.String()+"/payouts", map[string]any{"idempotency_key": uniq("pay-")}, &p)
+	// Simulate a crash between creating and sending: the provider was never called for it.
+	w.e.app.DB.Exec("UPDATE creator_payouts SET submit_attempted_at = NULL WHERE id = ?", p.ID)
+	w.merc.FailNext("/transactions", http.StatusServiceUnavailable, 0)
+	before := len(w.posts("/transactions"))
+	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, deAccountInput()), nil)
+	w.e.clock.Advance(time.Hour)
+	w.runPayouts()
+	var got domain.CreatorPayout
+	w.e.app.DB.First(&got, "id = ?", p.ID)
+	if got.Status != "pending" || got.SubmitAttemptedAt != nil || len(w.posts("/transactions")) != before {
+		t.Fatalf("held during the cooldown: %+v posts %d/%d", got, before, len(w.posts("/transactions")))
+	}
+	w.e.clock.Advance(73 * time.Hour)
+	w.runPayouts()
+	w.e.app.DB.First(&got, "id = ?", p.ID)
+	if got.Status == "pending" && got.SubmitAttemptedAt == nil {
+		t.Fatalf("sent after the cooldown: %+v", got)
+	}
+}
+
+func TestCreatorCancelledScheduledPayoutIsReplacedByTheRun(t *testing.T) {
+	w := newPayoutWorld(t)
+	_, cr := w.ready(readyOpts{cents: 3000})
+	w.setProvider("manual") // pending manual payouts are the administrator's: cancellable
+	w.e.clock.Set(w.nextMonthFirst())
+	w.admin = w.e.createAdmin()
+	w.runPayouts()
+	ps := w.payouts(cr.ID)
+	if len(ps) != 1 || ps[0].Kind != "scheduled" || ps[0].Status != "pending" {
+		t.Fatalf("the run makes the payout: %+v", ps)
+	}
+	if r := w.payoutAction(ps[0].ID, "cancel", map[string]any{"reason": "Wrong account"}); r.status != http.StatusOK {
+		t.Fatalf("cancel: %d %s", r.status, r.body)
+	}
+	// The run was interrupted before it finished (or is caught up): the creator is not blocked for the period.
+	w.e.app.DB.Exec("UPDATE creator_payout_runs SET finished_at = NULL, started_at = started_at - interval '2 hours'")
+	w.runPayouts()
+	ps = w.payouts(cr.ID)
+	var cancelled, pending int
+	for _, p := range ps {
+		switch p.Status {
+		case "cancelled":
+			cancelled++
+		case "pending":
+			pending++
+		}
+	}
+	if len(ps) != 2 || cancelled != 1 || pending != 1 || ps[0].Period != ps[1].Period {
+		t.Fatalf("a new scheduled payout replaces the cancelled one: %+v", ps)
+	}
+	var open int64
+	w.e.app.DB.Raw("SELECT count(*) FROM creator_payouts WHERE creator_id = ? AND kind = 'scheduled' AND status <> 'cancelled'", cr.ID).Scan(&open)
+	if open != 1 {
+		t.Fatalf("one open scheduled payout per period: %d", open)
+	}
+}
+
+// Reads of bank details and tax forms are audited first: with no audit row nothing is decrypted or returned.
+func TestCreatorPersonalDataViewsFailClosedWithoutAudit(t *testing.T) {
+	w := newPayoutWorld(t)
+	acct, cr := w.invite()
+	acct.must(http.StatusOK, http.MethodPut, "/api/v1/me/creator/payout-account", withPassword(acct, usAccountInput()), nil)
+	png := pngBytes(t, 8, 8)
+	body, ct := multipartForm(t, "file", "form.png", png, map[string]string{"kind": "w9"})
+	acct.ensureCSRF()
+	if r := acct.raw(http.MethodPost, "/api/v1/me/creator/tax-form", body, map[string]string{"Content-Type": ct, "X-CSRF-Token": acct.csrf}); r.status != http.StatusOK {
+		t.Fatalf("upload: %d %s", r.status, r.body)
+	}
+	var formID uuid.UUID
+	w.e.app.DB.Raw("SELECT id FROM creator_tax_forms WHERE creator_id = ?", cr.ID).Row().Scan(&formID)
+
+	for _, q := range []string{
+		`CREATE OR REPLACE FUNCTION test_block_view_audit() RETURNS trigger AS $$ BEGIN
+			IF NEW.action IN ('creator.payout_account_viewed', 'creator.tax_form_viewed') THEN RAISE EXCEPTION 'audit is down'; END IF; RETURN NEW; END $$ LANGUAGE plpgsql`,
+		`CREATE TRIGGER test_block_view_audit BEFORE INSERT ON audit_logs FOR EACH ROW EXECUTE FUNCTION test_block_view_audit()`,
+	} {
+		if err := w.e.app.DB.Exec(q).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	dropped := false
+	drop := func() {
+		if !dropped {
+			dropped = true
+			w.e.app.DB.Exec("DROP TRIGGER test_block_view_audit ON audit_logs")
+			w.e.app.DB.Exec("DROP FUNCTION test_block_view_audit()")
+		}
+	}
+	t.Cleanup(drop)
+	w.admin.stepUp()
+	base := "/api/v1/admin/creators/" + cr.ID.String()
+	for _, path := range []string{base + "/payout-account?reason=Support+ticket+1", base + "/tax-forms/" + formID.String() + "/file?reason=Support+ticket+1"} {
+		r := w.admin.call(http.MethodGet, path, nil)
+		if r.status != http.StatusServiceUnavailable || failOf(t, r).Error.Code != "service_unavailable" || bytes.Contains(r.body, []byte("123456789")) || bytes.Contains(r.body, []byte("PNG")) {
+			t.Fatalf("%s must fail closed: %d %s", path, r.status, r.body)
+		}
+	}
+	drop()
+	if r := w.admin.call(http.MethodGet, base+"/payout-account?reason=Support+ticket+1", nil); r.status != http.StatusOK {
+		t.Fatalf("with the audit back: %d %s", r.status, r.body)
+	}
+}
+
+// Parallel uploads cannot get past the daily cap, and refused ones leave no stored file behind.
+func TestCreatorTaxFormDailyCapHoldsUnderConcurrency(t *testing.T) {
+	w := newPayoutWorld(t)
+	acct, cr := w.invite()
+	png := pngBytes(t, 8, 8)
+	acct.ensureCSRF()
+	var wg sync.WaitGroup
+	statuses := make([]int, 12)
+	for i := range statuses {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			body, ct := multipartForm(t, "file", "form.png", png, map[string]string{"kind": "w9"})
+			statuses[i] = acct.raw(http.MethodPost, "/api/v1/me/creator/tax-form", body, map[string]string{"Content-Type": ct, "X-CSRF-Token": acct.csrf}).status
+		}()
+	}
+	wg.Wait()
+	var rows int64
+	w.e.app.DB.Raw("SELECT count(*) FROM creator_tax_forms WHERE creator_id = ?", cr.ID).Scan(&rows)
+	if rows != 5 {
+		t.Fatalf("exactly the daily cap is stored: %d (statuses %v)", rows, statuses)
 	}
 }

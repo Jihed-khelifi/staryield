@@ -163,7 +163,7 @@ func previewFixture() payoutInputs {
 }
 
 func TestPayoutPreviewBlockers(t *testing.T) {
-	if pv := payoutPreview(previewFixture()); len(pv.Blockers) != 0 || pv.AmountCents != 10000 || pv.MinimumCents != 2000 || len(pv.Checks) != 8 {
+	if pv := payoutPreview(previewFixture()); len(pv.Blockers) != 0 || pv.AmountCents != 10000 || pv.MinimumCents != 2000 || len(pv.Checks) != 9 {
 		t.Fatalf("ready creator: %+v", pv)
 	}
 	in := previewFixture()
@@ -186,6 +186,21 @@ func TestPayoutPreviewBlockers(t *testing.T) {
 	in.creator.TaxStatus = domain.TaxSubmitted
 	if pv := payoutPreview(in); len(pv.Blockers) != 1 || pv.Blockers[0] != BlockerTaxFormInReview {
 		t.Fatalf("a form in review: %v", pv.Blockers)
+	}
+	// Different bank details hold payouts for exactly payoutAccountCooldown.
+	in = previewFixture()
+	changed := in.now.Add(-payoutAccountCooldown + time.Minute)
+	in.account.DetailsChangedAt = &changed
+	if pv := payoutPreview(in); len(pv.Blockers) != 1 || pv.Blockers[0] != BlockerAccountRecentlyChanged {
+		t.Fatalf("inside the cooldown: %v", pv.Blockers)
+	}
+	changed = in.now.Add(-payoutAccountCooldown)
+	if pv := payoutPreview(in); len(pv.Blockers) != 0 {
+		t.Fatalf("the cooldown is over: %v", pv.Blockers)
+	}
+	if h := portalNextPayout(PayoutPreview{Blockers: []PayoutBlocker{BlockerAccountRecentlyChanged}}); h.Status != PortalPayoutOnHold ||
+		len(h.HoldReasons) != 1 || h.HoldReasons[0] != "account_recently_changed" {
+		t.Fatalf("portal hold: %+v", h)
 	}
 	in = previewFixture()
 	in.creator.Status = domain.CreatorInvited

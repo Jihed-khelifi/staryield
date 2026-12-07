@@ -16,13 +16,15 @@ import {
   isValidWireAccountNumber,
 } from "@/lib/creators/bank";
 import { bankKindFor, currenciesFor, PAYOUT_COUNTRIES, type BankKind } from "@/lib/creators/payout-currencies";
-import type { PayoutAccountInput } from "@/lib/api/creators";
+import type { PayoutAccountDetailsInput, PayoutAccountInput } from "@/lib/api/creators";
 
 export const ADDRESS_LINE_MAX = 120;
 export const HOLDER_MIN = 2;
 export const HOLDER_MAX = 120;
 
 export type PayoutAccountFormValues = {
+  /** The current account password (re-checked by the API on every save); never stored beyond the form. */
+  password: string;
   country: string;
   currency: string;
   account_holder: string;
@@ -37,6 +39,7 @@ export type PayoutAccountFormValues = {
 };
 
 export const emptyPayoutAccountForm = (country = ""): PayoutAccountFormValues => ({
+  password: "",
   country,
   currency: country === "US" ? "USD" : "",
   account_holder: "",
@@ -58,6 +61,7 @@ function onlyFor<T extends yup.Schema>(kinds: readonly BankKind[], build: (schem
 export const payoutAccountSchema = (text: TranslateCopy) => {
   const line = (label: string) => yup.string().trim().max(ADDRESS_LINE_MAX, text("Use at most {value0} characters.", { value0: ADDRESS_LINE_MAX })).label(label);
   return yup.object({
+    password: yup.string().required(text("Enter your current password.")),
     country: yup
       .string()
       .required(text("Choose the country of your bank."))
@@ -125,6 +129,10 @@ export const payoutAccountSchema = (text: TranslateCopy) => {
 
 /** The body of PUT /me/creator/payout-account for the form's country (blank optional fields are left out). */
 export function toPayoutInput(values: PayoutAccountFormValues): PayoutAccountInput {
+  return { ...toAccountDetails(values), password: values.password };
+}
+
+function toAccountDetails(values: PayoutAccountFormValues): PayoutAccountDetailsInput {
   const address = {
     line1: values.address.line1.trim(),
     ...(values.address.line2.trim() ? { line2: values.address.line2.trim() } : {}),

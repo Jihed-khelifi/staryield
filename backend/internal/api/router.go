@@ -338,7 +338,9 @@ func NewRouter(d Deps) *echo.Echo {
 	taxUploadRL := mw.RateLimit(limiter, rule("creator_tax_form", config.Rule{Rate: 10, Period: time.Hour, Burst: 5}, scale), mw.ByUserOrIP, false)
 	me.GET("/creator/payouts", h.MyCreatorPayouts, client)
 	me.GET("/creator/payout-account", h.MyPayoutAccount, client)
-	me.PUT("/creator/payout-account", h.SaveMyPayoutAccount, client, writeRL)
+	// Saving bank details re-checks the password: a small hourly budget that fails closed.
+	payoutAccountRL := mw.RateLimit(limiter, rule("payout_account", config.Rule{Rate: 10, Period: time.Hour, Burst: 5}, scale), mw.ByUserOrIP, false)
+	me.PUT("/creator/payout-account", h.SaveMyPayoutAccount, client, payoutAccountRL)
 	me.POST("/creator/tax-form", h.UploadMyTaxForm, client, taxUploadRL)
 	// A booked reading is a live chat: every booking route is age gated.
 	me.GET("/creator/booking-options", h.MyBookingOptions, client, ageGate)

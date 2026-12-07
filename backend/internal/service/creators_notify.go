@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Jihed-khelifi/staryield/backend/internal/bankdetails"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
 	"github.com/Jihed-khelifi/staryield/backend/internal/mail"
 	"github.com/Jihed-khelifi/staryield/backend/internal/security"
@@ -28,6 +29,7 @@ const (
 	NotifyCreatorMonthlyReport = "creator.monthly_report"
 	NotifyCreatorTaxReminder   = "creator.tax_form_reminder"
 	NotifyCreatorTaxRejected   = "creator.tax_form_rejected"
+	NotifyCreatorAccountChange = "creator.payout_account_changed"
 	NotifyBookingCreated       = "creator_booking.created"
 	NotifyBookingCancelled     = "creator_booking.cancelled"
 )
@@ -38,6 +40,7 @@ func init() {
 	channelPolicies[NotifyCreatorPayoutSent] = ChannelPolicy{Email: true, Category: domain.EmailAccount, Push: true}
 	channelPolicies[NotifyCreatorTaxReminder] = ChannelPolicy{Email: true, Category: domain.EmailAccount, Push: true}
 	channelPolicies[NotifyCreatorTaxRejected] = ChannelPolicy{Email: true, Category: domain.EmailAccount, Push: true}
+	channelPolicies[NotifyCreatorAccountChange] = ChannelPolicy{Email: true, Category: domain.EmailAccount, Push: true}
 	channelPolicies[NotifyCreatorMonthlyReport] = ChannelPolicy{Email: true, Category: domain.EmailNotification}
 	channelPolicies[NotifyBookingCreated] = ChannelPolicy{Email: true, Category: domain.EmailNotification, Push: true}
 	channelPolicies[NotifyBookingCancelled] = ChannelPolicy{Email: true, Category: domain.EmailNotification, Push: true}
@@ -88,4 +91,17 @@ func (s *CreatorService) announceMilestone(ctx context.Context, c *domain.Creato
 	cur := s.currency()
 	s.d.Notifier.Notify(ctx, NotificationSpec{Kind: NotifyCreatorMilestone, Data: map[string]any{"threshold": formatWholeMoney(a.ThresholdCents, cur),
 		"threshold_cents": a.ThresholdCents, "bonus": formatWholeMoney(a.BonusCents, cur), "bonus_cents": a.BonusCents}, Link: creatorPortalLink}, *c.UserID)
+}
+
+// announceAccountChange tells the creator their payout details were replaced:
+// a security notice, so it is not gated by the program's e-mail switches. It
+// names the new method, country, currency and the 4-character hint (never the
+// full number), and where to turn if the creator did not do it.
+func (s *CreatorService) announceAccountChange(ctx context.Context, c *domain.Creator, d bankdetails.Details) {
+	if c.UserID == nil {
+		return
+	}
+	s.d.Notifier.Notify(ctx, NotificationSpec{Kind: NotifyCreatorAccountChange, Link: creatorPortalLink, Data: map[string]any{
+		"method": d.Method, "country": d.Country, "currency": d.Currency, "hint": d.Hint(), "hold_hours": int(payoutAccountCooldown / time.Hour),
+		"contact": s.program(ctx).ContactEmail}}, *c.UserID)
 }

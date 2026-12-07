@@ -31,6 +31,17 @@ func nextPayoutDate(now time.Time, payoutDay int) time.Time {
 	return d
 }
 
+// payoutAccountCooldown is how long payouts are held after different bank
+// details replaced earlier ones: time for the creator (who is told by e-mail)
+// to notice a change they did not make.
+const payoutAccountCooldown = 72 * time.Hour
+
+// accountRecentlyChanged reports whether a payout at now would still be inside
+// the cooldown that follows a replacement of the bank details.
+func accountRecentlyChanged(a *domain.CreatorPayoutAccount, now time.Time) bool {
+	return a != nil && a.DetailsChangedAt != nil && now.Before(a.DetailsChangedAt.Add(payoutAccountCooldown))
+}
+
 // payoutInputs are the facts a preview is built from.
 type payoutInputs struct {
 	creator   *domain.Creator
@@ -62,6 +73,7 @@ func payoutPreview(in payoutInputs) PayoutPreview {
 		{Key: BlockerBankMissing, OK: in.account != nil},
 		{Key: BlockerRecipientMissing, OK: !(in.account != nil && in.account.Method == "international_wire" && p.PayoutProvider == PayoutProviderMercury &&
 			in.account.ProviderRecipientID == "")},
+		{Key: BlockerAccountRecentlyChanged, OK: !accountRecentlyChanged(in.account, in.now)},
 		{Key: BlockerOpenFlags, OK: !in.flagged},
 		{Key: BlockerInvited, OK: in.creator.Status != domain.CreatorInvited},
 		{Key: BlockerProviderDown, OK: in.available},
@@ -118,6 +130,8 @@ func portalNextPayout(pv PayoutPreview) PortalNextPayout {
 			add("review")
 		case BlockerBankMissing, BlockerRecipientMissing:
 			add("bank_details")
+		case BlockerAccountRecentlyChanged:
+			add("account_recently_changed")
 		case BlockerBelowMinimum:
 			below = true
 		}

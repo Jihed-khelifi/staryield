@@ -22,7 +22,7 @@ export type PortalMilestone = { threshold_cents: Money; bonus_cents: Money; feat
 export type NextMilestone = { threshold_cents: Money; bonus_cents: Money; remaining_cents: Money; features_creator: boolean } | null;
 
 export type PayoutMethod = "ach" | "international_wire" | "manual";
-export type PayoutHoldReason = "tax_form" | "bank_details" | "review";
+export type PayoutHoldReason = "tax_form" | "bank_details" | "review" | "account_recently_changed";
 
 export type PortalNextPayout = {
   date: string;
@@ -181,7 +181,10 @@ export type PayoutAccountView = {
 
 export type Address = { line1: string; line2?: string; city: string; region?: string; postal_code: string; country: string };
 
-export type PayoutAccountInput =
+/** The bank details plus the signed-in user's password: every save re-checks it (`password_not_set` for Google-only accounts). */
+export type PayoutAccountInput = PayoutAccountDetailsInput & { password: string };
+
+export type PayoutAccountDetailsInput =
   | { country: "US"; currency: "USD"; account_holder: string; routing_number: string; account_number: string; account_type: "checking" | "savings"; address: Address }
   | { country: string; currency: string; account_holder: string; iban: string; swift_bic?: string; address: Address }
   | { country: string; currency: string; account_holder: string; account_number: string; swift_bic: string; bank_name: string; bank_address?: string; address: Address };

@@ -131,6 +131,25 @@ func creatorNotification(t func(string) string, kind string, data map[string]any
 		paragraphs = append(paragraphs, t("Please upload a corrected form in your partner portal."))
 		return Content{Subject: t("Your tax form needs a change"), Paragraphs: paragraphs,
 			Action: &Action{Label: t("Upload your tax form"), URL: link}}, true
+	case "creator.payout_account_changed":
+		method := t("ACH bank transfer")
+		if str(data["method"]) == "international_wire" {
+			method = t("International wire")
+		}
+		details := []Detail{
+			{Label: t("Method"), Value: method},
+			{Label: t("Country"), Value: truncateRunes(oneLine(str(data["country"])), 2)},
+			{Label: t("Currency"), Value: truncateRunes(oneLine(str(data["currency"])), 3)},
+			{Label: t("Account"), Value: truncateRunes(oneLine(str(data["hint"])), 12)},
+		}
+		paragraphs := []string{t("The payout details on your partner account were changed."),
+			t(fmt.Sprintf("Payouts are paused for %d hours after a change.", intOf(data["hold_hours"]))),
+			t("If this wasn't you, contact support right away.")}
+		action := &Action{Label: t("Open your partner portal"), URL: link}
+		if contact := truncateRunes(oneLine(str(data["contact"])), 254); contact != "" {
+			action = &Action{Label: t("Contact support"), URL: "mailto:" + contact}
+		}
+		return Content{Subject: t("Your payout details were changed"), Paragraphs: paragraphs, Details: details, Action: action}, true
 	case "creator_booking.created", "creator_booking.cancelled":
 		who := truncateRunes(oneLine(str(data["creator"])), 40)
 		if who == "" {

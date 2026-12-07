@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
+	"go.uber.org/zap"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/analytics"
 	"github.com/Jihed-khelifi/staryield/backend/internal/apperror"
@@ -77,6 +78,8 @@ type CreatorDeps struct {
 	ProviderAvailable func(provider string) bool
 	// Payouts holds the payout providers (nil: no provider can send money).
 	Payouts *payout.Registry
+	// Hasher re-checks the password before bank details change.
+	Hasher *security.PasswordHasher
 	// Sealer seals bank details and tax files (AD: creator id / storage key).
 	Sealer *security.Sealer
 	// Files is the private bucket of tax forms.
@@ -133,6 +136,16 @@ func NewCreatorService(d CreatorDeps) *CreatorService {
 
 func (s *CreatorService) record(ctx context.Context, action string, creatorID uuid.UUID, meta map[string]any) {
 	recordAudit(ctx, s.d.Audit, s.d.Clock, s.d.Cfg.IPHashSecret, action, "creator", creatorID.String(), meta)
+}
+
+// recordStrict writes the audit row first and returns 503 when it cannot be
+// written: reads of personal data (bank details, tax forms) fail closed.
+func (s *CreatorService) recordStrict(ctx context.Context, action string, creatorID uuid.UUID, meta map[string]any) error {
+	if err := recordAuditStrict(ctx, s.d.Audit, s.d.Clock, s.d.Cfg.IPHashSecret, action, "creator", creatorID.String(), meta); err != nil {
+		warnErr(ctx, "creators: the audit row of a personal data view could not be written", err, zap.String("action", action))
+		return apperror.Unavailable(err)
+	}
+	return nil
 }
 
 // program returns the program setting.

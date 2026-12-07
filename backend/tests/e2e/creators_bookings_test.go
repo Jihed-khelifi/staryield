@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"net/http"
+	"sync"
 	"testing"
 	"time"
 
@@ -232,4 +233,118 @@ func TestCreatorBookingExpiresToMissed(t *testing.T) {
 		t.Fatalf("starting a missed booking: %d", r.status)
 	}
 	_ = cr
+}
+
+// bookSlot books a 30-minute reading at one of the creator's offered slots.
+func (w *creatorWorld) bookSlot(acct *client, advisor uuid.UUID, day, slotIdx int) (service.CreatorBookingView, time.Time) {
+	w.e.t.Helper()
+	var opts service.BookingOptions
+	acct.must(http.StatusOK, http.MethodGet, "/api/v1/me/creator/booking-options", nil, &opts)
+	slot, _ := time.Parse(time.RFC3339, opts.Days[day].Slots[slotIdx])
+	var b service.CreatorBookingView
+	acct.must(http.StatusCreated, http.MethodPost, "/api/v1/me/creator/bookings",
+		map[string]any{"psychic_id": advisor, "starts_at": slot.Format(time.RFC3339), "duration_minutes": 30, "idempotency_key": uniq("bk-")}, &b)
+	return b, slot
+}
+
+func TestCreatorStartBookingAfterCancelAndConcurrently(t *testing.T) {
+	w := newCreatorWorld(t)
+	w.e.ensurePacks()
+	psychic := w.e.createPsychic(40)
+	advisor := w.designate(psychic)
+	acct, _ := w.invite()
+	a, slotA := w.bookSlot(acct, advisor, 1, 0)
+	b, _ := w.bookSlot(acct, advisor, 1, 3)
+	w.e.clock.Set(slotA.Add(-5 * time.Minute))
+	acct.refresh()
+	psychic.refresh()
+	psychic.goOnline()
+	start := func(id uuid.UUID) response {
+		return acct.call(http.MethodPost, "/api/v1/me/creator/bookings/"+id.String()+"/start", nil)
+	}
+	cancel := func(id uuid.UUID) response {
+		return acct.call(http.MethodPost, "/api/v1/me/creator/bookings/"+id.String()+"/cancel", map[string]any{})
+	}
+	sessions := func(id uuid.UUID) (n int64) {
+		w.e.app.DB.Raw("SELECT count(*) FROM chat_sessions WHERE creator_booking_id = ?", id).Scan(&n)
+		return n
+	}
+
+	// Start after cancel: refused, and no session exists.
+	if r := cancel(a.ID); r.status != http.StatusOK {
+		t.Fatalf("cancel: %d %s", r.status, r.body)
+	}
+	if r := start(a.ID); r.status != http.StatusConflict || sessions(a.ID) != 0 {
+		t.Fatalf("start after cancel: %d %s sessions %d", r.status, r.body, sessions(a.ID))
+	}
+
+	// Start and cancel at the same time (b is inside its window only if it starts within 10 minutes: move to it).
+	var bSlot time.Time
+	w.e.app.DB.Raw("SELECT starts_at FROM creator_bookings WHERE id = ?", b.ID).Scan(&bSlot)
+	w.e.clock.Set(bSlot.Add(-5 * time.Minute))
+	acct.refresh()
+	psychic.refresh()
+	psychic.goOnline()
+	var wg sync.WaitGroup
+	var rs, rc response
+	wg.Add(2)
+	go func() { defer wg.Done(); rs = start(b.ID) }()
+	go func() { defer wg.Done(); rc = cancel(b.ID) }()
+	wg.Wait()
+	var status string
+	w.e.app.DB.Raw("SELECT status FROM creator_bookings WHERE id = ?", b.ID).Scan(&status)
+	switch {
+	case rc.status == http.StatusOK && status == "cancelled":
+		if sessions(b.ID) != 0 || rs.status == http.StatusOK {
+			t.Fatalf("cancelled but started: start %d sessions %d", rs.status, sessions(b.ID))
+		}
+	case rc.status == http.StatusConflict && status == "booked":
+		if rs.status != http.StatusOK || sessions(b.ID) != 1 {
+			t.Fatalf("started, so cancel is refused: start %d %s sessions %d", rs.status, rs.body, sessions(b.ID))
+		}
+	default:
+		t.Fatalf("start %d, cancel %d, booking %s", rs.status, rc.status, status)
+	}
+}
+
+func TestCreatorStartBookingRefusedOnceAnAttemptBilled(t *testing.T) {
+	w := newCreatorWorld(t)
+	w.e.ensurePacks()
+	psychic := w.e.createPsychic(40)
+	advisor := w.designate(psychic)
+	acct, _ := w.invite()
+	b, slot := w.bookSlot(acct, advisor, 1, 0)
+	w.e.clock.Set(slot.Add(-5 * time.Minute))
+	acct.refresh()
+	psychic.refresh()
+	psychic.goOnline()
+	path := "/api/v1/me/creator/bookings/" + b.ID.String() + "/start"
+	var first, again struct {
+		SessionID uuid.UUID `json:"session_id"`
+	}
+	acct.must(http.StatusOK, http.MethodPost, path, nil, &first)
+	acct.must(http.StatusOK, http.MethodPost, path, nil, &again)
+	var n int64
+	w.e.app.DB.Raw("SELECT count(*) FROM chat_sessions WHERE creator_booking_id = ?", b.ID).Scan(&n)
+	if first.SessionID == uuid.Nil || again.SessionID != first.SessionID || n != 1 {
+		t.Fatalf("a live attempt is returned again, never duplicated: %v %v sessions %d", first, again, n)
+	}
+	// The attempt ended after billing minutes (the booking is not completed yet): no new attempt.
+	w.e.app.DB.Exec("UPDATE chat_sessions SET status = 'ended', billed_minutes = 1 WHERE id = ?", first.SessionID)
+	if r := acct.call(http.MethodPost, path, nil); r.status != http.StatusConflict {
+		t.Fatalf("a billed attempt is final: %d %s", r.status, r.body)
+	}
+	w.e.app.DB.Raw("SELECT count(*) FROM chat_sessions WHERE creator_booking_id = ?", b.ID).Scan(&n)
+	if n != 1 {
+		t.Fatalf("no second session: %d", n)
+	}
+	// An attempt that ended unanswered (nothing billed) may be tried again.
+	w.e.app.DB.Exec("UPDATE chat_sessions SET status = 'expired', billed_minutes = 0 WHERE id = ?", first.SessionID)
+	var retry struct {
+		SessionID uuid.UUID `json:"session_id"`
+	}
+	acct.must(http.StatusOK, http.MethodPost, path, nil, &retry)
+	if retry.SessionID == uuid.Nil || retry.SessionID == first.SessionID {
+		t.Fatalf("retry after an unanswered attempt: %v", retry)
+	}
 }

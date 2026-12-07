@@ -84,6 +84,18 @@ func taxStateOf(forms []domain.CreatorTaxForm, current domain.CreatorTaxStatus) 
 	return domain.TaxRejected, f.Kind
 }
 
+// checkTaxFormCap refuses an upload past taxFormsPerDay in the last 24 hours.
+func (s *CreatorService) checkTaxFormCap(ctx context.Context, creatorID uuid.UUID, now time.Time) error {
+	n, err := s.d.Repo.CountTaxFormsSince(ctx, creatorID, now.Add(-24*time.Hour))
+	if err != nil {
+		return apperror.Internal(err)
+	}
+	if n >= taxFormsPerDay {
+		return apperror.RateLimited(time.Hour)
+	}
+	return nil
+}
+
 // UploadTaxForm answers POST /me/creator/tax-form.
 func (s *CreatorService) UploadTaxForm(ctx context.Context, userID uuid.UUID, kind string, data []byte) (*PortalTax, error) {
 	c, err := s.own(ctx, userID)
@@ -115,10 +127,10 @@ func (s *CreatorService) UploadTaxForm(ctx context.Context, userID uuid.UUID, ki
 		return nil, apperror.UnsupportedMedia("Upload a PDF, JPEG or PNG file.")
 	}
 	now := s.d.Clock.Now()
-	if n, err := s.d.Repo.CountTaxFormsSince(ctx, c.ID, now.Add(-24*time.Hour)); err != nil {
-		return nil, apperror.Internal(err)
-	} else if n >= taxFormsPerDay {
-		return nil, apperror.RateLimited(time.Hour)
+	// A cheap early refusal, before the file is sealed and stored; the
+	// authoritative check is the one inside the transaction below.
+	if err := s.checkTaxFormCap(ctx, c.ID, now); err != nil {
+		return nil, err
 	}
 	if s.d.Sealer == nil || s.d.Files == nil {
 		return nil, apperror.Unavailable(errors.New("creators: tax form storage is not configured"))
@@ -142,14 +154,24 @@ func (s *CreatorService) UploadTaxForm(ctx context.Context, userID uuid.UUID, ki
 	form := &domain.CreatorTaxForm{ID: domain.NewID(), CreatorID: c.ID, Kind: kind, StorageKey: key, ContentType: contentType, Bytes: len(data),
 		SHA256: hex.EncodeToString(sum[:]), Status: domain.TaxFormSubmitted, CreatedAt: now, UpdatedAt: now}
 	err = s.d.Tx.WithinTx(ctx, func(ctx context.Context) error {
+		// The creator's row is locked, so concurrent uploads cannot all pass the count.
+		if _, err := s.d.Repo.CreatorByIDForUpdate(ctx, c.ID); err != nil {
+			return err
+		}
+		if err := s.checkTaxFormCap(ctx, c.ID, now); err != nil {
+			return err
+		}
 		if err := s.d.Repo.InsertTaxForm(ctx, form); err != nil {
 			return err
 		}
 		return s.writeTax(ctx, c.ID, domain.TaxSubmitted, kind)
 	})
 	if err != nil {
-		_ = s.d.Files.Delete(ctx, key)
-		return nil, apperror.Internal(err)
+		// The blob was stored before the row: do not leave it orphaned (best effort).
+		if derr := s.d.Files.Delete(context.WithoutCancel(ctx), key); derr != nil && !errors.Is(derr, storage.ErrNotFound) {
+			warnErr(ctx, "creators: delete the tax form blob of a failed upload", derr)
+		}
+		return nil, mapRepoErr(err, "Creator")
 	}
 	s.record(ctx, "creator.tax_form_submitted", c.ID, map[string]any{"kind": kind, "form_id": form.ID, "bytes": form.Bytes})
 	s.publishUpdated(ctx, c.UserID, "tax")
@@ -184,6 +206,10 @@ func (s *CreatorService) TaxFormFileForAdmin(ctx context.Context, creatorID, for
 	if s.d.Sealer == nil || s.d.Files == nil {
 		return nil, apperror.Unavailable(errors.New("creators: tax form storage is not configured"))
 	}
+	// The view is audited first: when the audit row cannot be written nothing is read, decrypted or returned.
+	if err := s.recordStrict(ctx, "creator.tax_form_viewed", creatorID, map[string]any{"form_id": formID, "reason": reason}); err != nil {
+		return nil, err
+	}
 	body, _, err := s.d.Files.Get(ctx, f.StorageKey, int64(f.Bytes)*2+4096)
 	if errors.Is(err, storage.ErrNotFound) {
 		return nil, apperror.NotFound("Tax form file")
@@ -195,7 +221,6 @@ func (s *CreatorService) TaxFormFileForAdmin(ctx context.Context, creatorID, for
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
-	s.record(ctx, "creator.tax_form_viewed", creatorID, map[string]any{"form_id": formID, "reason": reason})
 	ext := map[string]string{"application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png"}[f.ContentType]
 	return &TaxFormFile{Data: []byte(plain), ContentType: f.ContentType, Filename: f.Kind + "-" + f.ID.String()[:8] + ext}, nil
 }

@@ -68,6 +68,10 @@ type Destination struct {
 	AccountNumber string
 	AccountType   string // checking | savings
 	Address       Address
+	// RecipientKey names this payee at the provider, stable for one creator and
+	// one set of bank details (a new account gets a new key). It lets a
+	// provider find a recipient it already created whose creation answer was lost.
+	RecipientKey string
 	// RecipientID is the provider's id of the payee ("" until created or linked).
 	RecipientID string
 }

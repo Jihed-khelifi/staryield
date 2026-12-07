@@ -34,11 +34,13 @@ type Server struct {
 	mu         sync.Mutex
 	requests   []Request
 	recipients map[string]map[string]any
+	recOrder   []string
 	txns       map[string]*txn
 	byKey      map[string]string // idempotencyKey -> txn or request id
 	reqs       map[string]*txn
 	seq        int
 	fail       map[string]*failure
+	drop       map[string]*failure
 }
 
 type txn struct {
@@ -54,7 +56,7 @@ type failure struct {
 // New starts a fake Mercury.
 func New() *Server {
 	s := &Server{recipients: map[string]map[string]any{}, txns: map[string]*txn{}, byKey: map[string]string{}, reqs: map[string]*txn{},
-		fail: map[string]*failure{}}
+		fail: map[string]*failure{}, drop: map[string]*failure{}}
 	s.Server = httptest.NewServer(http.HandlerFunc(s.handle))
 	return s
 }
@@ -65,6 +67,16 @@ func (s *Server) FailNext(suffix string, status, n int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.fail[suffix] = &failure{status: status, left: n}
+}
+
+// DropAfterAccept makes the next n calls whose "METHOD path" ends with suffix
+// be processed normally (the payment is created) and then cut off without an
+// answer: the client sees a transport error although Mercury accepted the
+// call, the case a lost response produces. n = 0 turns it off.
+func (s *Server) DropAfterAccept(suffix string, n int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.drop[suffix] = &failure{left: n}
 }
 
 // Requests returns the recorded calls whose path contains substr (all for "").
@@ -125,13 +137,30 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	for suffix, f := range s.drop {
+		if f.left > 0 && strings.HasSuffix(key, suffix) {
+			f.left--
+			if hj, ok := w.(http.Hijacker); ok {
+				defer func(real http.ResponseWriter) {
+					if conn, _, err := hj.Hijack(); err == nil {
+						_ = conn.Close()
+					}
+				}(w)
+				w = &sink{}
+			}
+			break
+		}
+	}
 	prefix := "/account/" + AccountID
 	switch {
 	case r.Method == http.MethodPost && r.URL.Path == "/recipients":
 		s.seq++
 		id := fmt.Sprintf("rcp_%d", s.seq)
 		s.recipients[id] = body
+		s.recOrder = append(s.recOrder, id)
 		writeJSON(w, http.StatusOK, map[string]any{"id": id, "name": body["name"]})
+	case r.Method == http.MethodGet && r.URL.Path == "/recipients":
+		s.listRecipients(w, r.URL.Query())
 	case r.Method == http.MethodPost && r.URL.Path == prefix+"/transactions":
 		s.createPayment(w, body, s.txns, "txn_", "pending")
 	case r.Method == http.MethodPost && r.URL.Path == prefix+"/request-send-money":
@@ -180,4 +209,44 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
+}
+
+// sink swallows a response that is about to be cut off.
+type sink struct{ h http.Header }
+
+func (k *sink) Header() http.Header {
+	if k.h == nil {
+		k.h = http.Header{}
+	}
+	return k.h
+}
+func (k *sink) Write(b []byte) (int, error) { return len(b), nil }
+func (k *sink) WriteHeader(int)             {}
+
+// listRecipients serves GET /recipients like Mercury: oldest first, limit and
+// start_after cursors, no filter.
+func (s *Server) listRecipients(w http.ResponseWriter, q map[string][]string) {
+	limit := 1000
+	if v := q["limit"]; len(v) > 0 {
+		fmt.Sscan(v[0], &limit)
+	}
+	start := 0
+	if v := q["start_after"]; len(v) > 0 {
+		for i, id := range s.recOrder {
+			if id == v[0] {
+				start = i + 1
+			}
+		}
+	}
+	out := []map[string]any{}
+	next := ""
+	for i := start; i < len(s.recOrder); i++ {
+		if len(out) == limit {
+			next = s.recOrder[i-1]
+			break
+		}
+		id := s.recOrder[i]
+		out = append(out, map[string]any{"id": id, "status": "active", "name": s.recipients[id]["name"], "nickname": s.recipients[id]["nickname"]})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"total": len(out), "recipients": out, "page": map[string]any{"nextPage": next}})
 }
