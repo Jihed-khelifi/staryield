@@ -576,6 +576,10 @@ hold payouts.
 **Maintenance steps** added to `creator-maintenance`: `farming`, `refund_spikes`, `code_leak`, `expire_bookings`,
 `tax_reminders`, `tax_retention`. Migration `0047_creator_attribution_recent` adds the index the daily fraud checks need.
 
-**Dev seed.** `STARYIELD_SEED_CREATOR_EMAIL` and `STARYIELD_SEED_CREATOR_INVITE_TOKEN` (at least 16 characters) make
-`cmd/seed` add the invited creator Luna (code `LUNA`, 15 percent for 365 days, 30 reading minutes). The invite link is
-`<frontend>/<locale>/partners/join?token=<token>`. Running the seed again changes nothing.
+**Dev seed.** `cmd/seed` adds two demo creators with the program's default deals (§3), each once (found by slug):
+- `STARYIELD_SEED_CREATOR_EMAIL` / `_PASSWORD`: Luna, an active founding partner (code `LUNA`, 20 percent for 365 days,
+  60 reading minutes, agreement accepted, tax form missing, no bank details) who signs in at `/<locale>/partners`.
+- `STARYIELD_SEED_CREATOR_INVITE_EMAIL` / `_INVITE_PASSWORD` / `_INVITE_TOKEN` (token at least 16 characters): Nova, an
+  invited standard creator (code `NOVA`, 20 percent for 90 days, 60 reading minutes) with her own verified site account,
+  who accepts at `<frontend>/<locale>/partners/join?token=<token>`.
+Running the seed again changes nothing.
