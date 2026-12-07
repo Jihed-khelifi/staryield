@@ -65,9 +65,10 @@ func newEnvWithProcessor(t *testing.T, proc *payment.SandboxProcessor, opts ...o
 	if err != nil {
 		t.Fatalf("app: %v", err)
 	}
+	sqlRec := installSQLRecorder(t, a.DB) // before Start: the registry is not synchronised
 	a.Start(ctx)
 	srv := httptest.NewServer(a.Router)
-	e := &env{t: t, app: a, srv: srv, clock: fake, mail: rec, store: store, advisors: advisors, chat: chatImages}
+	e := &env{t: t, app: a, srv: srv, clock: fake, mail: rec, store: store, advisors: advisors, chat: chatImages, sql: sqlRec}
 	t.Cleanup(func() {
 		srv.CloseClientConnections()
 		srv.Close()

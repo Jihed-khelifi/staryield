@@ -15,9 +15,11 @@ import (
 	"github.com/Jihed-khelifi/staryield/backend/internal/clock"
 	"github.com/Jihed-khelifi/staryield/backend/internal/database"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
+	"github.com/Jihed-khelifi/staryield/backend/internal/payout"
 	"github.com/Jihed-khelifi/staryield/backend/internal/realtime"
 	"github.com/Jihed-khelifi/staryield/backend/internal/repository"
 	"github.com/Jihed-khelifi/staryield/backend/internal/security"
+	"github.com/Jihed-khelifi/staryield/backend/internal/storage"
 )
 
 // The creator partner program (docs/creator-program.md). CreatorService is
@@ -30,6 +32,11 @@ import (
 //	creators_admin.go        admin reads: list, summary, detail, ledger, customers, flags, sets
 //	creators_portal.go       the creator's own API
 //	creators_notify.go       e-mails, notifications and realtime events
+//	creators_account.go      payout accounts (portal and admin) and the provider recipient link
+//	creators_tax.go          tax forms, tax status, reminders and retention
+//	creators_payouts.go      the payout engine: preview, monthly run, Pay now, mark-paid, cancel, retry, refresh
+//	creators_fraud.go        fraud checks of the maintenance job
+//	creators_bookings.go     partner readings: options, bookings, start, expiry
 
 // CreatorSettings configure the creator service.
 type CreatorSettings struct {
@@ -68,6 +75,21 @@ type CreatorDeps struct {
 	// ProviderAvailable reports whether a payout provider can send money; nil
 	// means only the manual provider can (phase 2 wires the adapters).
 	ProviderAvailable func(provider string) bool
+	// Payouts holds the payout providers (nil: no provider can send money).
+	Payouts *payout.Registry
+	// Sealer seals bank details and tax files (AD: creator id / storage key).
+	Sealer *security.Sealer
+	// Files is the private bucket of tax forms.
+	Files storage.ObjectStore
+	// Psychics reads the designated advisors of partner readings.
+	Psychics repository.PsychicRepository
+	// Chat requests the live chat of a booked partner reading.
+	Chat PartnerChat
+}
+
+// PartnerChat is the live chat as the creator program uses it.
+type PartnerChat interface {
+	RequestPartnerSession(ctx context.Context, clientID, psychicID, bookingID uuid.UUID, requestKey string) (*SessionView, error)
 }
 
 // CreatorService owns the creator program's rules.

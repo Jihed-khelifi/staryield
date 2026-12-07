@@ -84,3 +84,33 @@ func AgreementOutdated() *Error {
 func InUse() *Error {
 	return New(CodeInUse, http.StatusConflict, "This item is in use and cannot be deleted.")
 }
+
+// PayoutBlocked: the payout cannot be sent yet; details.blockers says why.
+func PayoutBlocked(blockers []string) *Error {
+	return New(CodePayoutBlocked, http.StatusConflict, "This payout cannot be sent yet.").WithDetails(map[string]any{"blockers": blockers})
+}
+
+// PayoutProviderUnavailable: the program's payout provider cannot send money.
+func PayoutProviderUnavailable() *Error {
+	return New(CodePayoutProviderUnavailable, http.StatusConflict, "The payout provider is not available right now.")
+}
+
+// SlotTaken: the booked time is no longer free.
+func SlotTaken() *Error {
+	return New(CodeSlotTaken, http.StatusConflict, "This time slot was just taken. Choose another one.")
+}
+
+// NotEnoughMinutes: the creator has fewer partner minutes than the reading needs.
+func NotEnoughMinutes() *Error {
+	return New(CodeNotEnoughMinutes, http.StatusConflict, "You do not have enough partner minutes for this reading.")
+}
+
+// AdvisorUnavailable: the advisor cannot give partner readings.
+func AdvisorUnavailable() *Error {
+	return New(CodeAdvisorUnavailable, http.StatusConflict, "This advisor does not give partner readings right now.")
+}
+
+// AdvisorOffline: the advisor is not online to start the reading.
+func AdvisorOffline() *Error {
+	return New(CodeAdvisorOffline, http.StatusConflict, "Your advisor is not online yet. Try again in a moment.")
+}

@@ -513,7 +513,69 @@ refines or deviates from the sections above:
   optional `creator_id` and `post_slug`.
 * **Maintenance job** `creator-maintenance` (15 min): approves due lines (`FOR UPDATE SKIP LOCKED`, batches of 500),
   awards milestones, publishes `creator.updated`. Phase 2 plugs its steps in through `AddMaintenanceStep`.
-* **Phase 2 (not built):** payouts and the Mercury/manual providers, tax forms and payout accounts (writes, uploads,
-  deleting tax files on erasure), bookings and the partner reading flow, fraud checks (farming, refund spike, code leak),
-  tax reminders and booking expiry steps, the `creator-payouts` job and monthly reports, payout/tax/booking e-mails, and
-  the payout, tax, payout-account and booking endpoints (admin and portal), payouts in the export.
+
+## 14. Phase 2 implementation notes (payouts, tax, bookings, fraud)
+
+Phase 2 is implemented in the backend. Where it refines or deviates from the sections above:
+
+**Payout run.**
+* The `creator-payouts` job ticks hourly and runs the month once: the Italy day must be in
+  `[payout_day, payout_day + 2]` (a catch-up window of two days; a `payout_day` that does not exist in the month counts
+  as its last day). `creator_payout_runs` (one row per period) plus `pg_advisory_xact_lock` make it run once across
+  instances; a run whose row is older than 30 minutes without a finish time is taken over. A repeated tick is a no-op.
+* The period is the Italy month of the run (`YYYY-MM`), so the run of 1 July pays period `2027-07` and carries every
+  approved, unpaid line. The scheduled payout key is `scheduled:<period>:<creator>`.
+* The run walks the creators with an approved balance in pages of 500 (set-based: one statement each for balances,
+  creators, accounts, flags and existing payouts; one transaction locks the lines and writes the payouts and their
+  links). A balance below the minimum rolls over; a blocker (no account, tax form missing, open flag, provider down,
+  creator paused/ended) holds the payout. Provider calls happen after the commit, one per payout.
+* Monthly reports (`creator.monthly_report`, en/fr/es) are sent after the run finished, for the previous month.
+* A payout is a row plus links on its ledger lines (`creator_ledger.payout_id`), created in one transaction. Status
+  changes only go through one function (it locks the payout row); `creators.tax_status` is written only by the tax
+  service methods.
+* Retry of a failed payout that the provider already recorded is a new transfer under a derived provider id
+  (`uuid5(payout id, previous ref)`); a repeated retry of the same failure is not (it reuses that id).
+* Resubmitting (`pending` never accepted) and polling (`submitted`) only touch payouts not updated for 5 minutes.
+* Cancel releases the lines (`payout_id` cleared) and is only possible for `pending` and `failed` payouts (409
+  otherwise); a `submitted` payout is settled by the provider or marked paid by an admin.
+
+**Providers.** Mercury response shapes for `request-send-money` and the transaction status were not verifiable offline
+and are assumed (the mapping lives in `internal/payout/mercury.go` with its table test): re-check them against the live API
+before the first payout. Status mapping: a transaction `sent` is `paid`; `failed`, `cancelled`, `reversed` and `blocked`
+are `failed` (with a reason); any other status stays `submitted`. A send-money request waits for approval in Mercury's
+dashboard (`submitted`, `pendingApproval`) and fails when `rejected`, `cancelled`, `expired` or `failed`. Mercury's API access may need a paid plan for payment volume. Config:
+`STARYIELD_MERCURY_API_TOKEN` (secret), `_ACCOUNT_ID`, `_BASE_URL` (tests), `_TIMEOUT`.
+
+**Payout account.** Supported payout currencies are the list in `internal/bankdetails/codes.go` (USD only for the US).
+Bank details are sealed with the Sealer (AD = creator id); views carry the hint only. The admin view needs step-up and a
+reason and is audited as `creator.payout_account_viewed`. Editing the account keeps the provider recipient only when the
+bank account is unchanged.
+
+**Tax forms.** Upload is multipart (`file`, `kind`), at most 10 MB and 5 per day, content sniffed (PDF, JPEG, PNG),
+sealed with AD = storage key (`creator-tax-forms/<creator>/<random>`, private chat bucket). Reminders (20th and 28th,
+Italy time, once per creator per day) skip creators whose status is `submitted`, `approved` or `external`. Erasure
+deletes the forms unless the creator was ever paid; those are kept until 7 years after the program ended and then
+deleted by the maintenance job.
+
+**Bookings.** `GET /me/creator/booking-options` answers `days[].date` (Italy date), `days[].slots` (RFC 3339 UTC
+instants such as `2027-03-28T09:30:00Z`), `durations` in minutes (`[15, 30, 45, 60]`, only those that fit the minutes
+left), `minutes_left` and `timezone: "Europe/Rome"`. `POST /me/creator/bookings` `starts_at` must be one of those
+instants. Refinement: an optional `?psychic_id=` narrows the slots to one advisor (409 `advisor_unavailable` when that
+advisor is not bookable); without it a slot is listed when at least one designated advisor is free. Wall-clock times
+that do not exist (spring-forward gap) are skipped. `GET /me/creator/bookings` answers `{items: [...]}`. Reserved
+minutes are the booked durations of `booked` readings. Starting is allowed from 10 minutes before to 15 minutes after
+the start and returns the live session id (a live session is reused). The reading ends with the advisor's end, the
+booked duration or the creator's last partner minute (end reason `partner_minutes`). The advisor's session view carries
+`partner: {minutes_left, minutes_total, booking_id}` while the session is live.
+
+**Fraud checks** only open flags (deduplicated by `free_minute_farming:<creator>:<kind>:<key>`,
+`code_leak:<creator>:<code>:<host>`, `refund_spike:<creator>:<YYYY-MM>`) and mark farming sign-ups suspect. Nobody is
+notified automatically (the program has no admin notification system); open flags show on the Fraud warnings page and
+hold payouts.
+
+**Maintenance steps** added to `creator-maintenance`: `farming`, `refund_spikes`, `code_leak`, `expire_bookings`,
+`tax_reminders`, `tax_retention`. Migration `0047_creator_attribution_recent` adds the index the daily fraud checks need.
+
+**Dev seed.** `STARYIELD_SEED_CREATOR_EMAIL` and `STARYIELD_SEED_CREATOR_INVITE_TOKEN` (at least 16 characters) make
+`cmd/seed` add the invited creator Luna (code `LUNA`, 15 percent for 365 days, 30 reading minutes). The invite link is
+`<frontend>/<locale>/partners/join?token=<token>`. Running the seed again changes nothing.

@@ -237,7 +237,8 @@ func Notification(locale, kind string, data map[string]any, link string) (Conten
 		c, _ = referralNotification(t, kind, data, link)
 	// --- end growth: referrals ---
 	// --- creator program ---
-	case "creator.milestone_reached":
+	case "creator.milestone_reached", "creator.payout_sent", "creator.monthly_report", "creator.tax_form_reminder", "creator.tax_form_rejected",
+		"creator_booking.created", "creator_booking.cancelled":
 		c, _ = creatorNotification(t, kind, data, link)
 	// --- end creator program ---
 	// --- follow-ups: auto-away ---

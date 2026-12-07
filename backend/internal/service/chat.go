@@ -42,6 +42,9 @@ type ChatSettings struct {
 type ChatService struct {
 	// partnerLookup tells whether a client is an active creator partner (SetPartnerLookup).
 	partnerLookup func(ctx context.Context, userID uuid.UUID) bool
+	// partnerMinute and partnerView are the partner reading hooks (SetPartnerReadings).
+	partnerMinute func(ctx context.Context, s *domain.Session) (bool, error)
+	partnerView   func(ctx context.Context, s *domain.Session) *PartnerSessionView
 	tx            database.TxManager
 	chat          repository.ChatRepository
 	users         repository.UserRepository
@@ -166,6 +169,13 @@ func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, ps
 	if err != nil || !psychic.Listed {
 		return nil, apperror.NotFound("Advisor")
 	}
+	return c.requestFor(ctx, clientID, psychic, requestKey, nil)
+}
+
+// requestFor opens a chat request from a client to a loaded, listed advisor.
+// A non-nil partner makes it a partner reading (creator program): sponsored
+// for its whole life, no wallet involved, no member discount, tied to the booking.
+func (c *ChatService) requestFor(ctx context.Context, clientID uuid.UUID, psychic *domain.Psychic, requestKey string, partner *uuid.UUID) (*SessionView, error) {
 	if psychic.UserID == clientID {
 		return nil, apperror.Forbidden("You cannot start a chat with yourself.")
 	}
@@ -183,29 +193,34 @@ func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, ps
 		return nil, apperror.Conflict(apperror.CodePsychicUnavailable, unavailableMessage(status)).
 			WithDetails(map[string]any{"status": status})
 	}
-	w, err := c.wallets.Get(ctx, clientID)
-	if err != nil {
-		return nil, mapRepoErr(err, "Wallet")
-	}
 	// Members pay a discounted rate, snapshotted for the whole session.
 	discount := 0
-	if c.discountFor != nil {
-		discount = c.discountFor(ctx, clientID)
-	}
-	rate := domain.ApplyDiscount(psychic.RatePerMinute, discount)
+	rate := psychic.RatePerMinute
 	// revisions 3.0: site settings. A chat requested while free mode is
-	// active is sponsored for its whole life and needs no credits.
-	sponsored := c.freeModeActive != nil && c.freeModeActive(ctx)
-	if !sponsored && w.FreeMinutes <= 0 && w.Balance < rate {
-		return nil, apperror.InsufficientCredits(rate, w.Balance)
+	// active is sponsored for its whole life and needs no credits. A partner
+	// reading is sponsored the same way and never touches the wallet.
+	sponsored := partner != nil || (c.freeModeActive != nil && c.freeModeActive(ctx))
+	if partner == nil {
+		w, err := c.wallets.Get(ctx, clientID)
+		if err != nil {
+			return nil, mapRepoErr(err, "Wallet")
+		}
+		if c.discountFor != nil {
+			discount = c.discountFor(ctx, clientID)
+		}
+		rate = domain.ApplyDiscount(psychic.RatePerMinute, discount)
+		if !sponsored && w.FreeMinutes <= 0 && w.Balance < rate {
+			return nil, apperror.InsufficientCredits(rate, w.Balance)
+		}
 	}
 
 	now := c.clock.Now()
 	s := &domain.Session{
 		ID: domain.NewID(), ClientID: clientID, PsychicID: psychic.UserID, Status: domain.SessionRequested,
 		RatePerMinute: rate, ListRatePerMinute: psychic.RatePerMinute, DiscountBps: discount, CommissionPercent: psychic.CommissionPercent, RequestKey: requestKey, RequestedAt: now,
-		Sponsored: sponsored, // revisions 3.0: site settings
-		ExpiresAt: now.Add(c.cfg.RequestTimeout), CreatedAt: now, UpdatedAt: now,
+		Sponsored:        sponsored, // revisions 3.0: site settings
+		CreatorBookingID: partner,
+		ExpiresAt:        now.Add(c.cfg.RequestTimeout), CreatedAt: now, UpdatedAt: now,
 	}
 	err = c.tx.WithinTx(ctx, func(ctx context.Context) error {
 		conv, err := c.chat.GetOrCreateConversation(ctx, clientID, psychic.UserID)
@@ -589,6 +604,15 @@ func (c *ChatService) accrueActive(s *domain.Session, now time.Time) {
 // top-up (revisions 6.0, §26.1) or ends immediately (BR-03). Free promotional
 // minutes are used first.
 func (c *ChatService) billMinuteLocked(ctx context.Context, s *domain.Session, due, now time.Time, post *afterCommit) error {
+	if s.CreatorBookingID != nil && c.partnerMinute != nil { // creator program: partner reading, see chat_partner.go
+		allowed, err := c.partnerMinute(ctx, s)
+		if err != nil {
+			return err
+		}
+		if !allowed {
+			return c.endLocked(ctx, s, domain.EndPartnerMinutes, now, post)
+		}
+	}
 	if s.Sponsored { // revisions 3.0: site settings (free mode), see chat_sponsored.go
 		return c.billSponsoredMinuteLocked(ctx, s, due, post)
 	}

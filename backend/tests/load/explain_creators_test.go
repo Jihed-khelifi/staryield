@@ -29,7 +29,8 @@ import (
 // executed against the transaction and every SELECT they run is explained.
 
 // creatorBigTables are the tables a sequential scan must never read.
-var creatorBigTables = map[string]bool{"creator_ledger": true, "creator_attributions": true, "link_clicks": true, "short_links": true, "users": true}
+var creatorBigTables = map[string]bool{"creator_ledger": true, "creator_attributions": true, "link_clicks": true, "short_links": true, "users": true,
+	"creator_payouts": true, "creator_bookings": true}
 
 type creatorSample struct {
 	busy       uuid.UUID
@@ -39,6 +40,7 @@ type creatorSample struct {
 	code       string
 	cursor     repository.Cursor
 	ledgerCur  repository.Cursor
+	psychic    uuid.UUID
 }
 
 type creatorPlan struct {
@@ -109,6 +111,56 @@ func creatorPlans() []creatorPlan {
 		{"creators: code lookup", 10 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
 			_, _ = r.ActiveCodeByCode(ctx, s.code)
 		}},
+		// Phase 2: payouts, reminders, fraud checks and bookings.
+		{"payouts: payable balances (page of 500)", 150 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.PayableBalances(ctx, uuid.Nil, 500)
+		}},
+		{"payouts: lock payable lines (500 creators)", 150 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.LockPayableLines(ctx, s.page)
+		}},
+		{"payouts: global list (status)", 25 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.ListPayouts(ctx, repository.PayoutFilter{Status: "submitted", Limit: 51})
+		}},
+		{"payouts: creator page", 25 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.ListPayouts(ctx, repository.PayoutFilter{CreatorID: &s.busy, Limit: 51})
+		}},
+		{"payouts: open (polling)", 25 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.OpenPayouts(ctx, "mercury", []string{"submitted"}, time.Now(), 100)
+		}},
+		{"payouts: period lookup (page)", 50 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.PayoutsOfPeriod(ctx, "2027-01", s.page)
+		}},
+		{"payouts: monthly report rows (50)", 150 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.ReportRows(ctx, s.page, time.Now().AddDate(0, -1, 0), time.Now())
+		}},
+		{"payouts: tax reminder claim", 100 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.ClaimTaxReminders(ctx, time.Now().Add(-24*time.Hour), time.Now(), 500)
+		}},
+		{"fraud: farming rows (24 h)", 200 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.FarmingRows(ctx, time.Now().Add(-24*time.Hour), 5)
+		}},
+		{"fraud: code leak rows (48 h)", 200 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.CodeLeakRows(ctx, time.Now().Add(-48*time.Hour), []string{"coupons.example"})
+		}},
+		{"fraud: refund-active creators", 150 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.RefundActiveCreators(ctx, time.Now().AddDate(0, 0, -30))
+		}},
+		{"fraud: refund spike rows (500)", 150 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.RefundSpikeRows(ctx, s.page, time.Now().AddDate(0, 0, -30), time.Now())
+		}},
+		{"bookings: advisor overlap and reserved minutes", 25 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _, _ = r.BookingOverlaps(ctx, s.psychic, s.busy, time.Now().Add(48*time.Hour), time.Now().Add(49*time.Hour))
+			_, _ = r.ReservedMinutes(ctx, s.busy)
+		}},
+		{"bookings: advisor slots (14 days)", 25 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.BookedBetween(ctx, []uuid.UUID{s.psychic}, time.Now(), time.Now().AddDate(0, 0, 14))
+		}},
+		{"bookings: next booking", 25 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.NextBooking(ctx, s.busy, time.Now())
+		}},
+		{"bookings: expire", 50 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
+			_, _ = r.ExpireBookings(ctx, time.Now(), 500)
+		}},
 		{"creators: attribution of a customer", 10 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
 			_, _ = r.AttributionOf(ctx, s.customer)
 		}},
@@ -152,18 +204,22 @@ func TestExplainCreatorsPopulated(t *testing.T) {
 			return
 		}
 		sql := tx.Dialector.Explain(tx.Statement.SQL.String(), tx.Statement.Vars...)
-		if u := strings.ToUpper(strings.TrimSpace(sql)); strings.HasPrefix(u, "SELECT") || strings.HasPrefix(u, "WITH") {
+		if u := strings.ToUpper(strings.TrimSpace(sql)); strings.HasPrefix(u, "SELECT") || strings.HasPrefix(u, "WITH") || strings.HasPrefix(u, "UPDATE") { // claims are UPDATE ... RETURNING (rolled back with the transaction)
 			captured = append(captured, sql)
 		}
 	}
 	_ = live.Callback().Query().After("gorm:query").Register("load:creator_capture_query", capture)
 	_ = live.Callback().Row().After("gorm:row").Register("load:creator_capture_row", capture)
 
+	var psychic uuid.UUID
+	if live.Raw(`SELECT user_id FROM psychics LIMIT 1`).Row().Scan(&psychic) != nil {
+		t.Skip("the load database has no advisor")
+	}
 	tx := live.Begin()
 	if tx.Error != nil {
 		t.Fatal(tx.Error)
 	}
-	analyzed := []string{"users", "creators", "creator_terms", "creator_codes", "short_links", "link_clicks", "creator_attributions", "creator_ledger", "creator_flags"}
+	analyzed := []string{"users", "creators", "creator_terms", "creator_codes", "short_links", "link_clicks", "creator_attributions", "creator_ledger", "creator_flags", "creator_payouts", "creator_bookings"}
 	defer func() {
 		// nothing of this test is ever committed, but ANALYZE writes its statistics outside the transaction:
 		// refresh them so the seeded volume does not skew the planner for later tests on this database
@@ -223,6 +279,16 @@ func TestExplainCreatorsPopulated(t *testing.T) {
 			SELECT gen_random_uuid(), c.id, 'manual', CASE WHEN g % 3 = 0 THEN 'cleared' ELSE 'open' END, 'explain:' || g,
 				CASE WHEN g % 3 = 0 THEN now() END, now() - (g || ' minutes')::interval, now()
 			FROM generate_series(1, 400) g JOIN explain_creators c ON c.n = 1 + (g * 13) % 6000`, nil},
+		// Phase 2: five scheduled payouts per creator (a tenth of them still open) and bookings of one advisor.
+		{"payouts", `INSERT INTO creator_payouts (id, creator_id, kind, period, amount_cents, currency, target_currency, method, provider, status,
+				provider_ref, idempotency_key, created_at, updated_at)
+			SELECT gen_random_uuid(), c.id, 'scheduled', to_char(date '2027-01-01' + (p || ' months')::interval, 'YYYY-MM'), 2500 + p, 'USD', 'USD', 'ach', 'mercury',
+				CASE WHEN (c.n + p) % 10 = 0 THEN 'submitted' ELSE 'paid' END, 'txn:' || c.n || '-' || p, '',
+				now() - ((6 - p) || ' months')::interval, now() - ((6 - p) || ' days')::interval
+			FROM explain_creators c CROSS JOIN generate_series(0, 4) p`, nil},
+		{"bookings", `INSERT INTO creator_bookings (id, creator_id, psychic_id, starts_at, duration_minutes, status, idempotency_key, created_at, updated_at)
+			SELECT gen_random_uuid(), c.id, ?, now() + (c.n || ' hours')::interval, 30, CASE WHEN c.n % 5 = 0 THEN 'missed' ELSE 'booked' END, 'explain-' || c.n, now(), now()
+			FROM explain_creators c WHERE c.n <= 2000`, []any{psychic}},
 	}
 	for _, st := range steps {
 		if err := tx.Exec(st.sql, st.args...).Error; err != nil {
@@ -239,7 +305,7 @@ func TestExplainCreatorsPopulated(t *testing.T) {
 	}
 
 	// Sample: the busiest creator (slug explain-creator-1), a page of 50 creators, a customer of theirs.
-	s := creatorSample{slug: "explain-creator-1", post: "post-1", code: "EX000001"}
+	s := creatorSample{slug: "explain-creator-1", post: "post-1", code: "EX000001", psychic: psychic}
 	tx.Raw(`SELECT id FROM creators WHERE slug = 'explain-creator-1'`).Row().Scan(&s.busy)
 	rows, _ := tx.Raw(`SELECT id FROM creators WHERE slug LIKE 'explain-creator-%' ORDER BY created_at DESC, id DESC LIMIT 50`).Rows()
 	for rows.Next() {
@@ -313,7 +379,9 @@ func creatorChecks(db *gorm.DB) []queryCheck {
 	}
 	single := map[string]bool{"creators: admin list": true, "creators: admin list (active)": true, "creators: admin list (page 25)": true,
 		"creators: ledger page": true, "creators: ledger page (commission, page 2)": true, "creators: approval claim": true,
-		"creators: click resolve": true, "creators: code lookup": true, "creators: attribution of a customer": true}
+		"creators: click resolve": true, "creators: code lookup": true, "creators: attribution of a customer": true,
+		"payouts: global list (status)": true, "payouts: creator page": true, "payouts: open (polling)": true, "bookings: next booking": true,
+		"bookings: advisor slots (14 days)": true}
 	var out []queryCheck
 	for _, p := range creatorPlans() {
 		if !single[p.name] {

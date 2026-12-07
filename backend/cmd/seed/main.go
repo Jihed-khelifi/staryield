@@ -8,6 +8,7 @@
 //	STARYIELD_SEED_PSYCHIC_PASSWORD   (logins <slug>@advisors.staryield.net)
 //	STARYIELD_SEED_CLIENT_EMAIL / STARYIELD_SEED_CLIENT_PASSWORD
 //	STARYIELD_SEED_CLIENT_CREDITS     (default 500)
+//	STARYIELD_SEED_CREATOR_EMAIL / STARYIELD_SEED_CREATOR_INVITE_TOKEN  (demo creator Luna, invited; token >= 16 chars)
 //
 // With -admin-only it bootstraps the administrator alone (for production):
 // it creates the account, or resets the password of an existing
@@ -114,6 +115,9 @@ func main() {
 	}
 	if e := os.Getenv("STARYIELD_SEED_CLIENT_EMAIL"); e != "" {
 		opts.DemoClient = &seed.Account{Email: e, Password: os.Getenv("STARYIELD_SEED_CLIENT_PASSWORD")}
+	}
+	if e := os.Getenv("STARYIELD_SEED_CREATOR_EMAIL"); e != "" {
+		opts.Creator = &seed.Creator{Email: e, InviteToken: os.Getenv("STARYIELD_SEED_CREATOR_INVITE_TOKEN")}
 	}
 	if v := os.Getenv("STARYIELD_SEED_CLIENT_CREDITS"); v != "" {
 		if n, err := strconv.ParseInt(v, 10, 64); err == nil {

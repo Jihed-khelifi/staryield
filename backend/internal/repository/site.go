@@ -183,7 +183,7 @@ func (r *GormSiteRepository) SponsoredTotals(ctx context.Context, since time.Tim
 		       COALESCE(sum(sponsored_minutes), 0) AS minutes,
 		       COALESCE(sum(sponsored_credits), 0) AS credits
 		FROM chat_sessions
-		WHERE sponsored AND requested_at >= ? AND sponsored_minutes > 0`, since).Scan(&t).Error
+		WHERE sponsored AND creator_booking_id IS NULL AND requested_at >= ? AND sponsored_minutes > 0`, since).Scan(&t).Error
 	return t, err
 }
 
@@ -194,7 +194,7 @@ func (r *GormSiteRepository) SponsoredEarnings(ctx context.Context, since time.T
 		SELECT COALESCE(sum(e.net_credits), 0)
 		FROM chat_sessions s
 		JOIN psychic_earnings e ON e.source_type = 'chat_session' AND e.source_id = s.id AND e.entry_kind = 'earning'
-		WHERE s.sponsored AND s.requested_at >= ? AND s.sponsored_minutes > 0`, since).Scan(&n).Error
+		WHERE s.sponsored AND s.creator_booking_id IS NULL AND s.requested_at >= ? AND s.sponsored_minutes > 0`, since).Scan(&n).Error
 	return n, err
 }
 

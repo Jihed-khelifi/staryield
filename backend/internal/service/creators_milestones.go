@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"time"
@@ -9,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
+	"github.com/Jihed-khelifi/staryield/backend/internal/repository"
 )
 
 // The creator-maintenance job (every 15 minutes, safe on several instances):
@@ -204,6 +206,9 @@ func (s *CreatorService) awardMilestones(ctx context.Context, creatorID uuid.UUI
 			return err
 		}
 		terms, err := s.d.Repo.TermsAt(ctx, creatorID, now)
+		if errors.Is(err, repository.ErrNotFound) {
+			return nil // no deal in force (terms dated after a clock correction): nothing to award
+		}
 		if err != nil {
 			return err
 		}

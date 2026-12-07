@@ -31,6 +31,9 @@ func (s *CreatorService) PurgeForUser(ctx context.Context, userID uuid.UUID) (in
 	if err := s.d.Repo.DeletePayoutAccount(ctx, c.ID); err != nil {
 		return n, err
 	}
+	if err := s.eraseTaxForms(ctx, c.ID); err != nil {
+		return n, err
+	}
 	now := s.d.Clock.Now()
 	fields := map[string]any{"status": domain.CreatorEnded, "ended_at": now, "email": "", "platforms": domain.CreatorPlatformList{},
 		"invite_token_hash": "", "invite_expires_at": nil, "agreement_ip_hash": ""}
@@ -77,6 +80,25 @@ func (s *ExportService) collectCreator(ctx context.Context, b *ExportBundle, use
 				"credit_minutes": t.CreditMinutes, "valid_from": t.ValidFrom, "reason": t.Reason})
 		}
 		doc["terms"] = tv
+		doc["tax_status"] = c.TaxStatus
+		var payouts []domain.CreatorPayout
+		if err := s.d.Data.Rows(ctx, &payouts, "creator_id", c.ID, s.cfg.RowLimit); err != nil {
+			return err
+		}
+		pv := make([]map[string]any, 0, len(payouts))
+		for _, p := range payouts {
+			pv = append(pv, map[string]any{"period": p.Period, "kind": p.Kind, "amount_cents": p.AmountCents, "currency": p.Currency,
+				"target_currency": p.TargetCurrency, "method": p.Method, "status": p.Status, "created_at": p.CreatedAt, "paid_at": p.PaidAt})
+		}
+		doc["payouts"] = pv
+		var accounts []domain.CreatorPayoutAccount
+		if err := s.d.Data.Rows(ctx, &accounts, "creator_id", c.ID, 1); err != nil {
+			return err
+		}
+		if len(accounts) > 0 { // the hint only: bank details are sealed and never exported
+			doc["payout_account"] = map[string]any{"country": accounts[0].Country, "currency": accounts[0].Currency, "method": accounts[0].Method,
+				"hint": accounts[0].Hint}
+		}
 		lines := make([]map[string]any, 0, len(ledger))
 		for _, e := range ledger {
 			lines = append(lines, map[string]any{"date": e.CreatedAt, "type": e.Type, "status": e.Status, "product": e.Product,
