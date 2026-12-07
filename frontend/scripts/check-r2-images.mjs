@@ -6,15 +6,17 @@ const images = JSON.parse(await readFile(new URL("../src/data/r2-images.json", i
 
 // 1. Every asset URL written literally in the app (TS/TSX/CSS/JSON) must be
 //    a registered R2 object, so nothing ships pointing at a missing image.
+//    Unit tests are not shipped and use made-up URLs as fixtures.
 const registered = new Set(images.map((image) => image.url));
 const ASSET_URL = /https:\/\/assets\.staryield\.net\/[^\s"'`)\\]+?\.(?:png|jpe?g|svg|webp|gif|avif|ico|m4a|mp3|wav|ogg|woff2)\b/gi;
 const SOURCE = new Set([".ts", ".tsx", ".css", ".json", ".mjs"]);
+const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
 const unregistered = [];
 async function scan(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const file = join(directory, entry.name);
     if (entry.isDirectory()) await scan(file);
-    else if (SOURCE.has(extname(file)) && !file.endsWith("r2-images.json")) {
+    else if (SOURCE.has(extname(file)) && !file.endsWith("r2-images.json") && !TEST_FILE.test(file)) {
       const text = await readFile(file, "utf8");
       for (const match of text.matchAll(ASSET_URL))
         if (!registered.has(match[0])) unregistered.push(`${file}: ${match[0]}`);
