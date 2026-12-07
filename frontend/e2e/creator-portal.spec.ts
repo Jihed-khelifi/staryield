@@ -5,10 +5,12 @@ import { advisor, API_URL, expectNoHorizontalScroll, signIn } from "./helpers";
 // Creator partner program, portal side (docs/creator-program.md §5, §6, §7). Real stack: the API with the creators
 // backend. The specs need accounts the seed does not create (an invited creator, an active creator), so the lead's
 // seed script exports them:
-//   E2E_CREATOR_EMAIL / E2E_CREATOR_PASSWORD        an active partner creator (founding, tax form missing, no bank details)
+//   E2E_CREATOR_EMAIL / E2E_CREATOR_PASSWORD        an active partner creator (founding; any tax form and bank details state)
 //   E2E_CREATOR_CODE                                 that creator's code (e.g. LUNA)
 //   E2E_INVITE_TOKEN / E2E_INVITE_EMAIL / E2E_INVITE_PASSWORD
 //                                                    an unused invitation and an existing client account with its address
+//                                                    (accepting is one-shot: a used token skips the invitation test with
+//                                                    how to get a new one)
 //   E2E_PARTNER_CLIENT_NAME                          the name of a partner creator who has a conversation with ramone
 // A spec whose variables are missing is skipped, never faked.
 
@@ -28,6 +30,20 @@ async function signInCreator(page: Page) {
 
 test.describe("invitation", () => {
   test.skip(!invitation.token, "needs E2E_INVITE_TOKEN");
+
+  // Accepting uses the invitation up, so an earlier run leaves a token that can only say "used".
+  let inviteState = "";
+  test.beforeAll(async () => {
+    const res = await fetch(`${API_URL}/api/v1/me/creator/invite?token=${encodeURIComponent(invitation.token)}`);
+    inviteState = res.ok ? ((await res.json()) as { status: string }).status : `HTTP ${res.status}`;
+  });
+  test.beforeEach(() => {
+    const remedy =
+      inviteState === "expired"
+        ? "Send it again from the admin console (Creators → the creator → Send again) and pass the new link's token."
+        : "Invite a creator from the admin console with the e-mail of an existing client account, and pass the new link's token with that account's e-mail and password.";
+    test.skip(inviteState !== "sign_in_required", `E2E_INVITE_TOKEN is not an unused invitation (${inviteState}). ${remedy}`);
+  });
 
   test("signed out the invite offers sign in; signed in the agreement is accepted and the portal opens", async ({ page }) => {
     await page.goto(`/en/partners/join?token=${invitation.token}`);
@@ -103,7 +119,12 @@ test.describe("portal", () => {
   test("bank details: client validation, then a saved masked account", async ({ page }) => {
     await signInCreator(page);
     await page.goto("/en/partners/payouts");
-    await page.getByTestId("bank-country").selectOption("US");
+    // Bank details an earlier run saved are edited through the same form.
+    const country = page.getByTestId("bank-country");
+    const edit = page.getByTestId("bank-edit");
+    await expect(country.or(edit)).toBeVisible();
+    if (await edit.isVisible()) await edit.click();
+    await country.selectOption("US");
     await page.getByTestId("bank-routing").fill("021000022");
     await page.getByTestId("bank-save").click();
     await expect(page.getByTestId("bank-routing")).toHaveAttribute("aria-invalid", "true");

@@ -86,7 +86,8 @@ function phase(name, projects, count) {
   const args = ["playwright", "test", ...projects.flatMap((p) => ["--project", p]), "--pass-with-no-tests", ...extra];
   const run = spawnSync("npx", args, {
     stdio: "inherit",
-    env: { ...process.env, E2E_BASE_URL: base, E2E_API_URL: api, E2E_WORKERS: String(count) },
+    // E2E_SERVER tells the specs what kind of build they run against (google-sign-in needs a development one).
+    env: { ...process.env, E2E_BASE_URL: base, E2E_API_URL: api, E2E_WORKERS: String(count), E2E_SERVER: mode },
   });
   const s = Math.round((Date.now() - t0) / 1000);
   console.log(`e2e: ${name}: ${run.status === 0 ? "passed" : "FAILED"} in ${Math.floor(s / 60)}m${String(s % 60).padStart(2, "0")}s`);

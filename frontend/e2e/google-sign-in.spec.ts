@@ -11,6 +11,11 @@
  *
  * The whole file is skipped (with a message) when `GET {E2E_API_URL}/api/v1/site/config`
  * does not report `auth.google: true`. The mock issuer is started in `beforeAll`.
+ *
+ * Run it against `next dev` (E2E_SERVER=dev): a production build only follows an
+ * https authorization URL (lib/auth/google.ts authorizationTarget), and the mock
+ * issuer is plain http on 127.0.0.1. With E2E_SERVER=prod the file is skipped,
+ * saying so.
  * Every journey uses fresh Google identities and e-mail addresses.
  */
 import { expect, test, type Browser, type Page } from "@playwright/test";
@@ -44,6 +49,10 @@ test.afterAll(async () => {
 });
 
 test.beforeEach(() => {
+  test.skip(
+    process.env.E2E_SERVER === "prod",
+    "A production build only follows an https Google authorization URL and the mock issuer is http: run this file with E2E_SERVER=dev.",
+  );
   test.skip(
     !configured,
     `Google sign-in is not enabled on ${API_URL} (site config has no auth.google). Start the API with STARYIELD_GOOGLE_ISSUER=${mock.issuer}, STARYIELD_GOOGLE_CLIENT_ID=e2e-client, STARYIELD_GOOGLE_CLIENT_SECRET=e2e-secret and STARYIELD_GOOGLE_REDIRECT_URL=${API_URL}/api/v1/auth/google/callback.`,
