@@ -19,6 +19,16 @@
  * E2E_CHROMIUM     optional path to a Chromium binary (otherwise Playwright's
  *                  cached chromium-1248 build for @playwright/test 1.64.1)
  *
+ * The API for a whole run
+ *   Every test comes from one IP, so the per-IP limits must be raised or a
+ *   long run ends in 429s (the per-e-mail login lock-out stays as it is):
+ *     STARYIELD_RATE_LIMIT_GLOBAL_RATE=6000 STARYIELD_RATE_LIMIT_GLOBAL_BURST=2000
+ *     STARYIELD_RATE_LIMIT_AUTH_RATE=600    STARYIELD_RATE_LIMIT_AUTH_BURST=200
+ *   Not STARYIELD_RATE_LIMIT_SCALE: it raises every rule, and some specs show
+ *   a limit being reached. The push specs need Web Push configured:
+ *   STARYIELD_PUSH_VAPID_PUBLIC_KEY and _PRIVATE_KEY (a dev pair from
+ *   `go run ./cmd/vapid`).
+ *
  * Projects
  *   desktop / mobile         the specs that share state: the seed accounts,
  *                            advisor availability, credits, site settings. One
