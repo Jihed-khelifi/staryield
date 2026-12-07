@@ -15,8 +15,8 @@ import (
 	"sync"
 )
 
-// Token is the bearer token the fake accepts.
-const Token = "mercury-test-token"
+// Token is the bearer token the fake accepts (Mercury's tokens start with "secret-token:").
+const Token = "secret-token:mercury_test_token"
 
 // AccountID is the account the fake serves.
 const AccountID = "acct-test-1"
@@ -154,6 +154,11 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	prefix := "/account/" + AccountID
 	switch {
 	case r.Method == http.MethodPost && r.URL.Path == "/recipients":
+		// Mercury's AddRecipientRequest requires name and emails.
+		if emails, _ := body["emails"].([]any); body["name"] == nil || body["name"] == "" || len(emails) == 0 || emails[0] == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"errors": map[string]any{"message": "name and emails are required"}})
+			return
+		}
 		s.seq++
 		id := fmt.Sprintf("rcp_%d", s.seq)
 		s.recipients[id] = body

@@ -20,7 +20,7 @@ func newMercury(srv *mercurytest.Server, token string) *payout.MercuryProvider {
 	return payout.NewMercury(payout.MercuryOptions{Token: token, AccountID: mercurytest.AccountID, BaseURL: srv.URL, Attempts: 3, Backoff: time.Millisecond})
 }
 
-var usDest = payout.Destination{Method: payout.MethodACH, Country: "US", Currency: "USD", AccountHolder: "Maya Lee", RoutingNumber: "021000021",
+var usDest = payout.Destination{Method: payout.MethodACH, Country: "US", Currency: "USD", AccountHolder: "Maya Lee", Email: "maya@example.com", RoutingNumber: "021000021",
 	AccountNumber: "123456789", AccountType: "checking", Address: payout.Address{Line1: "1 Main St", City: "Austin", Region: "TX", PostalCode: "73301", Country: "US"}}
 
 func TestDollars(t *testing.T) {
@@ -45,7 +45,8 @@ func TestMercuryACHCreatesRecipientAndIsIdempotent(t *testing.T) {
 		t.Fatalf("recipients created: %d", len(recs))
 	}
 	info := recs[0].Body["electronicRoutingInfo"].(map[string]any)
-	if info["routingNumber"] != "021000021" || info["electronicAccountType"] != "personalChecking" || recs[0].Body["defaultPaymentMethod"] != "ach" {
+	if emails, _ := recs[0].Body["emails"].([]any); info["routingNumber"] != "021000021" || info["electronicAccountType"] != "personalChecking" ||
+		recs[0].Body["name"] != "Maya Lee" || len(emails) != 1 || emails[0] != "maya@example.com" {
 		t.Fatalf("recipient body: %+v", recs[0].Body)
 	}
 	tx := srv.Requests("/transactions")[0].Body
@@ -118,6 +119,17 @@ func TestMercuryRefusals(t *testing.T) {
 	if n := len(srv.Requests("/transactions")); n != 1 {
 		t.Fatalf("a refusal is not retried: %d", n)
 	}
+	// Mercury requires an e-mail address for every recipient: without one
+	// nothing is created and the payout is refused, not retried.
+	noEmail := usDest
+	noEmail.Email = ""
+	_, err = m.Submit(context.Background(), payout.Payout{ID: uuid.New(), AmountCents: 100}, noEmail)
+	if _, ok := payout.IsRejected(err); !ok {
+		t.Fatalf("a recipient without e-mail: %v", err)
+	}
+	if n := len(srv.Requests("/recipients")); n != 0 {
+		t.Fatalf("no recipient request without an e-mail: %d", n)
+	}
 	// An international payout needs the linked recipient.
 	_, err = m.Submit(context.Background(), payout.Payout{ID: uuid.New(), AmountCents: 100}, payout.Destination{Method: payout.MethodInternationalWire, Country: "DE", Currency: "EUR"})
 	if _, ok := payout.IsRejected(err); !ok {
@@ -126,6 +138,15 @@ func TestMercuryRefusals(t *testing.T) {
 	// Other methods are not Mercury's.
 	if _, err = m.Submit(context.Background(), payout.Payout{ID: uuid.New(), AmountCents: 100}, payout.Destination{Method: payout.MethodManual}); err == nil {
 		t.Fatal("manual method")
+	}
+}
+
+func TestMercuryTokenWithoutItsPrefixStillAuthenticates(t *testing.T) {
+	srv := mercurytest.New()
+	defer srv.Close()
+	m := newMercury(srv, " "+strings.TrimPrefix(mercurytest.Token, "secret-token:")+"\n")
+	if _, err := m.Submit(context.Background(), payout.Payout{ID: uuid.New(), AmountCents: 100}, usDest); err != nil {
+		t.Fatalf("a token pasted without its prefix: %v", err)
 	}
 }
 

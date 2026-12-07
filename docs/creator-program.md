@@ -443,16 +443,23 @@ type Provider interface {
 ```
 
 * **Mercury** (`STARYIELD_MERCURY_API_TOKEN`, `_ACCOUNT_ID`, `_BASE_URL` default `https://api.mercury.com/api/v1`).
-  US: creates the ACH recipient (`POST /recipients`, `electronicRoutingInfo`) on first use and stores its id, then
+  The token is Mercury's `secret-token:mercury_production_…` (sent as `Authorization: Bearer <token>`; the prefix is
+  added when it was pasted without it). Sending ACH needs a **Read and Write** token, which Mercury only accepts from
+  allowlisted IP addresses: the API's outbound addresses. Mercury deletes a token unused for 45 days and downgrades
+  one whose write access went unused for 45 days (it e-mails the account's admins 7 days before either).
+  US: creates the ACH recipient (`POST /recipients` with `name`, `emails` = the creator's e-mail, which Mercury
+  requires and uses to notify the payee, `nickname` and `electronicRoutingInfo`) on first use and stores its id, then
   `POST /account/{id}/transactions` with `paymentMethod: "ach"`, `idempotencyKey` = payout id → `submitted` with
   Mercury's transaction id; `Refresh` maps `sent` → `paid`, `failed|cancelled|reversed|blocked` → `failed`.
-  International: Mercury's API cannot create international-wire recipients nor choose a currency, so the admin links
-  the recipient set up in Mercury's dashboard (in the creator's currency) once
+  International: Mercury's `POST /recipients` has no international-wire details and `request-send-money` takes no
+  currency, so the admin links the recipient set up in Mercury's dashboard (in the creator's currency) once
   (`PUT /creators/:id/payout-account/provider`); the payout is a `POST /account/{id}/request-send-money` with
   `paymentMethod: "internationalWire"`, `purpose: {simple: {category: "contractor", additionalInfo: "creator commission"}}`,
-  queued for approval in Mercury's dashboard (`submitted`, `provider_status: pendingApproval`), then followed with
-  `Refresh`. Mercury has no batch endpoint: one call per payout. Whether the API's volume needs a paid Mercury plan
-  is not documented by Mercury: confirm with Mercury support before the first payout.
+  queued for approval in Mercury's dashboard by a user other than the token's creator (`submitted`,
+  `provider_status: pendingApproval`), then followed with `Refresh`. (Mercury also offers recipient invites,
+  `POST /recipients/invites`, where the payee enters their own wire details; not used.) Mercury has no batch
+  endpoint: one call per payout. Whether the API's volume needs a paid Mercury plan is not documented by Mercury:
+  confirm with Mercury support before the first payout. Setup steps for an operator: `mercury-setup.md`.
 * **Manual** (PayPal fallback, later Wise until its adapter exists): the payout stays `pending` until an admin
   records the transfer with `mark-paid`.
 

@@ -66,7 +66,21 @@ func NewMercury(o MercuryOptions) *MercuryProvider {
 	if client == nil {
 		client = &http.Client{Timeout: o.Timeout}
 	}
-	return &MercuryProvider{token: o.Token, account: o.AccountID, base: strings.TrimRight(o.BaseURL, "/"), attempts: o.Attempts, backoff: o.Backoff, http: client}
+	return &MercuryProvider{token: mercuryToken(o.Token), account: o.AccountID, base: strings.TrimRight(o.BaseURL, "/"), attempts: o.Attempts, backoff: o.Backoff, http: client}
+}
+
+// mercuryTokenPrefix starts every Mercury API token ("secret-token:mercury_production_…"),
+// and the bearer header carries the whole token.
+const mercuryTokenPrefix = "secret-token:"
+
+// mercuryToken is the configured token with its prefix, so a token pasted
+// without it still authenticates; "" stays "" (not configured).
+func mercuryToken(t string) string {
+	t = strings.TrimSpace(t)
+	if t == "" || strings.HasPrefix(t, mercuryTokenPrefix) {
+		return t
+	}
+	return mercuryTokenPrefix + t
 }
 
 // Name implements Provider.
@@ -166,7 +180,11 @@ func (m *MercuryProvider) createRecipient(ctx context.Context, p Payout, dest De
 	if dest.Address.Line2 != "" {
 		addr["address2"] = dest.Address.Line2
 	}
-	body := map[string]any{"name": dest.AccountHolder, "nickname": recipientNickname(dest, p), "defaultPaymentMethod": "ach",
+	if dest.Email == "" {
+		return "", &RejectedError{Reason: "The creator has no e-mail address for the bank recipient."}
+	}
+	// name and emails are what Mercury requires of every recipient.
+	body := map[string]any{"name": dest.AccountHolder, "emails": []string{dest.Email}, "nickname": recipientNickname(dest, p),
 		"electronicRoutingInfo": map[string]any{"accountNumber": dest.AccountNumber, "routingNumber": dest.RoutingNumber,
 			"electronicAccountType": kind, "address": addr}}
 	// Creating a recipient is not idempotent and its answer can be lost after

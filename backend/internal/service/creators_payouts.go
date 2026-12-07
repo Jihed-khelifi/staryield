@@ -293,6 +293,20 @@ func (s *CreatorService) destination(a *domain.CreatorPayoutAccount) (payout.Des
 			PostalCode: d.Address.PostalCode, Country: d.Address.Country}}, nil
 }
 
+// payeeEmail is the creator's e-mail address, which the provider needs when it
+// creates the payee (once per bank account); it is read only then, and the
+// monthly run passes the creator it already holds.
+func (s *CreatorService) payeeEmail(ctx context.Context, creatorID uuid.UUID, known *domain.Creator) (string, error) {
+	if known != nil {
+		return known.Email, nil
+	}
+	c, err := s.d.Repo.CreatorByID(ctx, creatorID)
+	if err != nil {
+		return "", err
+	}
+	return c.Email, nil
+}
+
 // recipientKey names the provider recipient of an account: the creator and the
 // moment these bank details were entered (a replacement account has a new one).
 func recipientKey(a *domain.CreatorPayoutAccount) string {
@@ -377,6 +391,12 @@ func (s *CreatorService) submitPayout(ctx context.Context, p domain.CreatorPayou
 	}
 	if accountRecentlyChanged(account, s.d.Clock.Now()) {
 		return // the next tick after the cooldown sends it, to the verified account
+	}
+	if dest.RecipientID == "" && dest.Method == payout.MethodACH {
+		if dest.Email, err = s.payeeEmail(ctx, p.CreatorID, k.creator); err != nil {
+			warnErr(ctx, "creators: read the creator's e-mail for the payee (will be retried)", err)
+			return
+		}
 	}
 	if ok, err := s.markAttempt(ctx, p.ID); err != nil {
 		warnErr(ctx, "creators: mark the payout attempt (will be retried)", err)

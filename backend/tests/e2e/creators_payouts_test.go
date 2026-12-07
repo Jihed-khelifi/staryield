@@ -397,8 +397,13 @@ func TestCreatorMonthlyPayoutRun(t *testing.T) {
 			t.Fatalf("no payout for %s: %+v", id, ps)
 		}
 	}
-	if n := len(w.posts("/recipients")); n != 1 {
-		t.Fatalf("one ACH recipient was created: %d", n)
+	recs := w.posts("/recipients")
+	if len(recs) != 1 {
+		t.Fatalf("one ACH recipient was created: %d", len(recs))
+	}
+	// Mercury requires the payee's e-mail address: the creator's.
+	if emails, _ := recs[0].Body["emails"].([]any); len(emails) != 1 || emails[0] != a.Email {
+		t.Fatalf("recipient e-mail: %+v, want %s", recs[0].Body["emails"], a.Email)
 	}
 	txs, reqs := w.posts("/transactions"), w.posts("/request-send-money")
 	if len(txs) != 1 || txs[0].Body["paymentMethod"] != "ach" || txs[0].Body["idempotencyKey"] != pa[0].ID.String() || len(reqs) != 1 ||

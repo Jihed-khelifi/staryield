@@ -63,6 +63,9 @@ type Destination struct {
 	Country       string
 	Currency      string
 	AccountHolder string
+	// Email is the payee's e-mail address: Mercury requires one for every
+	// recipient it creates and tells the payee there when a payment is sent.
+	Email string
 	// ACH.
 	RoutingNumber string
 	AccountNumber string
