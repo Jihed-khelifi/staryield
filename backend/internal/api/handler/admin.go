@@ -117,10 +117,9 @@ func (h *Handler) AdminCreatePsychic(c echo.Context) error {
 }
 
 // requireStepUpForCommission demands a recent second-factor check when the
-// request sets an advisor's platform commission (it changes what the advisor
-// is paid).
+// request sets an advisor's commission (it changes what the advisor is paid).
 func (h *Handler) requireStepUpForCommission(c echo.Context, req service.PsychicInput) error {
-	if req.CommissionPercent == nil {
+	if req.AdvisorCommissionPercent == nil {
 		return nil
 	}
 	return h.svc.AdminAuth.RequireStepUp(c.Request().Context())

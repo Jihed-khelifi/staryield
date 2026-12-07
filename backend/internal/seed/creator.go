@@ -55,8 +55,8 @@ const (
 )
 
 // partnerReaders are the seeded advisors the demo creators can book partner
-// readings with (their commission, seedCommissionPercent, is above the
-// program's 20% minimum).
+// readings with (their advisor commission, seedAdvisorCommissionPercent, is
+// above the program's 20% minimum).
 var partnerReaders = []string{"ramone", "theo"}
 
 // accountEnsurer finds or creates a site account (see Run).

@@ -448,7 +448,7 @@ INSERT INTO site_settings (key, value) VALUES ('creator_program', '{
   "bind_existing_by_code": true,
   "audience_bonus_minutes": 5,
   "partner_advisor_ids": [],
-  "partner_min_commission_percent": 20,
+  "partner_min_advisor_commission_percent": 20,
   "booking": {"days_ahead": 14, "min_notice_hours": 12, "first_slot": "10:00", "last_slot": "21:30", "step_minutes": 30},
   "fraud": {"self_referral": true, "farming_signups_per_ip": 5, "refund_spike_percent": 20, "refund_spike_min_payments": 3,
             "code_leak": true, "coupon_hosts": ["retailmenot.com", "coupons.com", "honey.com", "couponbirds.com", "slickdeals.net", "dealspotr.com"]},

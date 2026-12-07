@@ -44,10 +44,10 @@ func TestValidateRejectsUnsafeValues(t *testing.T) {
 	}
 	cfg.Security.AllowedOrigins = []string{"*"}
 	cfg.HTTP.TrustedProxies = []string{"not-a-cidr"}
-	cfg.Billing.DefaultCommissionPercent = 150
+	cfg.Billing.DefaultAdvisorCommissionPercent = 150
 	cfg.Realtime.PingInterval = cfg.Realtime.PongWait
 	err = cfg.Validate()
-	for _, want := range []string{"'*'", "CIDR", "STARYIELD_BILLING_DEFAULT_COMMISSION_PERCENT", "STARYIELD_REALTIME_PING_INTERVAL"} {
+	for _, want := range []string{"'*'", "CIDR", "STARYIELD_BILLING_DEFAULT_ADVISOR_COMMISSION_PERCENT", "STARYIELD_REALTIME_PING_INTERVAL"} {
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("expected %q in %v", want, err)
 		}

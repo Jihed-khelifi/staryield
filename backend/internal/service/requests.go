@@ -174,7 +174,7 @@ func (s *CustomRequestService) Order(ctx context.Context, clientID uuid.UUID, in
 	}
 	r := &domain.CustomRequest{
 		ID: domain.NewID(), ClientID: clientID, PsychicID: psychic.UserID, ServiceID: svc.ID, ServiceName: svc.Name,
-		PriceCredits: svc.PriceCredits, CommissionPercent: psychic.CommissionPercent, Status: domain.RequestPending, ClientNote: note, PreferredAt: in.PreferredAt,
+		PriceCredits: svc.PriceCredits, AdvisorCommissionPercent: psychic.AdvisorCommissionPercent, Status: domain.RequestPending, ClientNote: note, PreferredAt: in.PreferredAt,
 		IdempotencyKey: in.IdempotencyKey, AcceptBy: now.Add(s.cfg.AcceptTimeout), CreatedAt: now, UpdatedAt: now,
 	}
 	var wallet *domain.Wallet
@@ -405,10 +405,10 @@ func (s *CustomRequestService) Deliver(ctx context.Context, psychicID, id uuid.U
 		}); err != nil {
 			return false, err
 		}
-		net, commission := domain.SplitEarnings(r.PriceCredits, r.CommissionPercent)
+		net, fee := domain.SplitEarnings(r.PriceCredits, r.AdvisorCommissionPercent)
 		if err := s.earnings.Create(ctx, &domain.Earning{ID: domain.NewID(), PsychicID: r.PsychicID, SourceType: domain.EarningCustomRequest,
-			SourceID: r.ID, EntryKind: domain.EarningKindEarning, GrossCredits: r.PriceCredits, CommissionCredits: commission,
-			NetCredits: net, SharePercent: domain.ShareOfCommission(r.CommissionPercent), CreatedAt: now}); err != nil && !errors.Is(err, repository.ErrDuplicate) {
+			SourceID: r.ID, EntryKind: domain.EarningKindEarning, GrossCredits: r.PriceCredits, CommissionCredits: fee,
+			NetCredits: net, SharePercent: r.AdvisorCommissionPercent, CreatedAt: now}); err != nil && !errors.Is(err, repository.ErrDuplicate) {
 			return false, err
 		}
 		r.Status, r.Delivery, r.DeliveredAt = domain.RequestDelivered, delivery, &now
@@ -471,10 +471,10 @@ func (s *CustomRequestService) Resolve(ctx context.Context, adminID, id uuid.UUI
 					return false, err
 				}
 				restoreRequestRevenue(r, res)
-				net, commission := domain.SplitEarnings(r.PriceCredits, r.CommissionPercent)
+				net, fee := domain.SplitEarnings(r.PriceCredits, r.AdvisorCommissionPercent)
 				if err := s.earnings.Create(ctx, &domain.Earning{ID: domain.NewID(), PsychicID: r.PsychicID, SourceType: domain.EarningCustomRequest,
-					SourceID: r.ID, EntryKind: domain.EarningKindReversal, GrossCredits: -r.PriceCredits, CommissionCredits: -commission,
-					NetCredits: -net, SharePercent: domain.ShareOfCommission(r.CommissionPercent), CreatedAt: now}); err != nil && !errors.Is(err, repository.ErrDuplicate) {
+					SourceID: r.ID, EntryKind: domain.EarningKindReversal, GrossCredits: -r.PriceCredits, CommissionCredits: -fee,
+					NetCredits: -net, SharePercent: r.AdvisorCommissionPercent, CreatedAt: now}); err != nil && !errors.Is(err, repository.ErrDuplicate) {
 					return false, err
 				}
 			default:

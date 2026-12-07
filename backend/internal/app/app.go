@@ -355,7 +355,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 		Wallet: walletSvc, Auth: authSvc,
 		AdminAuth: adminAuthSvc, ChatSvc: chatSvc, PsychicSvc: psychicSvc, Events: publisher, Notifier: dispatcher, Presence: presence,
 		Hasher: hasher, AvatarStore: store, AdvisorStore: advisorStore, Clock: clk, IPSecret: cfg.Analytics.IPHashSecret,
-		MaxAdjust: cfg.Billing.MaxAdminAdjustment, DefaultCommissionPercent: cfg.Billing.DefaultCommissionPercent, Currency: cfg.Payments.Currency,
+		MaxAdjust: cfg.Billing.MaxAdminAdjustment, DefaultAdvisorCommissionPercent: cfg.Billing.DefaultAdvisorCommissionPercent, Currency: cfg.Payments.Currency,
 		AdvisorImage: service.ImagePolicy{MaxBytes: cfg.Storage.MaxAdvisorImageBytes, MaxPixels: cfg.Storage.MaxImagePixels,
 			MaxSide: cfg.Storage.AdvisorImageMaxSide, Field: "image"}})
 	insightsSvc := service.NewInsightsService(insights, users, adminSvc, clk, cfg.Payments.Currency)

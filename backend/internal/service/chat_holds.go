@@ -75,7 +75,7 @@ func (c *ChatService) enterHoldLocked(ctx context.Context, s *domain.Session, cf
 	hold := &domain.ChatHold{ID: domain.NewID(), SessionID: s.ID, ConversationID: s.ConversationID, ClientID: s.ClientID, PsychicID: s.PsychicID,
 		Reason: domain.HoldCreditsExhausted, Status: domain.HoldOpen, StartedAt: now, ExpiresAt: expires,
 		MaxExpiresAt: expires.Add(cfg.PaymentGrace()), PriceCredits: s.RatePerMinute,
-		ListRateCredits: max(s.ListRatePerMinute, s.RatePerMinute), CommissionPercent: s.CommissionPercent, CreatedAt: now, UpdatedAt: now}
+		ListRateCredits: max(s.ListRatePerMinute, s.RatePerMinute), AdvisorCommissionPercent: s.AdvisorCommissionPercent, CreatedAt: now, UpdatedAt: now}
 	if trialEnded {
 		hold.Reason = domain.HoldTrialEnded
 	}
@@ -488,10 +488,10 @@ func (c *ChatService) RevealHold(ctx context.Context, clientID, holdID uuid.UUID
 		if _, err := c.chat.UnlockHoldMessages(ctx, h); err != nil {
 			return err
 		}
-		net, commission := domain.SplitEarnings(h.ListRateCredits, h.CommissionPercent)
+		net, fee := domain.SplitEarnings(h.ListRateCredits, h.AdvisorCommissionPercent)
 		if err := c.earnings.Create(ctx, &domain.Earning{ID: domain.NewID(), PsychicID: h.PsychicID, SourceType: domain.EarningChatHoldReveal,
-			SourceID: h.ID, EntryKind: domain.EarningKindEarning, GrossCredits: h.ListRateCredits, CommissionCredits: commission,
-			NetCredits: net, SharePercent: domain.ShareOfCommission(h.CommissionPercent), CreatedAt: now}); err != nil && !errors.Is(err, repository.ErrDuplicate) {
+			SourceID: h.ID, EntryKind: domain.EarningKindEarning, GrossCredits: h.ListRateCredits, CommissionCredits: fee,
+			NetCredits: net, SharePercent: h.AdvisorCommissionPercent, CreatedAt: now}); err != nil && !errors.Is(err, repository.ErrDuplicate) {
 			return err
 		}
 		revealed = true

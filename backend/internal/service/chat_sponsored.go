@@ -58,7 +58,7 @@ func (c *ChatService) billSponsoredMinuteLocked(ctx context.Context, s *domain.S
 			psychicPayload[k] = v
 		}
 		psychicPayload["charged"] = max(snapshot.ListRatePerMinute, snapshot.RatePerMinute)
-		earned, _ := domain.SplitEarnings(snapshot.AdvisorGross(), snapshot.CommissionPercent)
+		earned, _ := domain.SplitEarnings(snapshot.AdvisorGross(), snapshot.AdvisorCommissionPercent)
 		psychicPayload["psychic_earnings"] = earned
 		if c.cfg.PayoutCentsPerCredit > 0 {
 			psychicPayload["psychic_earnings_cents"], psychicPayload["currency"] = earned*c.cfg.PayoutCentsPerCredit, c.cfg.Currency

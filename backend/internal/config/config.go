@@ -177,10 +177,10 @@ type ChatConfig struct {
 
 // BillingConfig controls credits and earnings.
 type BillingConfig struct {
-	DefaultCommissionPercent int   `env:"default_commission_percent"` // platform commission given to NEW advisors (psychics.commission_percent)
-	SignupFreeMinutes        int   `env:"signup_free_minutes"`
-	SignupBonusCredits       int64 `env:"signup_bonus_credits"`
-	MaxAdminAdjustment       int64 `env:"max_admin_adjustment"`
+	DefaultAdvisorCommissionPercent int   `env:"default_advisor_commission_percent"` // advisor commission (share the advisor keeps) given to NEW advisors (psychics.advisor_commission_percent)
+	SignupFreeMinutes               int   `env:"signup_free_minutes"`
+	SignupBonusCredits              int64 `env:"signup_bonus_credits"`
+	MaxAdminAdjustment              int64 `env:"max_admin_adjustment"`
 	// PayoutCentsPerCredit is the money value of one earned credit when an
 	// advisor withdraws (in payments.currency).
 	PayoutCentsPerCredit int64 `env:"payout_cents_per_credit"`
@@ -543,11 +543,11 @@ func defaults() Config {
 			MessageRateEvery: 10 * time.Second,
 		},
 		Billing: BillingConfig{
-			DefaultCommissionPercent: 40,
-			SignupFreeMinutes:        4, // revisions 5.0: fallback of the site setting = the pricing spec's 4-minute trial (was 5)
-			MaxAdminAdjustment:       100000,
-			PayoutCentsPerCredit:     2,
-			MinWithdrawalCredits:     2500,
+			DefaultAdvisorCommissionPercent: 60,
+			SignupFreeMinutes:               4, // revisions 5.0: fallback of the site setting = the pricing spec's 4-minute trial (was 5)
+			MaxAdminAdjustment:              100000,
+			PayoutCentsPerCredit:            2,
+			MinWithdrawalCredits:            2500,
 		},
 		CustomRequests: CustomRequestsConfig{
 			AcceptTimeout:   48 * time.Hour,
@@ -832,8 +832,8 @@ func (c *Config) Validate() error {
 	if c.Auth.Argon2Iterations < 1 || c.Auth.Argon2Parallelism < 1 {
 		add("%s and %s must be >= 1", e("auth.argon2_iterations"), e("auth.argon2_parallelism"))
 	}
-	if c.Billing.DefaultCommissionPercent < 0 || c.Billing.DefaultCommissionPercent > 100 {
-		add("%s must be within 0..100", e("billing.default_commission_percent"))
+	if c.Billing.DefaultAdvisorCommissionPercent < 0 || c.Billing.DefaultAdvisorCommissionPercent > 100 {
+		add("%s must be within 0..100", e("billing.default_advisor_commission_percent"))
 	}
 	if c.Chat.BillingInterval <= 0 || c.Chat.RequestTimeout <= 0 || c.Chat.GracePeriod <= 0 || c.Chat.AcceptedTimeout <= 0 {
 		add("%s, %s, %s and %s must be positive", e("chat.billing_interval"), e("chat.request_timeout"), e("chat.grace_period"), e("chat.accepted_timeout"))

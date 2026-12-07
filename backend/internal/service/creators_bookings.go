@@ -192,7 +192,7 @@ func (s *CreatorService) partnerAdvisors(ctx context.Context, program CreatorPro
 	if s.d.Psychics == nil || len(program.PartnerAdvisorIDs) == 0 {
 		return nil, nil
 	}
-	ok, err := s.d.Psychics.PartnerEligible(ctx, program.PartnerAdvisorIDs, program.PartnerMinCommissionPct)
+	ok, err := s.d.Psychics.PartnerEligible(ctx, program.PartnerAdvisorIDs, program.PartnerMinAdvisorCommissionPct)
 	if err != nil || len(ok) == 0 {
 		return nil, err
 	}

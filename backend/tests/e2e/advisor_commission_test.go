@@ -8,13 +8,13 @@ import (
 	"github.com/Jihed-khelifi/staryield/backend/internal/service"
 )
 
-// Per-advisor platform commission (docs/advisor-commission.md): admin edit with
+// Per-advisor commission, the share the advisor keeps (docs/advisor-commission.md): admin edit with
 // step-up and audit, the split applied per advisor, snapshots on in-flight
 // sessions and orders, and the admin totals.
 
 func (c *client) setCommission(advisorID string, percent int) response {
 	c.e.t.Helper()
-	return c.call(http.MethodPatch, "/api/v1/admin/psychics/"+advisorID, map[string]any{"commission_percent": percent})
+	return c.call(http.MethodPatch, "/api/v1/admin/psychics/"+advisorID, map[string]any{"advisor_commission_percent": percent})
 }
 
 // settledChat starts a chat with the advisor, ends it right after the first
@@ -44,8 +44,8 @@ func TestAdminSetsAdvisorCommissionWithStepUpAndAudit(t *testing.T) {
 	var created service.AdminPsychicView
 	admin.must(http.StatusCreated, http.MethodPost, "/api/v1/admin/psychics", map[string]any{"email": slug + "@example.com", "password": strongPassword,
 		"name": "Comm " + slug, "slug": slug, "rate_per_minute": 30}, &created)
-	if created.CommissionPercent != e.app.Config.Billing.DefaultCommissionPercent || created.CommissionPercent != 40 {
-		t.Fatalf("new advisors start at the configured default: %d", created.CommissionPercent)
+	if created.AdvisorCommissionPercent != e.app.Config.Billing.DefaultAdvisorCommissionPercent || created.AdvisorCommissionPercent != 60 {
+		t.Fatalf("new advisors start at the configured default: %d", created.AdvisorCommissionPercent)
 	}
 	id := created.ID.String()
 
@@ -53,14 +53,14 @@ func TestAdminSetsAdvisorCommissionWithStepUpAndAudit(t *testing.T) {
 	withCommission := uniq("comm")
 	var custom service.AdminPsychicView
 	admin.must(http.StatusCreated, http.MethodPost, "/api/v1/admin/psychics", map[string]any{"email": withCommission + "@example.com", "password": strongPassword,
-		"name": "Comm " + withCommission, "slug": withCommission, "rate_per_minute": 30, "commission_percent": 30}, &custom)
-	if custom.CommissionPercent != 30 {
-		t.Fatalf("created with commission: %d", custom.CommissionPercent)
+		"name": "Comm " + withCommission, "slug": withCommission, "rate_per_minute": 30, "advisor_commission_percent": 70}, &custom)
+	if custom.AdvisorCommissionPercent != 70 {
+		t.Fatalf("created with commission: %d", custom.AdvisorCommissionPercent)
 	}
 
 	// Step-up window passed: the field needs a fresh second factor; other fields do not.
 	e.clock.Advance(11 * time.Minute)
-	if r := admin.setCommission(id, 25); r.status != http.StatusForbidden || r.errCode(t) != "step_up_required" {
+	if r := admin.setCommission(id, 75); r.status != http.StatusForbidden || r.errCode(t) != "step_up_required" {
 		t.Fatalf("commission without step-up: %d %s", r.status, r.body)
 	}
 	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"headline": "Tarot"}, nil)
@@ -79,24 +79,24 @@ func TestAdminSetsAdvisorCommissionWithStepUpAndAudit(t *testing.T) {
 			} `json:"error"`
 		}
 		r.decode(t, &body)
-		if body.Error.Details.Fields["commission_percent"] == "" {
+		if body.Error.Details.Fields["advisor_commission_percent"] == "" {
 			t.Fatalf("field error missing for %d: %s", bad, r.body)
 		}
 	}
-	if r := admin.call(http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"commission_percent": "ten"}); r.status != http.StatusBadRequest && r.status != http.StatusUnprocessableEntity {
+	if r := admin.call(http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"advisor_commission_percent": "ten"}); r.status != http.StatusBadRequest && r.status != http.StatusUnprocessableEntity {
 		t.Fatalf("non-numeric commission: %d %s", r.status, r.body)
 	}
 
 	var updated service.AdminPsychicView
-	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"commission_percent": 25}, &updated)
-	if updated.CommissionPercent != 25 {
-		t.Fatalf("updated: %d", updated.CommissionPercent)
+	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"advisor_commission_percent": 75}, &updated)
+	if updated.AdvisorCommissionPercent != 75 {
+		t.Fatalf("updated: %d", updated.AdvisorCommissionPercent)
 	}
 	// Saving the same value again is not a change: no second audit entry.
-	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"commission_percent": 25}, nil)
+	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"advisor_commission_percent": 75}, nil)
 	// 0 and 100 are valid bounds.
-	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"commission_percent": 0}, nil)
-	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"commission_percent": 100}, nil)
+	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"advisor_commission_percent": 0}, nil)
+	admin.must(http.StatusOK, http.MethodPatch, "/api/v1/admin/psychics/"+id, map[string]any{"advisor_commission_percent": 100}, nil)
 
 	var got service.AdminPsychicView
 	admin.must(http.StatusOK, http.MethodGet, "/api/v1/admin/psychics/"+id, nil, &got)
@@ -104,17 +104,17 @@ func TestAdminSetsAdvisorCommissionWithStepUpAndAudit(t *testing.T) {
 		Items []service.AdminPsychicView `json:"items"`
 	}
 	admin.must(http.StatusOK, http.MethodGet, "/api/v1/admin/psychics?q="+slug, nil, &list)
-	if got.CommissionPercent != 100 || len(list.Items) != 1 || list.Items[0].CommissionPercent != 100 {
-		t.Fatalf("detail %d, list %+v", got.CommissionPercent, list.Items)
+	if got.AdvisorCommissionPercent != 100 || len(list.Items) != 1 || list.Items[0].AdvisorCommissionPercent != 100 {
+		t.Fatalf("detail %d, list %+v", got.AdvisorCommissionPercent, list.Items)
 	}
 
 	var audit service.Page[service.AuditView]
 	admin.must(http.StatusOK, http.MethodGet, "/api/v1/admin/audit-logs?action=psychic.commission_changed&target_id="+id, nil, &audit)
 	if len(audit.Items) != 3 {
-		t.Fatalf("want 3 commission audits (40>25, 25>0, 0>100), got %d: %+v", len(audit.Items), audit.Items)
+		t.Fatalf("want 3 commission audits (60>75, 75>0, 0>100), got %d: %+v", len(audit.Items), audit.Items)
 	}
 	// Newest first.
-	for i, want := range [][2]float64{{0, 100}, {25, 0}, {40, 25}} {
+	for i, want := range [][2]float64{{0, 100}, {75, 0}, {60, 75}} {
 		m := audit.Items[i].Metadata
 		if m["before"] != want[0] || m["after"] != want[1] {
 			t.Fatalf("audit %d: %v, want before %v after %v", i, m, want[0], want[1])
@@ -124,7 +124,7 @@ func TestAdminSetsAdvisorCommissionWithStepUpAndAudit(t *testing.T) {
 	// The commission is never part of the public profile.
 	var public map[string]any
 	e.client().must(http.StatusOK, http.MethodGet, "/api/v1/psychics/"+slug, nil, &public)
-	if _, leaked := public["commission_percent"]; leaked {
+	if _, leaked := public["advisor_commission_percent"]; leaked {
 		t.Fatalf("public profile leaks the commission: %v", public)
 	}
 }
@@ -134,7 +134,7 @@ func TestAdvisorCommissionAppliesPerAdvisorAndSnapshots(t *testing.T) {
 	e.ensurePacks()
 	admin := e.createAdmin()
 	a, b := e.createPsychic(40), e.createPsychic(40)
-	if r := admin.setCommission(a.user.ID.String(), 25); r.status != http.StatusOK {
+	if r := admin.setCommission(a.user.ID.String(), 75); r.status != http.StatusOK {
 		t.Fatalf("set A: %d %s", r.status, r.body)
 	}
 	client := e.registerClient()
@@ -148,7 +148,7 @@ func TestAdvisorCommissionAppliesPerAdvisorAndSnapshots(t *testing.T) {
 	window := "?from=" + e.clock.Now().Add(-time.Hour).Format(time.RFC3339) + "&to=" + e.clock.Now().Add(24*time.Hour).Format(time.RFC3339)
 	admin.must(http.StatusOK, http.MethodGet, "/api/v1/admin/reports/overview"+window, nil, &overviewBefore)
 
-	// One billed minute is 40 credits: A (25 %) keeps 30, B (40 %) keeps 24.
+	// One billed minute is 40 credits: A (75 %) keeps 30, B (60 %, the default) keeps 24.
 	settledChat(t, e, a, client)
 	settledChat(t, e, b, client)
 	ea, eb := advisorEarnings(t, a), advisorEarnings(t, b)
@@ -159,11 +159,11 @@ func TestAdvisorCommissionAppliesPerAdvisorAndSnapshots(t *testing.T) {
 		t.Fatalf("B: %+v %+v", eb.Summary, eb.Entries.Items[0])
 	}
 
-	// In flight: the session keeps the 25 % it was requested at, whatever the
+	// In flight: the session keeps the 75 % it was requested at, whatever the
 	// admin sets while it runs; the live payload and the final earning agree.
 	_, _, _, _, started := startedSessionOn(t, e, a, client)
 	admin.stepUp()
-	if r := admin.setCommission(a.user.ID.String(), 10); r.status != http.StatusOK {
+	if r := admin.setCommission(a.user.ID.String(), 90); r.status != http.StatusOK {
 		t.Fatalf("change A mid-session: %d %s", r.status, r.body)
 	}
 	var live service.SessionView
@@ -176,14 +176,14 @@ func TestAdvisorCommissionAppliesPerAdvisorAndSnapshots(t *testing.T) {
 	if live.Status != "settled" || live.PsychicEarnings == nil || *live.PsychicEarnings != 30 {
 		t.Fatalf("in-flight session settled at the new rate: %+v", live.PsychicEarnings)
 	}
-	// A new session picks up the new 10 % (36 credits).
+	// A new session picks up the new 90 % (36 credits).
 	settledChat(t, e, a, client)
 	ea = advisorEarnings(t, a)
 	if ea.Summary.NetCredits != 30+30+36 || ea.Summary.CommissionCredits != 10+10+4 {
 		t.Fatalf("A after change: %+v", ea.Summary)
 	}
 
-	// The admin's totals add up row by row: A 96 + B 24 net, 24 + 16 commission.
+	// The admin's totals add up row by row: A 96 + B 24 net, 24 + 16 platform fee.
 	var overviewAfter struct {
 		Net        int64 `json:"psychic_net_credits"`
 		Commission int64 `json:"platform_commission_credits"`
@@ -204,7 +204,7 @@ func TestCustomRequestKeepsTheCommissionItWasOrderedAt(t *testing.T) {
 	e.ensurePacks()
 	admin := e.createAdmin()
 	advisor := e.createPsychic(30)
-	if r := admin.setCommission(advisor.user.ID.String(), 20); r.status != http.StatusOK {
+	if r := admin.setCommission(advisor.user.ID.String(), 80); r.status != http.StatusOK {
 		t.Fatalf("set commission: %d %s", r.status, r.body)
 	}
 	var svc service.ServiceView
@@ -219,10 +219,10 @@ func TestCustomRequestKeepsTheCommissionItWasOrderedAt(t *testing.T) {
 		return o
 	}
 	first := order()
-	// The admin raises the commission after the order and before delivery: the order keeps 20 %.
+	// The admin lowers the commission after the order and before delivery: the order keeps 80 %.
 	admin.stepUp()
 	if r := admin.setCommission(advisor.user.ID.String(), 50); r.status != http.StatusOK {
-		t.Fatalf("raise commission: %d %s", r.status, r.body)
+		t.Fatalf("lower commission: %d %s", r.status, r.body)
 	}
 	advisor.must(http.StatusOK, http.MethodPost, "/api/v1/custom-requests/"+first.ID.String()+"/accept", nil, nil)
 	advisor.must(http.StatusOK, http.MethodPost, "/api/v1/custom-requests/"+first.ID.String()+"/deliver", map[string]any{"delivery": "Your answer."}, nil)

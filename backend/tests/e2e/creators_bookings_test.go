@@ -17,7 +17,7 @@ import (
 func (w *creatorWorld) designate(psychic *client) uuid.UUID {
 	w.e.t.Helper()
 	id := psychic.user.ID
-	if err := w.e.app.DB.Exec("UPDATE psychics SET commission_percent = 40, listed = true WHERE user_id = ?", id).Error; err != nil {
+	if err := w.e.app.DB.Exec("UPDATE psychics SET advisor_commission_percent = 60, listed = true WHERE user_id = ?", id).Error; err != nil {
 		w.e.t.Fatal(err)
 	}
 	w.setProgram(func(in *service.CreatorProgramInput) { in.PartnerAdvisorIDs = []uuid.UUID{id} })

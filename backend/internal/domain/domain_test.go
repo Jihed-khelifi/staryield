@@ -57,21 +57,18 @@ func TestStartedMinutes(t *testing.T) {
 
 func TestSplitEarnings(t *testing.T) {
 	for _, tc := range []struct {
-		gross       int64
-		commission  int
-		net, commis int64
+		gross      int64
+		commission int
+		net, fee   int64
 	}{
-		// 40 % commission is the former 60 % share: identical rounding.
-		{100, 40, 60, 40}, {40, 40, 24, 16}, {1, 40, 0, 1}, {0, 40, 0, 0}, {-5, 40, 0, 0}, {99, 0, 99, 0}, {99, 100, 0, 99},
-		{101, 25, 75, 26}, {7, 20, 5, 2}, {10, 33, 6, 4},
+		// A 60 % advisor commission is the former global share: identical rounding.
+		{100, 60, 60, 40}, {40, 60, 24, 16}, {1, 60, 0, 1}, {0, 60, 0, 0}, {-5, 60, 0, 0}, {99, 100, 99, 0}, {99, 0, 0, 99},
+		{101, 75, 75, 26}, {7, 80, 5, 2}, {10, 67, 6, 4},
 	} {
-		net, commission := SplitEarnings(tc.gross, tc.commission)
-		if net != tc.net || commission != tc.commis || (tc.gross > 0 && net+commission != tc.gross) {
-			t.Errorf("SplitEarnings(%d,%d) = %d,%d", tc.gross, tc.commission, net, commission)
+		net, fee := SplitEarnings(tc.gross, tc.commission)
+		if net != tc.net || fee != tc.fee || (tc.gross > 0 && net+fee != tc.gross) {
+			t.Errorf("SplitEarnings(%d,%d) = %d,%d", tc.gross, tc.commission, net, fee)
 		}
-	}
-	if ShareOfCommission(40) != 60 || ShareOfCommission(0) != 100 || ShareOfCommission(100) != 0 {
-		t.Error("ShareOfCommission")
 	}
 }
 

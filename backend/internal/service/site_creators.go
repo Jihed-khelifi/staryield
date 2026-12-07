@@ -68,25 +68,25 @@ const (
 
 // CreatorProgram is the program's setting document.
 type CreatorProgram struct {
-	Founding                CreatorTier          `json:"founding"`
-	Standard                CreatorTier          `json:"standard"`
-	FoundingSpots           int                  `json:"founding_spots"`
-	ApprovalDelayDays       int                  `json:"approval_delay_days"`
-	MinPayoutUSCents        int64                `json:"min_payout_us_cents"`
-	MinPayoutIntlCents      int64                `json:"min_payout_intl_cents"`
-	PayoutDay               int                  `json:"payout_day"`
-	PayoutProvider          string               `json:"payout_provider"`
-	RequireTaxForm          bool                 `json:"require_tax_form"`
-	CookieDays              int                  `json:"cookie_days"`
-	CodesOverrideCookie     bool                 `json:"codes_override_cookie"`
-	BindExistingByCode      bool                 `json:"bind_existing_by_code"`
-	AudienceBonusMinutes    int                  `json:"audience_bonus_minutes"`
-	PartnerAdvisorIDs       []uuid.UUID          `json:"partner_advisor_ids"`
-	PartnerMinCommissionPct int                  `json:"partner_min_commission_percent"`
-	Booking                 CreatorBookingRules  `json:"booking"`
-	Fraud                   CreatorFraudRules    `json:"fraud"`
-	Emails                  CreatorEmailSwitches `json:"emails"`
-	ContactEmail            string               `json:"contact_email"`
+	Founding                       CreatorTier          `json:"founding"`
+	Standard                       CreatorTier          `json:"standard"`
+	FoundingSpots                  int                  `json:"founding_spots"`
+	ApprovalDelayDays              int                  `json:"approval_delay_days"`
+	MinPayoutUSCents               int64                `json:"min_payout_us_cents"`
+	MinPayoutIntlCents             int64                `json:"min_payout_intl_cents"`
+	PayoutDay                      int                  `json:"payout_day"`
+	PayoutProvider                 string               `json:"payout_provider"`
+	RequireTaxForm                 bool                 `json:"require_tax_form"`
+	CookieDays                     int                  `json:"cookie_days"`
+	CodesOverrideCookie            bool                 `json:"codes_override_cookie"`
+	BindExistingByCode             bool                 `json:"bind_existing_by_code"`
+	AudienceBonusMinutes           int                  `json:"audience_bonus_minutes"`
+	PartnerAdvisorIDs              []uuid.UUID          `json:"partner_advisor_ids"`
+	PartnerMinAdvisorCommissionPct int                  `json:"partner_min_advisor_commission_percent"`
+	Booking                        CreatorBookingRules  `json:"booking"`
+	Fraud                          CreatorFraudRules    `json:"fraud"`
+	Emails                         CreatorEmailSwitches `json:"emails"`
+	ContactEmail                   string               `json:"contact_email"`
 }
 
 // Tier returns the defaults of a founding or a standard creator.
@@ -105,7 +105,7 @@ func defaultCreatorProgram() CreatorProgram {
 		Standard:      CreatorTier{CommissionBps: 2000, WindowDays: 90, CreditMinutes: 60},
 		FoundingSpots: 10, ApprovalDelayDays: 30, MinPayoutUSCents: 2000, MinPayoutIntlCents: 5000, PayoutDay: 1,
 		PayoutProvider: PayoutProviderMercury, RequireTaxForm: true, CookieDays: 30, CodesOverrideCookie: true,
-		BindExistingByCode: true, AudienceBonusMinutes: 5, PartnerAdvisorIDs: []uuid.UUID{}, PartnerMinCommissionPct: 20,
+		BindExistingByCode: true, AudienceBonusMinutes: 5, PartnerAdvisorIDs: []uuid.UUID{}, PartnerMinAdvisorCommissionPct: 20,
 		Booking: CreatorBookingRules{DaysAhead: 14, MinNoticeHours: 12, FirstSlot: "10:00", LastSlot: "21:30", StepMinutes: 30},
 		Fraud: CreatorFraudRules{SelfReferral: true, FarmingSignupsPerIP: 5, RefundSpikePercent: 20, RefundSpikeMinPays: 3, CodeLeak: true,
 			CouponHosts: []string{"retailmenot.com", "coupons.com", "honey.com", "couponbirds.com", "slickdeals.net", "dealspotr.com"}},
@@ -252,7 +252,7 @@ func validateCreatorProgram(p CreatorProgram, sets map[uuid.UUID]repository.Mile
 	}
 	num("cookie_days", int64(p.CookieDays), 1, 365)
 	num("audience_bonus_minutes", int64(p.AudienceBonusMinutes), 0, 60)
-	num("partner_min_commission_percent", int64(p.PartnerMinCommissionPct), 0, 100)
+	num("partner_min_advisor_commission_percent", int64(p.PartnerMinAdvisorCommissionPct), 0, 100)
 	if len(p.PartnerAdvisorIDs) > 50 {
 		f["partner_advisor_ids"] = "Choose at most 50 advisors."
 	}

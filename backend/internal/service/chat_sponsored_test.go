@@ -77,7 +77,7 @@ func sponsoredFixture(rate, list int64) (*ChatService, *sponsoredChatRepo, *even
 		tracker: analytics.Noop{}, clock: clk,
 		cfg: ChatSettings{BillingInterval: time.Minute, LowBalanceMinutes: 2, PayoutCentsPerCredit: 2, Currency: "USD"}}
 	now := clk.Now()
-	s := &domain.Session{ID: uuid.New(), ClientID: uuid.New(), PsychicID: uuid.New(), Status: domain.SessionActive, Sponsored: true, CommissionPercent: 40,
+	s := &domain.Session{ID: uuid.New(), ClientID: uuid.New(), PsychicID: uuid.New(), Status: domain.SessionActive, Sponsored: true, AdvisorCommissionPercent: 60,
 		RatePerMinute: rate, ListRatePerMinute: list, StartedAt: &now, LastResumedAt: &now}
 	return c, repo, events, s
 }

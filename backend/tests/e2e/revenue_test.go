@@ -104,7 +104,7 @@ func TestRevenueReportMatchesHandComputedFigures(t *testing.T) {
 	}
 	var advisorNet int64
 	e.app.DB.Raw("SELECT COALESCE(sum(net_credits), 0) FROM psychic_earnings WHERE created_at >= '2031-06-01'").Scan(&advisorNet)
-	if net, _ := domain.SplitEarnings(100, cfg.Billing.DefaultCommissionPercent); advisorNet != net {
+	if net, _ := domain.SplitEarnings(100, cfg.Billing.DefaultAdvisorCommissionPercent); advisorNet != net {
 		t.Fatalf("advisor earnings %d, want only the delivered reading's %d", advisorNet, net)
 	}
 

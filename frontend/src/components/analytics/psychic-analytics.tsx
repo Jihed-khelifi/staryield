@@ -121,7 +121,7 @@ export function PsychicAnalyticsView() {
               value={number.format(a.earnings.net_credits)}
               detail={text("Worth {value0}", { value0: creditsValue(a.earnings.net_credits, a.payout.cents_per_credit, a.payout.currency, locale) })}
             />
-            <Kpi label={text("Gross earnings")} value={number.format(a.earnings.gross_credits)} detail={text("Commission: {value0}", { value0: number.format(a.earnings.commission_credits) })} />
+            <Kpi label={text("Gross earnings")} value={number.format(a.earnings.gross_credits)} detail={text("Platform fee: {value0}", { value0: number.format(a.earnings.commission_credits) })} />
             <Kpi testId="kpi-sessions" label={text("Sessions")} value={number.format(a.sessions.completed)} detail={text("Requested: {value0}", { value0: number.format(a.sessions.requested) })} />
             <Kpi label={text("Minutes")} value={number.format(a.sessions.total_minutes)} />
             <Kpi label={text("Acceptance rate")} value={percent(a.sessions.acceptance_rate)} detail={text("Declined: {value0} · Missed: {value1}", { value0: a.sessions.declined, value1: a.sessions.expired })} />

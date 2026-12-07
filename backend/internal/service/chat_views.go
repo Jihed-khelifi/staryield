@@ -277,7 +277,7 @@ func (c *ChatService) sessionView(ctx context.Context, ps *participants, s *doma
 		earned := s.PsychicEarnings
 		if s.Status != domain.SessionSettled {
 			// Live: the advisor's share of the minutes paid so far.
-			earned, _ = domain.SplitEarnings(s.AdvisorGross(), s.CommissionPercent)
+			earned, _ = domain.SplitEarnings(s.AdvisorGross(), s.AdvisorCommissionPercent)
 		}
 		v.PsychicEarnings = ptr(earned)
 		if c.cfg.PayoutCentsPerCredit > 0 {

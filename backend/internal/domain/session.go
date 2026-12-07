@@ -121,12 +121,13 @@ type Session struct {
 	// the list rate).
 	ListRatePerMinute int64 `gorm:"not null"`
 	DiscountBps       int   `gorm:"not null"`
-	// CommissionPercent snapshots the advisor's platform commission when the
-	// session was requested; every earning of the session uses it.
-	CommissionPercent int   `gorm:"not null"`
-	CreditsCharged    int64 `gorm:"not null"`
-	PsychicEarnings   int64 `gorm:"not null"`
-	Reconnects        int   `gorm:"not null"`
+	// AdvisorCommissionPercent snapshots the advisor's commission (the share
+	// they keep) when the session was requested; every earning of the session
+	// uses it.
+	AdvisorCommissionPercent int   `gorm:"not null"`
+	CreditsCharged           int64 `gorm:"not null"`
+	PsychicEarnings          int64 `gorm:"not null"`
+	Reconnects               int   `gorm:"not null"`
 	// revisions 3.0: site settings. A session requested while free mode
 	// was active is Sponsored for its whole life: every started minute is
 	// recorded in SponsoredMinutes/SponsoredCredits (at the rate the client
@@ -288,11 +289,11 @@ type CustomRequest struct {
 	// this order (revisions 5.0, credit lots); it returns to 0 when the hold
 	// is refunded.
 	RevenueMillicents int64 `gorm:"not null"`
-	// CommissionPercent snapshots the advisor's platform commission when the
-	// order was placed; the earning and its reversal use it.
-	CommissionPercent int `gorm:"not null"`
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	// AdvisorCommissionPercent snapshots the advisor's commission (the share
+	// they keep) when the order was placed; the earning and its reversal use it.
+	AdvisorCommissionPercent int `gorm:"not null"`
+	CreatedAt                time.Time
+	UpdatedAt                time.Time
 }
 
 func (CustomRequest) TableName() string { return "custom_requests" }
