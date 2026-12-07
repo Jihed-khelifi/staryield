@@ -8,7 +8,6 @@ import (
 	"github.com/labstack/echo/v4"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/apperror"
-	"github.com/Jihed-khelifi/staryield/backend/internal/bankdetails"
 	"github.com/Jihed-khelifi/staryield/backend/internal/service"
 )
 
@@ -49,7 +48,7 @@ func (h *Handler) MyPayoutAccount(c echo.Context) error {
 
 // SaveMyPayoutAccount handles PUT /me/creator/payout-account.
 func (h *Handler) SaveMyPayoutAccount(c echo.Context) error {
-	var req bankdetails.Input
+	var req service.PayoutAccountInput
 	if err := bind(c, &req); err != nil {
 		return err
 	}

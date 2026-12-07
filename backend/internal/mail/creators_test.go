@@ -46,3 +46,31 @@ func TestCreatorMilestoneNotification(t *testing.T) {
 		t.Fatal("other kinds are not handled here")
 	}
 }
+
+func TestCreatorPayoutAccountChangedIsTranslated(t *testing.T) {
+	data := map[string]any{"method": "international_wire", "country": "DE", "currency": "EUR", "hint": "•••• 3000", "hold_hours": 72,
+		"contact": "partners@staryield.net"}
+	en, ok := creatorNotification(func(s string) string { return s }, "creator.payout_account_changed", data, "/partners")
+	if !ok || en.Action == nil || en.Action.URL != "mailto:partners@staryield.net" || len(en.Details) != 4 || en.Details[3].Value != "•••• 3000" {
+		t.Fatalf("english: %+v %v", en, ok)
+	}
+	if !strings.Contains(strings.Join(en.Paragraphs, " "), "72 hours") || !strings.Contains(strings.Join(en.Paragraphs, " "), "contact support right away") {
+		t.Fatalf("paragraphs: %v", en.Paragraphs)
+	}
+	for _, loc := range []string{"fr", "es"} {
+		c, _ := creatorNotification(tr(loc), "creator.payout_account_changed", data, "/partners")
+		if c.Subject == en.Subject || c.Action.Label == en.Action.Label {
+			t.Errorf("%s is not translated: %+v", loc, c)
+		}
+		for i, p := range c.Paragraphs {
+			if p == en.Paragraphs[i] {
+				t.Errorf("%s paragraph %d is not translated: %q", loc, i, p)
+			}
+		}
+		for i, d := range c.Details {
+			if d.Label == en.Details[i].Label && d.Label != "" {
+				t.Errorf("%s detail label %d is not translated: %q", loc, i, d.Label)
+			}
+		}
+	}
+}

@@ -7,6 +7,7 @@ const schema = payoutAccountSchema(createTranslateCopy({}));
 const address = { line1: "1 Main St", line2: "", city: "Austin", region: "TX", postal_code: "73301", country: "US" };
 const us = (over: Partial<PayoutAccountFormValues> = {}): PayoutAccountFormValues => ({
   ...emptyPayoutAccountForm("US"),
+  password: "Correct-horse-1",
   account_holder: "Luna Vega",
   routing_number: "021000021",
   account_number: "123456789",
@@ -16,6 +17,7 @@ const us = (over: Partial<PayoutAccountFormValues> = {}): PayoutAccountFormValue
 const de = (over: Partial<PayoutAccountFormValues> = {}): PayoutAccountFormValues => ({
   ...emptyPayoutAccountForm("DE"),
   currency: "EUR",
+  password: "Correct-horse-1",
   account_holder: "Luna Vega",
   iban: "DE89 3704 0044 0532 0130 00",
   address: { ...address, country: "DE", city: "Berlin" },
@@ -52,10 +54,14 @@ describe("payout account schema", () => {
   });
 
   it("requires account number, SWIFT and bank name for other countries", async () => {
-    const jp = { ...emptyPayoutAccountForm("JP"), currency: "JPY", account_holder: "Luna Vega", address: { ...address, country: "JP" } };
+    const jp = { ...emptyPayoutAccountForm("JP"), password: "Correct-horse-1", currency: "JPY", account_holder: "Luna Vega", address: { ...address, country: "JP" } };
     expect(await errors(jp)).toEqual(["account_number", "bank_name", "swift_bic"]);
     expect(await errors({ ...jp, account_number: "1234567", swift_bic: "BOTKJPJT", bank_name: "MUFG" })).toEqual([]);
     expect(await errors({ ...jp, account_number: "1234567", swift_bic: "BAD", bank_name: "MUFG" })).toEqual(["swift_bic"]);
+  });
+
+  it("requires the current password", async () => {
+    expect(await errors(us({ password: "" }))).toEqual(["password"]);
   });
 
   it("requires the holder and the address", async () => {
@@ -71,6 +77,7 @@ describe("payout account schema", () => {
 describe("toPayoutInput", () => {
   it("sends only the fields of the bank kind, compacted", () => {
     expect(toPayoutInput(us({ routing_number: "021 000 021", address: { ...address, line2: " " } }))).toEqual({
+      password: "Correct-horse-1",
       country: "US",
       currency: "USD",
       account_holder: "Luna Vega",

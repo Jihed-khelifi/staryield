@@ -23,6 +23,7 @@ const (
 	CodeAdvisorUnavailable        Code = "advisor_unavailable"
 	CodeAdvisorOffline            Code = "advisor_offline"
 	CodeInUse                     Code = "in_use"
+	CodePayoutInFlight            Code = "payout_in_flight"
 )
 
 // NotACreator: the signed-in user has no creator record.
@@ -93,6 +94,12 @@ func PayoutBlocked(blockers []string) *Error {
 // PayoutProviderUnavailable: the program's payout provider cannot send money.
 func PayoutProviderUnavailable() *Error {
 	return New(CodePayoutProviderUnavailable, http.StatusConflict, "The payout provider is not available right now.")
+}
+
+// PayoutInFlight: the payout was already sent to the bank provider and its
+// outcome is not known yet, so it can be neither cancelled nor marked paid by hand.
+func PayoutInFlight() *Error {
+	return New(CodePayoutInFlight, http.StatusConflict, "This payout was already sent to the bank provider and its outcome isn't known yet. It updates automatically; you can cancel it if it fails.")
 }
 
 // SlotTaken: the booked time is no longer free.

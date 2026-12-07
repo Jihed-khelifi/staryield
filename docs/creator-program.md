@@ -200,8 +200,8 @@ creator's terms. Audit `creator_program.updated` (before/after).
 | `GET /creators/:id/content` | `from`, `to` | `{items: CreatorContentRow[]}` |
 | `GET /creators/:id/payouts` | `cursor` | `Page<CreatorPayout>` + `next: PayoutPreview` on the first page |
 | 🔐 `POST /creators/:id/payouts` | `{idempotency_key}` | `CreatorPayout` 201 (Pay now: off-cycle, same checks; 409 `payout_blocked` with `details.blockers[]`) |
-| 🔐 `POST /creator-payouts/:id/mark-paid` | `{reference 1..120, note?}` | `CreatorPayout` (manual provider, or a Mercury request approved outside the API) |
-| 🔐 `POST /creator-payouts/:id/cancel` | `{reason}` | `CreatorPayout` (pending/failed only; lines go back to `approved`) |
+| 🔐 `POST /creator-payouts/:id/mark-paid` | `{reference 1..120, note?}` | `CreatorPayout` (see §14 *Hardening*: `failed` any provider; `pending`/`submitted` manual; `pending` never attempted; else 409 `payout_in_flight`) |
+| 🔐 `POST /creator-payouts/:id/cancel` | `{reason}` | `CreatorPayout` (`failed`, manual `pending`, or `pending` never attempted; else 409 `payout_in_flight`; lines go back to `approved`) |
 | 🔐 `POST /creator-payouts/:id/retry` | – | `CreatorPayout` (failed only) |
 | 🔐 `POST /creators/:id/pause` · `/resume` · `/end` | `{reason}` (end: also `{confirm: "<slug>"}`) | `AdminCreator` |
 | 🔐 `POST /creators/:id/regenerate-code` | `{code?}` | `AdminCreator` (old code deactivated, new one active) |
@@ -250,7 +250,7 @@ type CreatorInvite = { display_name: string; email: string; platforms: { platfor
   founding: boolean; commission_bps: number; window_days: number; credit_minutes: number; milestone_set_id: string;
   code: string; slug?: string };
 type PayoutBlocker = "below_minimum"|"tax_form_missing"|"tax_form_in_review"|"bank_details_missing"
-  |"provider_recipient_missing"|"open_flags"|"invited"|"provider_unavailable";
+  |"provider_recipient_missing"|"account_recently_changed"|"open_flags"|"invited"|"provider_unavailable";
 type PayoutPreview = { date: string; amount_cents: Money; currency: string; target_currency: string; method: string;
   provider: string; minimum_cents: Money; blockers: PayoutBlocker[]; checks: { key: PayoutBlocker; ok: boolean }[] };
 type AdminCreator = AdminCreatorRow & {
@@ -321,7 +321,7 @@ no-store`. A signed-in user without a creator record gets 404 `not_a_creator`; a
 | `GET /me/creator/ledger` | `type=commission|bonus|reversal|adjustment`, `cursor`, `limit` ≤ 50 | `Page<PortalLedgerLine>` |
 | `GET /me/creator/payouts` | – | `{next: PortalNextPayout, items: PortalPayout[]}` |
 | `GET /me/creator/payout-account` | – | `PayoutAccountView | null` (masked) |
-| `PUT /me/creator/payout-account` | `PayoutAccountInput` | `PayoutAccountView` · 422 per field |
+| `PUT /me/creator/payout-account` | `PayoutAccountInput` + `password` (re-checked on every save) | `PayoutAccountView` · 422 per field (`password` missing or wrong) · 409 `password_not_set` |
 | `POST /me/creator/tax-form` | multipart `file` (PDF/JPEG/PNG ≤ 10 MB, sniffed), `kind` | `{tax: PortalTax}` (encrypted at rest) |
 | `GET /me/creator/booking-options` | – | `{advisors: PartnerAdvisor[], days: {date, slots: string[]}[], durations: number[], minutes_left: number, timezone: "Europe/Rome"}` |
 | `POST /me/creator/bookings` | `{psychic_id, starts_at, duration_minutes, note?, idempotency_key}` | `CreatorBooking` 201 · 409 `slot_taken`, `not_enough_minutes`, `advisor_unavailable` |
@@ -419,7 +419,7 @@ change that the portal shows; the portal refetches the affected view.
 
 E-mails (en/fr/es, `internal/mail/creators.go`, category `account` unless noted): `creator.invite` (welcome + portal
 link + agreement), `creator.monthly_report` (category `notification`), `creator.milestone_reached`,
-`creator.payout_sent`, `creator.tax_form_reminder` (20th and 28th), `creator.tax_form_rejected`,
+`creator.payout_sent`, `creator.payout_account_changed` (security notice), `creator.tax_form_reminder` (20th and 28th), `creator.tax_form_rejected`,
 `creator_booking.created` / `.cancelled` (advisor). Each has a program-settings switch where the spec asks for one.
 
 ## 9. Payout providers (`internal/payout`)
@@ -455,7 +455,7 @@ Switching the provider is the `payout_provider` setting; a new provider is one n
 `slug_taken` 409 · `email_taken` 409 · `founding_spots_full` 409 · `invite_expired` 409 · `invite_used` 409 ·
 `email_mismatch` 403 · `agreement_outdated` 409 · `payout_blocked` 409 (`details.blockers`) ·
 `payout_provider_unavailable` 409 · `slot_taken` 409 · `not_enough_minutes` 409 · `advisor_unavailable` 409 ·
-`advisor_offline` 409 · `in_use` 409. All are in the client catalogues of the portal and the console.
+`advisor_offline` 409 · `in_use` 409 · `payout_in_flight` 409. All are in the client catalogues of the portal and the console.
 
 ## 11. Data protection
 
@@ -536,8 +536,7 @@ Phase 2 is implemented in the backend. Where it refines or deviates from the sec
 * Retry of a failed payout that the provider already recorded is a new transfer under a derived provider id
   (`uuid5(payout id, previous ref)`); a repeated retry of the same failure is not (it reuses that id).
 * Resubmitting (`pending` never accepted) and polling (`submitted`) only touch payouts not updated for 5 minutes.
-* Cancel releases the lines (`payout_id` cleared) and is only possible for `pending` and `failed` payouts (409
-  otherwise); a `submitted` payout is settled by the provider or marked paid by an admin.
+* Cancel releases the lines (`payout_id` cleared); which payouts an admin may still change is in *Hardening* below.
 
 **Providers.** Mercury response shapes for `request-send-money` and the transaction status were not verifiable offline
 and are assumed (the mapping lives in `internal/payout/mercury.go` with its table test): re-check them against the live API
@@ -579,3 +578,60 @@ hold payouts.
 **Dev seed.** `STARYIELD_SEED_CREATOR_EMAIL` and `STARYIELD_SEED_CREATOR_INVITE_TOKEN` (at least 16 characters) make
 `cmd/seed` add the invited creator Luna (code `LUNA`, 15 percent for 365 days, 30 reading minutes). The invite link is
 `<frontend>/<locale>/partners/join?token=<token>`. Running the seed again changes nothing.
+
+### Hardening (security review, migration `0048_creator_payout_hardening.sql`)
+
+**In-flight payouts.** `creator_payouts.submit_attempted_at` is set, in its own short transaction that locks the payout
+(`PayoutForUpdate`) and re-checks `status = pending`, just before the provider is called. Cancel and Mark paid take the
+same lock, so each payout is settled by an administrator before the attempt or left to the provider after it. A lost
+answer (timeout after Mercury accepted) therefore leaves `pending` + attempted, and:
+
+| Provider / state | Cancel | Mark paid |
+| --- | --- | --- |
+| `failed` (any provider; the provider definitively refused it) | yes | yes |
+| `pending`, provider `manual` | yes | yes |
+| `submitted`, provider `manual` | 409 `payout_in_flight` | yes |
+| `pending`, never attempted | yes | yes |
+| `pending` attempted, or `submitted`, other provider | 409 `payout_in_flight` | 409 `payout_in_flight` |
+| `paid`, `cancelled` | 409 `invalid_state` | 409 `invalid_state` |
+
+`payout_in_flight`: "This payout was already sent to the bank provider and its outcome isn't known yet. It updates
+automatically; you can cancel it if it fails." The hourly resubmit keeps the payout's idempotency key (the payout id),
+so Mercury replays the transfer it already accepted and a stuck payout resolves on its own; polling then settles it.
+Retrying a failed payout clears `submit_attempted_at` (the retry is a new transfer id). Mark paid never overwrites a
+non-empty `provider_ref`; the administrator's reference is always in the audit record
+(`creator.payout_marked_paid`.`reference`) and becomes the ref only when the row has none.
+
+**Bank details.** `PUT /me/creator/payout-account` requires `password` on every save (first save included), checked by
+the helper shared with data exports (`reauthPassword`: same dummy-hash timing protection, `password_not_set` for
+Google-only accounts, 422 on field `password`), and has its own hourly budget (10, burst 5, fails closed). Replacing an
+existing account with a different one (`bankdetails.SameAccount` false, or the old one unreadable) sets
+`creator_payout_accounts.details_changed_at`, drops the provider recipient, notifies the creator
+(`creator.payout_account_changed`: in-app, push and e-mail, en/fr/es; method, country, currency, 4-character hint, 72-hour
+hold, "If this wasn't you, contact support right away", button to the program's contact e-mail; not gated by the program's
+e-mail switches) and holds payouts for `payoutAccountCooldown = 72h`: blocker `account_recently_changed` (monthly run,
+Pay now, previews; portal hold reason `account_recently_changed`), and `submitPayout` leaves a `pending` payout untouched
+until it ends (so a payout created before the change goes out afterwards, to the account the creator verified by
+password). Re-saving the same account changes nothing. The audit event `creator.payout_account_saved` carries
+`changed: true|false`. Saves of one creator are serialised on the creator row.
+
+**Fail-closed audit.** The admin payout-account view and the tax-form file download write their audit row first
+(`recordAuditStrict`); if it cannot be written the answer is 503 `service_unavailable` and nothing is read or decrypted.
+
+**Bookings.** Start locks the booking `FOR UPDATE` in the transaction that requests the session (Cancel takes the same
+lock) and re-checks status, window and the earlier attempts: a live attempt is returned again, an attempt that billed or
+sponsored minutes makes the reading final (409 `invalid_state`), an unanswered one may be retried. The chat service
+publishes the session request after the outermost commit.
+
+**Cancelled scheduled payouts** no longer hold the period: `PayoutsOfPeriod` ignores them, `creator_payouts_period_key` is
+`... WHERE kind = 'scheduled' AND status <> 'cancelled'`, and cancelling a scheduled payout clears its idempotency key so
+a new `scheduled:<period>:<creator>` payout can be created by a catch-up of the run. A run that already finished is not
+repeated: the cancelled balance (lines back to `approved`) is carried by the next period's run, or paid now with Pay now.
+
+**Tax forms.** The daily cap is checked inside the upload transaction with the creator row locked (a cheap early check
+remains); when the insert fails the stored blob is deleted (logged if that fails).
+
+**Mercury recipients.** `GET /recipients` lists recipients with cursors only (no filter), returning `nickname`. A recipient
+is created with the nickname `staryield-creator-<creator id>-<unix time the details were entered>` (a replacement account
+gets a new key) and is looked up by that nickname first (up to 50 pages of 1000), so a lost `createRecipient` answer does
+not create a duplicate; a lookup that cannot finish keeps the payout pending instead of creating one.

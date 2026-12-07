@@ -13,6 +13,7 @@ import { applyApiError } from "@/lib/forms/server-errors";
 import { useSchemaForm } from "@/lib/forms/use-schema-form";
 import { emptyPayoutAccountForm, payoutAccountSchema, toPayoutInput, type PayoutAccountFormValues } from "@/lib/schemas/payout-account";
 import { useAsync } from "@/lib/use-async";
+import { isPasswordNotSet, PasswordNotSetNotice } from "@/components/account/settings/password-not-set";
 import { announce } from "@/components/feedback/live-region";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Form, FormRootError } from "@/components/ui/form";
@@ -82,13 +83,21 @@ function BankForm({ onSaved, onCancel, initialCountry }: { onSaved: (account: Pa
     },
   });
 
+  const [noPassword, setNoPassword] = React.useState(false);
+
   async function submit(values: PayoutAccountFormValues) {
+    setNoPassword(false);
     try {
       const saved = await creatorsApi.savePayoutAccount(toPayoutInput(values));
       form.reset(emptyPayoutAccountForm(saved.country));
       announce(text("Bank details saved."));
       onSaved(saved);
     } catch (err) {
+      form.resetField("password"); // a wrong or missing password is never kept in the form
+      if (isPasswordNotSet(err)) {
+        setNoPassword(true);
+        return;
+      }
       applyApiError(form, err, { text });
     }
   }
@@ -218,6 +227,14 @@ function BankForm({ onSaved, onCancel, initialCountry }: { onSaved: (account: Pa
                 </PortalField>
               </div>
             </fieldset>
+          </>
+        ) : null}
+        {kind ? (
+          <>
+            <PortalField label={text("Current password")} error={err(errors.password?.message)} hint={text("We ask for it every time bank details change.")}>
+              {(props) => <input {...props} {...form.register("password")} type="password" autoComplete="current-password" className={INPUT_CLASS} data-testid="bank-password" />}
+            </PortalField>
+            {noPassword ? <PasswordNotSetNotice /> : null}
           </>
         ) : null}
         <FormRootError />

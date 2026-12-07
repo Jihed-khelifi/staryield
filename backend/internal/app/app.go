@@ -636,7 +636,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	// is signed with the CSRF secret. Erasure and export hooks below.
 	creatorSvc := service.NewCreatorService(service.CreatorDeps{Tx: txm, Repo: creatorRepo, Users: users, Audit: audit, Growth: growthSvc,
 		Site: siteSvc, Wallet: walletSvc, SignupFreeMinutes: siteSvc.SignupFreeMinutes, Program: siteSvc.CreatorProgram, Mail: mailSvc,
-		Notifier: dispatcher, Events: publisher, Tracker: track, Clock: clk, Sealer: sealer, Files: chatStore, Psychics: psychics, Chat: chatSvc,
+		Notifier: dispatcher, Events: publisher, Tracker: track, Clock: clk, Hasher: hasher, Sealer: sealer, Files: chatStore, Psychics: psychics, Chat: chatSvc,
 		Payouts: payout.NewRegistry(payout.ManualProvider{}, payout.NewMercury(payout.MercuryOptions{Token: cfg.Mercury.APIToken, AccountID: cfg.Mercury.AccountID,
 			BaseURL: cfg.Mercury.BaseURL, Timeout: cfg.Mercury.Timeout})),
 		Signals: service.NewAttributionSignals(creatorRepo, cfg.Analytics.IPHashSecret),

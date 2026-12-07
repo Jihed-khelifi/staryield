@@ -244,12 +244,18 @@ func (c *ChatService) requestFor(ctx context.Context, clientID uuid.UUID, psychi
 	case err != nil:
 		return nil, apperror.Internal(err)
 	default:
-		c.publishSession(ctx, realtime.EventSessionRequested, s, nil)
-		c.psychics.PublishStatus(ctx, s.PsychicID)
-		c.track(ctx, "chat.requested", s, nil)
-		client := c.newParticipants().client(ctx, clientID)
-		c.notifier().Notify(ctx, NotificationSpec{Kind: NotifyChatRequested,
-			Data: map[string]any{"session_id": s.ID, "client_name": client.Name}, Link: "/chatroom"}, s.PsychicID)
+		// After the outermost commit: a partner reading is requested inside the
+		// booking's transaction, and the advisor must not hear of a session
+		// that is not committed yet. Outside a transaction this runs at once.
+		session := *s
+		database.AfterCommit(ctx, func(ctx context.Context) {
+			c.publishSession(ctx, realtime.EventSessionRequested, &session, nil)
+			c.psychics.PublishStatus(ctx, session.PsychicID)
+			c.track(ctx, "chat.requested", &session, nil)
+			client := c.newParticipants().client(ctx, clientID)
+			c.notifier().Notify(ctx, NotificationSpec{Kind: NotifyChatRequested,
+				Data: map[string]any{"session_id": session.ID, "client_name": client.Name}, Link: "/chatroom"}, session.PsychicID)
+		})
 	}
 	v := c.sessionView(ctx, c.newParticipants(), s, viewer{ID: clientID})
 	return &v, nil

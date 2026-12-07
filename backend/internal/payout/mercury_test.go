@@ -254,3 +254,36 @@ func TestManualProviderAndRegistry(t *testing.T) {
 		t.Fatal("a nil registry has nothing")
 	}
 }
+
+func TestMercuryRecipientLostAnswerIsFoundByNickname(t *testing.T) {
+	srv := mercurytest.New()
+	defer srv.Close()
+	m := newMercury(srv, mercurytest.Token)
+	dest := usDest
+	dest.RecipientKey = uuid.NewString() + "-1700000000"
+	p := payout.Payout{ID: uuid.New(), AmountCents: 2550, Currency: "USD", Memo: "Staryield creator commission"}
+	created := func() (n int) {
+		for _, r := range srv.Requests("/recipients") {
+			if r.Method == http.MethodPost {
+				n++
+			}
+		}
+		return n
+	}
+	// Mercury creates the recipient, the answer is lost: nothing is submitted.
+	srv.DropAfterAccept("POST /recipients", 1)
+	if _, err := m.Submit(context.Background(), p, dest); err == nil || created() != 1 {
+		t.Fatalf("first attempt: %v created %d", err, created())
+	}
+	// The retry finds it by its deterministic nickname instead of creating a second one.
+	sub, err := m.Submit(context.Background(), p, dest)
+	if err != nil || sub.RecipientID == "" || created() != 1 {
+		t.Fatalf("retry: %+v %v created %d", sub, err, created())
+	}
+	// Another account of the same creator (another key) is a different recipient.
+	other := dest
+	other.RecipientKey = strings.Split(dest.RecipientKey, "-1700")[0] + "-1700000001"
+	if sub2, err := m.Submit(context.Background(), payout.Payout{ID: uuid.New(), AmountCents: 2550, Currency: "USD"}, other); err != nil || sub2.RecipientID == sub.RecipientID || created() != 2 {
+		t.Fatalf("new account: %+v %v created %d", sub2, err, created())
+	}
+}

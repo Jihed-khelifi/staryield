@@ -282,22 +282,25 @@ func (s *CreatorService) payoutViewOf(ctx context.Context, id uuid.UUID) (*Creat
 // ---------------------------------------------------------------------------
 
 // destination decrypts the payout account into what the provider needs.
-func (s *CreatorService) destination(ctx context.Context, creatorID uuid.UUID, known *domain.CreatorPayoutAccount) (payout.Destination, error) {
-	a := known
-	if a == nil {
-		var err error
-		if a, err = s.d.Repo.PayoutAccountOf(ctx, creatorID); err != nil {
-			return payout.Destination{}, err
-		}
-	}
+func (s *CreatorService) destination(a *domain.CreatorPayoutAccount) (payout.Destination, error) {
 	d, err := s.openDetails(a)
 	if err != nil {
 		return payout.Destination{}, err
 	}
 	return payout.Destination{Method: a.Method, Country: d.Country, Currency: d.Currency, AccountHolder: d.AccountHolder, RoutingNumber: d.RoutingNumber,
-		AccountNumber: d.AccountNumber, AccountType: d.AccountType, RecipientID: a.ProviderRecipientID,
+		AccountNumber: d.AccountNumber, AccountType: d.AccountType, RecipientID: a.ProviderRecipientID, RecipientKey: recipientKey(a),
 		Address: payout.Address{Line1: d.Address.Line1, Line2: d.Address.Line2, City: d.Address.City, Region: d.Address.Region,
 			PostalCode: d.Address.PostalCode, Country: d.Address.Country}}, nil
+}
+
+// recipientKey names the provider recipient of an account: the creator and the
+// moment these bank details were entered (a replacement account has a new one).
+func recipientKey(a *domain.CreatorPayoutAccount) string {
+	since := a.CreatedAt
+	if a.DetailsChangedAt != nil {
+		since = *a.DetailsChangedAt
+	}
+	return fmt.Sprintf("%s-%d", a.CreatorID, since.Unix())
 }
 
 // payoutKnown carries what a caller already loaded, so the monthly run does
@@ -317,9 +320,43 @@ func (s *CreatorService) submitPayoutByID(ctx context.Context, id uuid.UUID) {
 	s.submitPayout(ctx, *p, payoutKnown{})
 }
 
+// accountOf is the creator's payout account: the one the caller already has,
+// or a read.
+func (s *CreatorService) accountOf(ctx context.Context, creatorID uuid.UUID, known *domain.CreatorPayoutAccount) (*domain.CreatorPayoutAccount, error) {
+	if known != nil {
+		return known, nil
+	}
+	return s.d.Repo.PayoutAccountOf(ctx, creatorID)
+}
+
+// markAttempt records, under the payout's row lock, that the provider is about
+// to be called. It reports false (and the caller sends nothing) when the
+// payout is no longer pending: Cancel and Mark paid take the same lock, so a
+// payout is either settled by an administrator before the attempt, or
+// attempted and then left to the provider (payoutOnItsOwn).
+func (s *CreatorService) markAttempt(ctx context.Context, id uuid.UUID) (bool, error) {
+	now := s.d.Clock.Now()
+	var pending bool
+	err := s.d.Tx.WithinTx(ctx, func(ctx context.Context) error {
+		pending = false
+		p, err := s.d.Repo.PayoutForUpdate(ctx, id)
+		if err != nil {
+			return err
+		}
+		if p.Status != domain.PayoutPending {
+			return nil
+		}
+		pending = true
+		return s.d.Repo.UpdatePayout(ctx, id, map[string]any{"submit_attempted_at": now})
+	})
+	return pending, err
+}
+
 // submitPayout sends a pending payout to its provider and records the answer.
 // A transient error leaves it pending for the next tick (the provider treats
-// the payout id as the idempotency key, so a repeat never pays twice).
+// the payout id as the idempotency key, so a repeat never pays twice); the
+// attempt stays marked, so the payout is not cancellable meanwhile. While the
+// payout account's cooldown runs, nothing is sent.
 func (s *CreatorService) submitPayout(ctx context.Context, p domain.CreatorPayout, k payoutKnown) {
 	if p.Status != domain.PayoutPending {
 		return
@@ -328,11 +365,24 @@ func (s *CreatorService) submitPayout(ctx context.Context, p domain.CreatorPayou
 	if !ok || !prov.Available() {
 		return
 	}
-	dest, err := s.destination(ctx, p.CreatorID, k.account)
+	account, err := s.accountOf(ctx, p.CreatorID, k.account)
+	var dest payout.Destination
+	if err == nil {
+		dest, err = s.destination(account)
+	}
 	if err != nil {
 		s.failPayout(ctx, p, "The bank details could not be read.", k)
 		warnErr(ctx, "creators: read the payout destination", err)
 		return
+	}
+	if accountRecentlyChanged(account, s.d.Clock.Now()) {
+		return // the next tick after the cooldown sends it, to the verified account
+	}
+	if ok, err := s.markAttempt(ctx, p.ID); err != nil {
+		warnErr(ctx, "creators: mark the payout attempt (will be retried)", err)
+		return
+	} else if !ok {
+		return // cancelled, marked paid or settled meanwhile
 	}
 	sub, err := prov.Submit(ctx, payout.Payout{ID: providerPayoutID(p), AmountCents: p.AmountCents, Currency: p.Currency, Memo: payoutMemoPrefix + p.Period}, dest)
 	if sub.RecipientID != "" && sub.RecipientID != dest.RecipientID {
@@ -477,8 +527,10 @@ type MarkPaidInput struct {
 	Note      string `json:"note"`
 }
 
-// MarkPayoutPaid records a transfer made outside the API (manual provider, or
-// a Mercury request approved in its dashboard).
+// MarkPayoutPaid records a transfer made outside the API: a manual payout, a
+// payout the provider refused (failed) and the administrator paid another way,
+// or a payout never sent to the provider. One the provider may be processing
+// is refused (payout_in_flight): its status updates by itself.
 func (s *CreatorService) MarkPayoutPaid(ctx context.Context, id uuid.UUID, in MarkPaidInput) (*CreatorPayoutView, error) {
 	ref := CleanLine(in.Reference)
 	note := CleanLine(in.Note)
@@ -499,10 +551,16 @@ func (s *CreatorService) MarkPayoutPaid(ctx context.Context, id uuid.UUID, in Ma
 		if err != nil {
 			return err
 		}
-		if p.Status != domain.PayoutPending && p.Status != domain.PayoutSubmitted && p.Status != domain.PayoutFailed {
-			return apperror.InvalidState("Only an unsettled payout can be marked as paid.")
+		if err := payoutMarkPaidError(*p); err != nil {
+			return err
 		}
-		upd := map[string]any{"provider_ref": ref, "provider_status": "marked_paid"}
+		// The administrator's reference is always audited; it becomes the
+		// payout's reference only when the provider gave none (a reference the
+		// provider returned is what polling and support rely on).
+		upd := map[string]any{"provider_status": "marked_paid"}
+		if p.ProviderRef == "" {
+			upd["provider_ref"] = ref
+		}
 		if err := s.settlePaid(ctx, p, upd, now); err != nil {
 			return err
 		}
@@ -517,7 +575,9 @@ func (s *CreatorService) MarkPayoutPaid(ctx context.Context, id uuid.UUID, in Ma
 	return s.payoutViewOf(ctx, id)
 }
 
-// CancelPayout cancels a pending or failed payout; its lines go back to approved.
+// CancelPayout cancels a failed payout, a manual pending one, or a pending one
+// that was never sent to its provider; its lines go back to approved. A payout
+// the provider may be processing answers payout_in_flight.
 func (s *CreatorService) CancelPayout(ctx context.Context, id uuid.UUID, reason string) (*CreatorPayoutView, error) {
 	reason, err := validReason(reason, creatorAdjustReasonMax)
 	if err != nil {
@@ -529,14 +589,18 @@ func (s *CreatorService) CancelPayout(ctx context.Context, id uuid.UUID, reason 
 		if err != nil {
 			return err
 		}
-		if p.Status != domain.PayoutPending && p.Status != domain.PayoutFailed {
-			return apperror.InvalidState("Only a pending or failed payout can be cancelled.")
+		if err := payoutCancelError(*p); err != nil {
+			return err
 		}
 		creatorID = p.CreatorID
 		if err := s.d.Repo.ReleaseLines(ctx, id); err != nil {
 			return err
 		}
-		return s.d.Repo.UpdatePayout(ctx, id, map[string]any{"status": domain.PayoutCancelled, "failure_reason": truncateString(reason, 300)})
+		upd := map[string]any{"status": domain.PayoutCancelled, "failure_reason": truncateString(reason, 300)}
+		if p.Kind == domain.PayoutScheduled {
+			upd["idempotency_key"] = "" // the cancelled row no longer holds the period's key: the run may make a new payout
+		}
+		return s.d.Repo.UpdatePayout(ctx, id, upd)
 	})
 	if err != nil {
 		return nil, mapRepoErr(err, "Payout")
@@ -563,7 +627,8 @@ func (s *CreatorService) RetryPayout(ctx context.Context, id uuid.UUID) (*Creato
 			return apperror.InvalidState("Only a failed payout can be retried.")
 		}
 		creatorID = p.CreatorID
-		return s.d.Repo.UpdatePayout(ctx, id, map[string]any{"status": domain.PayoutPending, "failure_reason": "", "provider_status": ""})
+		return s.d.Repo.UpdatePayout(ctx, id, map[string]any{"status": domain.PayoutPending, "failure_reason": "", "provider_status": "",
+			"submit_attempted_at": nil}) // the retry is a new transfer id: the earlier attempt no longer matters
 	})
 	if err != nil {
 		return nil, mapRepoErr(err, "Payout")

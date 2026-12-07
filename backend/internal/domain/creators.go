@@ -439,8 +439,11 @@ type CreatorPayoutAccount struct {
 	Hint                string    `gorm:"not null"`
 	ProviderRecipientID string    `gorm:"not null"`
 	VerifiedAt          *time.Time
-	CreatedAt           time.Time
-	UpdatedAt           time.Time
+	// DetailsChangedAt is when different details replaced earlier ones (nil:
+	// never); payouts are held for a while after it.
+	DetailsChangedAt *time.Time
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
 }
 
 func (CreatorPayoutAccount) TableName() string { return "creator_payout_accounts" }

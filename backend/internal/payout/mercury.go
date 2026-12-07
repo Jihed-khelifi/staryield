@@ -166,9 +166,18 @@ func (m *MercuryProvider) createRecipient(ctx context.Context, p Payout, dest De
 	if dest.Address.Line2 != "" {
 		addr["address2"] = dest.Address.Line2
 	}
-	body := map[string]any{"name": dest.AccountHolder, "nickname": "Staryield creator " + shortID(p.ID.String()), "defaultPaymentMethod": "ach",
+	body := map[string]any{"name": dest.AccountHolder, "nickname": recipientNickname(dest, p), "defaultPaymentMethod": "ach",
 		"electronicRoutingInfo": map[string]any{"accountNumber": dest.AccountNumber, "routingNumber": dest.RoutingNumber,
 			"electronicAccountType": kind, "address": addr}}
+	// Creating a recipient is not idempotent and its answer can be lost after
+	// Mercury created it: look for the deterministic nickname first, so a retry
+	// reuses that recipient instead of creating a duplicate.
+	if dest.RecipientKey != "" {
+		id, err := m.findRecipient(ctx, body["nickname"].(string))
+		if err != nil || id != "" {
+			return id, err
+		}
+	}
 	var rec struct {
 		ID string `json:"id"`
 	}
@@ -180,6 +189,55 @@ func (m *MercuryProvider) createRecipient(ctx context.Context, p Payout, dest De
 		return "", errors.New("mercury: the recipient has no id")
 	}
 	return rec.ID, nil
+}
+
+// recipientNickname is the nickname a recipient is created with: derived from
+// the destination's key when it has one (so it can be found again), else from
+// the payout.
+func recipientNickname(dest Destination, p Payout) string {
+	if dest.RecipientKey != "" {
+		return "staryield-creator-" + dest.RecipientKey
+	}
+	return "Staryield creator " + shortID(p.ID.String())
+}
+
+// recipientPages bounds the scan of Mercury's recipients (1000 per page).
+const recipientPages = 50
+
+// findRecipient scans the active recipients (GET /recipients has no filter,
+// only cursors) for the nickname; "" when there is none. An error means the
+// scan could not be completed: the caller must not create a recipient then.
+func (m *MercuryProvider) findRecipient(ctx context.Context, nickname string) (string, error) {
+	cursor := ""
+	for page := 0; page < recipientPages; page++ {
+		path := "/recipients?limit=1000"
+		if cursor != "" {
+			path += "&start_after=" + url.QueryEscape(cursor)
+		}
+		var out struct {
+			Recipients []struct {
+				ID       string `json:"id"`
+				Status   string `json:"status"`
+				Nickname string `json:"nickname"`
+			} `json:"recipients"`
+			Page struct {
+				Next string `json:"nextPage"`
+			} `json:"page"`
+		}
+		if err := m.do(ctx, http.MethodGet, path, nil, &out, true); err != nil {
+			return "", err
+		}
+		for _, r := range out.Recipients {
+			if r.Nickname == nickname && r.Status != "deleted" && r.ID != "" {
+				return r.ID, nil
+			}
+		}
+		if out.Page.Next == "" || len(out.Recipients) < 1000 {
+			return "", nil
+		}
+		cursor = out.Page.Next
+	}
+	return "", errors.New("mercury: too many recipients to search")
 }
 
 // Refresh implements Provider.

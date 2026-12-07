@@ -75,9 +75,18 @@ func (s *CreatorService) MyPayoutAccount(ctx context.Context, userID uuid.UUID) 
 	return s.accountView(a, d.AccountHolder), nil
 }
 
-// SavePayoutAccount answers PUT /me/creator/payout-account. Changing the
-// account drops the linked provider recipient (it belonged to the old bank).
-func (s *CreatorService) SavePayoutAccount(ctx context.Context, userID uuid.UUID, in bankdetails.Input) (*PayoutAccountView, error) {
+// PayoutAccountInput is the body of PUT /me/creator/payout-account: the bank
+// details and the password of the signed-in user (every save re-checks it).
+type PayoutAccountInput struct {
+	bankdetails.Input
+	Password string `json:"password"`
+}
+
+// SavePayoutAccount answers PUT /me/creator/payout-account. Every save
+// re-checks the password. Replacing the account with a different one drops the
+// linked provider recipient (it belonged to the old bank), tells the creator
+// by e-mail and notification, and holds payouts for payoutAccountCooldown.
+func (s *CreatorService) SavePayoutAccount(ctx context.Context, userID uuid.UUID, in PayoutAccountInput) (*PayoutAccountView, error) {
 	c, err := s.own(ctx, userID)
 	if err != nil {
 		return nil, err
@@ -85,7 +94,10 @@ func (s *CreatorService) SavePayoutAccount(ctx context.Context, userID uuid.UUID
 	if c.Status != domain.CreatorActive && c.Status != domain.CreatorPaused {
 		return nil, apperror.InvalidState("Your partner account is not active.")
 	}
-	details, fields := bankdetails.Validate(in)
+	if err := reauthPassword(ctx, s.d.Users, s.d.Hasher, userID, in.Password); err != nil {
+		return nil, err
+	}
+	details, fields := bankdetails.Validate(in.Input)
 	if len(fields) > 0 {
 		return nil, apperror.Validation(fields)
 	}
@@ -103,20 +115,36 @@ func (s *CreatorService) SavePayoutAccount(ctx context.Context, userID uuid.UUID
 	now := s.d.Clock.Now()
 	acc := &domain.CreatorPayoutAccount{CreatorID: c.ID, Country: details.Country, Currency: details.Currency, Method: details.Method,
 		DetailsEnc: sealed, Hint: details.Hint(), CreatedAt: now, UpdatedAt: now}
+	var changed bool
 	err = s.d.Tx.WithinTx(ctx, func(ctx context.Context) error {
-		if old, err := s.d.Repo.PayoutAccountOf(ctx, c.ID); err == nil {
-			if prev, derr := s.openDetails(old); derr == nil && bankdetails.SameAccount(prev, details) {
-				acc.ProviderRecipientID, acc.VerifiedAt = old.ProviderRecipientID, old.VerifiedAt
-			}
-		} else if !errors.Is(err, repository.ErrNotFound) {
+		changed = false
+		// Saves of one creator are serialised, so "replaced" is decided on the row that is replaced.
+		if _, err := s.d.Repo.CreatorByIDForUpdate(ctx, c.ID); err != nil {
 			return err
+		}
+		old, err := s.d.Repo.PayoutAccountOf(ctx, c.ID)
+		switch {
+		case errors.Is(err, repository.ErrNotFound):
+			// the first account: nothing is replaced
+		case err != nil:
+			return err
+		default:
+			if prev, derr := s.openDetails(old); derr == nil && bankdetails.SameAccount(prev, details) {
+				acc.ProviderRecipientID, acc.VerifiedAt, acc.DetailsChangedAt = old.ProviderRecipientID, old.VerifiedAt, old.DetailsChangedAt
+			} else {
+				changed, acc.DetailsChangedAt = true, &now // details that cannot be compared count as different
+			}
 		}
 		return s.d.Repo.UpsertPayoutAccount(ctx, acc)
 	})
 	if err != nil {
-		return nil, apperror.Internal(err)
+		return nil, mapRepoErr(err, "Creator")
 	}
-	s.record(ctx, "creator.payout_account_saved", c.ID, map[string]any{"country": details.Country, "currency": details.Currency, "method": details.Method})
+	s.record(ctx, "creator.payout_account_saved", c.ID, map[string]any{"country": details.Country, "currency": details.Currency, "method": details.Method,
+		"changed": changed})
+	if changed {
+		s.announceAccountChange(ctx, c, details)
+	}
 	s.publishUpdated(ctx, c.UserID, "payout")
 	return s.accountView(acc, details.AccountHolder), nil
 }
@@ -136,11 +164,14 @@ func (s *CreatorService) PayoutAccountForAdmin(ctx context.Context, id uuid.UUID
 	if err != nil {
 		return nil, mapRepoErr(err, "Payout account")
 	}
+	// The view is audited first: when the audit row cannot be written nothing is decrypted or returned.
+	if err := s.recordStrict(ctx, "creator.payout_account_viewed", c.ID, map[string]any{"reason": reason}); err != nil {
+		return nil, err
+	}
 	d, err := s.openDetails(a)
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
-	s.record(ctx, "creator.payout_account_viewed", c.ID, map[string]any{"reason": reason})
 	return &PayoutAccountDetails{PayoutAccountView: *s.accountView(a, d.AccountHolder), ProviderRecipientLinked: a.ProviderRecipientID != "", Details: d}, nil
 }
 

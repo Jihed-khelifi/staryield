@@ -509,9 +509,9 @@ func (s *CreatorService) CancelBooking(ctx context.Context, userID, id uuid.UUID
 		if b.Status != domain.BookingBooked || !now.Before(b.StartsAt) {
 			return apperror.InvalidState("Only a booking that has not started can be cancelled.")
 		}
-		if n, err := s.d.Repo.BookingSessions(ctx, id); err != nil {
+		if attempts, err := s.d.Repo.BookingAttempts(ctx, id); err != nil {
 			return err
-		} else if n > 0 {
+		} else if len(attempts) > 0 {
 			return apperror.InvalidState("Only a booking that has not started can be cancelled.")
 		}
 		b.Status = domain.BookingCancelled
@@ -527,44 +527,72 @@ func (s *CreatorService) CancelBooking(ctx context.Context, userID, id uuid.UUID
 }
 
 // StartBooking answers POST /me/creator/bookings/:id/start: from 10 minutes
-// before to 15 minutes after the start it requests the partner live chat. An
-// attempt that is still live is returned again; one that ended unanswered
-// (declined, expired) may be tried again inside the window.
+// before to 15 minutes after the start it requests the partner live chat.
+// The booking row is locked for the whole decision (Cancel takes the same
+// lock), so a start and a cancel, or two starts, cannot interleave. An attempt
+// that is still live is returned again; one that ended unanswered (declined,
+// expired) may be tried again inside the window; once an earlier attempt
+// billed minutes the reading was held and no further attempt is made.
 func (s *CreatorService) StartBooking(ctx context.Context, userID, id uuid.UUID) (uuid.UUID, error) {
 	c, err := s.own(ctx, userID)
 	if err != nil {
 		return uuid.Nil, err
 	}
-	b, err := s.d.Repo.BookingByID(ctx, id)
-	if err != nil || b.CreatorID != c.ID {
-		return uuid.Nil, apperror.NotFound("Booking")
-	}
-	now := s.d.Clock.Now()
-	if !b.CanStart(now) {
-		return uuid.Nil, apperror.InvalidState("This reading can be started from 10 minutes before it begins until 15 minutes after.")
-	}
-	if c.Status != domain.CreatorActive {
-		return uuid.Nil, apperror.InvalidState("Partner readings are available while your partner account is active.")
-	}
-	if b.SessionID != nil {
-		if sess, err := s.d.Repo.SessionByID(ctx, *b.SessionID); err == nil && liveSession(sess.Status) {
-			return sess.ID, nil
-		}
-	}
 	if s.d.Chat == nil {
 		return uuid.Nil, apperror.Unavailable(errors.New("creators: no chat service"))
 	}
-	attempt, err := s.d.Repo.BookingSessions(ctx, id)
+	now := s.d.Clock.Now()
+	var sessionID uuid.UUID
+	err = s.d.Tx.WithinTx(ctx, func(ctx context.Context) error {
+		b, err := s.d.Repo.BookingForUpdate(ctx, id)
+		if err != nil {
+			return err
+		}
+		if b.CreatorID != c.ID {
+			return repository.ErrNotFound
+		}
+		if !b.CanStart(now) {
+			return apperror.InvalidState("This reading can be started from 10 minutes before it begins until 15 minutes after.")
+		}
+		if c.Status != domain.CreatorActive {
+			return apperror.InvalidState("Partner readings are available while your partner account is active.")
+		}
+		attempts, err := s.d.Repo.BookingAttempts(ctx, id)
+		if err != nil {
+			return err
+		}
+		switch live, held := bookingAttemptState(attempts); {
+		case live != uuid.Nil:
+			sessionID = live
+			return nil
+		case held:
+			return apperror.InvalidState("This reading already took place or is in progress. Book a new one.")
+		}
+		view, err := s.d.Chat.RequestPartnerSession(ctx, userID, b.PsychicID, b.ID, fmt.Sprintf("partner-%s-%d", b.ID, len(attempts)))
+		if err != nil {
+			return err
+		}
+		sessionID = view.ID
+		return s.d.Repo.UpdateBooking(ctx, id, map[string]any{"session_id": view.ID})
+	})
 	if err != nil {
-		return uuid.Nil, apperror.Internal(err)
+		return uuid.Nil, mapRepoErr(err, "Booking")
 	}
-	view, err := s.d.Chat.RequestPartnerSession(ctx, userID, b.PsychicID, b.ID, fmt.Sprintf("partner-%s-%d", b.ID, attempt))
-	if err != nil {
-		return uuid.Nil, err
-	}
-	warnErr(ctx, "creators: link the session to the booking", s.d.Repo.UpdateBooking(ctx, id, map[string]any{"session_id": view.ID}))
 	s.publishUpdated(ctx, c.UserID, "booking")
-	return view.ID, nil
+	return sessionID, nil
+}
+
+// bookingAttemptState reads a booking's earlier sessions: the one still being
+// set up or running (uuid.Nil: none), and whether any billed or sponsored
+// minutes, which means the reading was held.
+func bookingAttemptState(attempts []domain.Session) (live uuid.UUID, held bool) {
+	for _, a := range attempts {
+		if liveSession(a.Status) && live == uuid.Nil {
+			live = a.ID
+		}
+		held = held || a.BilledMinutes > 0 || a.SponsoredMinutes > 0
+	}
+	return live, held
 }
 
 // liveSession reports whether a session is still being set up or running.

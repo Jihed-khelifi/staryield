@@ -182,8 +182,9 @@ type CreatorPayoutRepository interface {
 	// NextBooking returns the creator's next booked reading.
 	NextBooking(ctx context.Context, creatorID uuid.UUID, after time.Time) (*domain.CreatorBooking, error)
 	ExpireBookings(ctx context.Context, cutoff time.Time, limit int) ([]ExpiredBooking, error)
-	// BookingSessions counts the chat sessions requested for a booking.
-	BookingSessions(ctx context.Context, bookingID uuid.UUID) (int64, error)
+	// BookingAttempts lists the chat sessions requested for a booking (id,
+	// status and minutes only), oldest first.
+	BookingAttempts(ctx context.Context, bookingID uuid.UUID) ([]domain.Session, error)
 	// SpendPartnerMinute counts one started minute (false when none is left).
 	SpendPartnerMinute(ctx context.Context, creatorID uuid.UUID) (bool, error)
 	// SessionByID returns a chat session.
@@ -193,7 +194,7 @@ type CreatorPayoutRepository interface {
 // UpsertPayoutAccount implements CreatorPayoutRepository.
 func (r *GormCreatorRepository) UpsertPayoutAccount(ctx context.Context, a *domain.CreatorPayoutAccount) error {
 	return r.conn(ctx).Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "creator_id"}}, DoUpdates: clause.AssignmentColumns([]string{
-		"country", "currency", "method", "details_enc", "hint", "provider_recipient_id", "verified_at"})}).Create(a).Error
+		"country", "currency", "method", "details_enc", "hint", "provider_recipient_id", "verified_at", "details_changed_at"})}).Create(a).Error
 }
 
 // SetProviderRecipient implements CreatorPayoutRepository.
@@ -387,7 +388,7 @@ func (r *GormCreatorRepository) PayoutsOfPeriod(ctx context.Context, period stri
 		return out, nil
 	}
 	var rows []domain.CreatorPayout
-	if err := r.conn(ctx).Where("creator_id IN ? AND period = ? AND kind = 'scheduled'", creatorIDs, period).Find(&rows).Error; err != nil {
+	if err := r.conn(ctx).Where("creator_id IN ? AND period = ? AND kind = 'scheduled' AND status <> 'cancelled'", creatorIDs, period).Find(&rows).Error; err != nil {
 		return nil, err
 	}
 	for _, p := range rows {
@@ -767,11 +768,12 @@ func (r *GormCreatorRepository) ExpireBookings(ctx context.Context, cutoff time.
 	return out, err
 }
 
-// BookingSessions implements CreatorPayoutRepository (chat_sessions_creator_booking_idx).
-func (r *GormCreatorRepository) BookingSessions(ctx context.Context, bookingID uuid.UUID) (int64, error) {
-	var n int64
-	err := r.conn(ctx).Model(&domain.Session{}).Where("creator_booking_id = ?", bookingID).Count(&n).Error
-	return n, err
+// BookingAttempts implements CreatorPayoutRepository (chat_sessions_creator_booking_idx).
+func (r *GormCreatorRepository) BookingAttempts(ctx context.Context, bookingID uuid.UUID) ([]domain.Session, error) {
+	var out []domain.Session
+	err := r.conn(ctx).Select("id", "status", "billed_minutes", "sponsored_minutes").Where("creator_booking_id = ?", bookingID).
+		Order("requested_at, id").Find(&out).Error
+	return out, err
 }
 
 // SpendPartnerMinute implements CreatorPayoutRepository: one atomic, conditional increment.

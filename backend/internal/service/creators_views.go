@@ -163,6 +163,9 @@ const (
 	BlockerOpenFlags        PayoutBlocker = "open_flags"
 	BlockerInvited          PayoutBlocker = "invited"
 	BlockerProviderDown     PayoutBlocker = "provider_unavailable"
+	// BlockerAccountRecentlyChanged holds payouts for payoutAccountCooldown after
+	// different bank details replaced earlier ones.
+	BlockerAccountRecentlyChanged PayoutBlocker = "account_recently_changed"
 )
 
 // PayoutCheck is one pre-flight check of a payout.

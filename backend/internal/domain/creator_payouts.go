@@ -40,8 +40,11 @@ type CreatorPayout struct {
 	InitiatedBy    *uuid.UUID `gorm:"type:uuid"`
 	SubmittedAt    *time.Time
 	PaidAt         *time.Time
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
+	// SubmitAttemptedAt is set just before the provider is called: from then
+	// on the provider may have accepted the transfer, whatever answer came back.
+	SubmitAttemptedAt *time.Time
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
 }
 
 func (CreatorPayout) TableName() string { return "creator_payouts" }

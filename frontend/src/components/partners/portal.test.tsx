@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/api/creators", async (importActual) => ({ ...(await importActual<typeof import("@/lib/api/creators")>()), creatorsApi: mocks.api }));
 vi.mock("@/lib/auth/session-provider", () => ({
+  useSession: () => ({ user: { id: "u1", email: "luna@example.com", role: "client" } }),
   useRealtimeEvent: (_name: string, handler: (event: unknown) => void) => {
     React.useEffect(() => {
       mocks.handlers.add(handler);
@@ -188,10 +189,7 @@ describe("BankDetailsCard", () => {
     expect(mocks.api.savePayoutAccount).not.toHaveBeenCalled();
   });
 
-  it("saves a valid US account and shows the masked view", async () => {
-    mocks.api.payoutAccount.mockResolvedValue(null);
-    mocks.api.savePayoutAccount.mockResolvedValue({ ...saved, country: "US", currency: "USD", hint: "6789" });
-    renderCard();
+  const fillUs = async (password?: string) => {
     fireEvent.change(await screen.findByTestId("bank-country"), { target: { value: "US" } });
     fireEvent.change(await screen.findByTestId("bank-holder"), { target: { value: "Luna Vega" } });
     fireEvent.change(screen.getByTestId("bank-routing"), { target: { value: "021000021" } });
@@ -199,8 +197,55 @@ describe("BankDetailsCard", () => {
     fireEvent.change(screen.getByTestId("address-line1"), { target: { value: "1 Main St" } });
     fireEvent.change(screen.getByTestId("address-city"), { target: { value: "Austin" } });
     fireEvent.change(screen.getByTestId("address-postal"), { target: { value: "73301" } });
+    if (password) fireEvent.change(screen.getByTestId("bank-password"), { target: { value: password } });
+  };
+
+  it("saves a valid US account with the password and shows the masked view", async () => {
+    mocks.api.payoutAccount.mockResolvedValue(null);
+    mocks.api.savePayoutAccount.mockResolvedValue({ ...saved, country: "US", currency: "USD", hint: "6789" });
+    renderCard();
+    await fillUs("Correct-horse-1");
     fireEvent.click(screen.getByTestId("bank-save"));
     await waitFor(() => expect(screen.getByTestId("bank-saved")).toBeTruthy());
-    expect(mocks.api.savePayoutAccount.mock.calls[0][0]).toMatchObject({ country: "US", currency: "USD", routing_number: "021000021", account_type: "checking" });
+    expect(mocks.api.savePayoutAccount.mock.calls[0][0]).toMatchObject({ country: "US", currency: "USD", routing_number: "021000021", account_type: "checking", password: "Correct-horse-1" });
+    // The password does not survive the save: editing again shows an empty field.
+    fireEvent.click(screen.getByTestId("bank-edit"));
+    fireEvent.change(await screen.findByTestId("bank-country"), { target: { value: "US" } });
+    expect((screen.getByTestId("bank-password") as HTMLInputElement).value).toBe("");
+  });
+
+  it("requires the current password in the browser", async () => {
+    mocks.api.payoutAccount.mockResolvedValue(null);
+    renderCard();
+    await fillUs();
+    fireEvent.click(screen.getByTestId("bank-save"));
+    const field = await screen.findByTestId("bank-password");
+    await waitFor(() => expect(field.getAttribute("aria-invalid")).toBe("true"));
+    expect(screen.getByText("Enter your current password.")).toBeTruthy();
+    expect(mocks.api.savePayoutAccount).not.toHaveBeenCalled();
+  });
+
+  it("maps the API's 422 on the password to its field and empties it", async () => {
+    mocks.api.payoutAccount.mockResolvedValue(null);
+    mocks.api.savePayoutAccount.mockRejectedValue(
+      new ApiError({ status: 422, code: "validation_failed", message: "Some fields need attention.", details: { fields: { password: "The password is incorrect." } } }),
+    );
+    renderCard();
+    await fillUs("Wrong-password-1");
+    fireEvent.click(screen.getByTestId("bank-save"));
+    const field = (await screen.findByTestId("bank-password")) as HTMLInputElement;
+    await waitFor(() => expect(field.getAttribute("aria-invalid")).toBe("true"));
+    expect(screen.getByText("The password is incorrect.")).toBeTruthy();
+    expect(field.value).toBe("");
+  });
+
+  it("shows the set-a-password guidance when the account has no password", async () => {
+    mocks.api.payoutAccount.mockResolvedValue(null);
+    mocks.api.savePayoutAccount.mockRejectedValue(new ApiError({ status: 409, code: "password_not_set", message: "no password" }));
+    renderCard();
+    await fillUs("Anything-1234");
+    fireEvent.click(screen.getByTestId("bank-save"));
+    expect(await screen.findByTestId("password-not-set")).toBeTruthy();
+    expect(screen.getByTestId("create-password")).toBeTruthy();
   });
 });
