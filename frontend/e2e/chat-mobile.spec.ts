@@ -7,7 +7,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 import { expectNoA11yViolations } from "./a11y";
-import { API_URL, CLIENT, advisor, expectNoHorizontalScroll, pngFixture, setAvailability, signIn, signedInPage } from "./helpers";
+import { API_URL, CLIENT, advisor, expectNoHorizontalScroll, pngFixture, setAvailability, signIn, signedInPage, siteHeader } from "./helpers";
 
 /** The signed-in user's unread total, straight from the API (cookies of the page's context). */
 async function unreadTotal(page: Page): Promise<number> {
@@ -46,7 +46,7 @@ test.describe("header chat shortcut visibility", { tag: "@responsive" }, () => {
     test(`absent for anonymous visitors on ${path}`, async ({ page }) => {
       await page.goto(path);
       // Phones hide the header on the sign-in pages by design: it only has to be rendered.
-      await expect(page.locator("header.site-header")).toBeAttached();
+      await expect(siteHeader(page)).toBeAttached();
       await expect(page.getByTestId("chat-shortcut")).toHaveCount(0);
     });
   }
@@ -95,7 +95,7 @@ test.describe("phone chatroom layout", { tag: "@mobile-only" }, () => {
     await expect(page.getByRole("navigation", { name: "Main navigation" })).toHaveCount(0);
 
     // No site header on phones in the chatroom (the chat header is the top bar, §20.2).
-    await expect(page.locator("header.site-header")).toBeHidden();
+    await expect(siteHeader(page)).toBeHidden();
     await expect(page.getByTestId("mobile-menu-trigger")).toBeHidden();
 
     // Switcher: compact quick links.
@@ -153,7 +153,7 @@ test.describe("phone chatroom top bar and drawer (revisions 3.1)", { tag: "@mobi
     await page.goto(`/en/chatroom?reader=${THEO.slug}`);
     await expect(page.getByRole("textbox", { name: "Message" })).toBeVisible();
     const { header, tools } = stateOf(page);
-    await expect(page.locator("header.site-header")).toBeHidden();
+    await expect(siteHeader(page)).toBeHidden();
     // The chat header starts at the very top of the screen and the whole top chrome stays slim.
     const h = (await header.boundingBox())!;
     expect(h.y).toBeLessThanOrEqual(1);
@@ -272,7 +272,7 @@ test.describe("phone chatroom top bar and drawer (revisions 3.1)", { tag: "@mobi
       await page.goto("/en/chatroom");
       // With a conversation: the chat header; without one: a slim bar that still opens the drawer.
       await expect(page.locator("[data-testid=chat-header], [data-testid=chat-topbar]").filter({ visible: true }).first()).toBeVisible();
-      await expect(page.locator("header.site-header")).toBeHidden();
+      await expect(siteHeader(page)).toBeHidden();
       if ((await page.getByTestId("chat-header").count()) > 0) {
         await expect(page.getByTestId("chat-session-tools").getByTestId("availability-menu")).toBeVisible();
       }
@@ -299,7 +299,7 @@ test.describe("tablet and desktop keep the site header", { tag: "@responsive" },
         await signIn(page, CLIENT.email, CLIENT.password);
         await page.goto(`/en/chatroom?reader=${THEO.slug}`);
       }
-      await expect(page.locator("header.site-header")).toBeVisible();
+      await expect(siteHeader(page)).toBeVisible();
       await expect(page.getByTestId("chat-header").getByTestId("report-issue-trigger")).toHaveAttribute("data-placement", "header");
       await expect(page.getByTestId("switcher-account")).toHaveCount(0);
       await expectNoHorizontalScroll(page);

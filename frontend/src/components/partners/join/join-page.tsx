@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { COMPANY } from "@/config/company";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -21,9 +21,9 @@ import { Button } from "@/components/ui/button";
 import { FoundingBadge, termsSentence } from "@/components/partners/dashboard/welcome-card";
 import { Kicker, Notice, PortalCard, Shimmer } from "@/components/partners/ui";
 
-/** The invitation token of the address (`?token=`), read on the client; null when there is none or it is malformed. */
-export function inviteTokenFromSearch(search: string): string | null {
-  const token = new URLSearchParams(search).get("token")?.trim() ?? "";
+/** The invitation token of the address (`?token=`); null when there is none or it is malformed. */
+export function inviteTokenFromParams(params: Pick<URLSearchParams, "get">): string | null {
+  const token = params.get("token")?.trim() ?? "";
   return /^[A-Za-z0-9_-]{16,256}$/.test(token) ? token : null;
 }
 
@@ -132,9 +132,23 @@ function InviteProblem({ status }: { status: Exclude<CreatorInvitePreview["statu
  * accept checkbox; accepting joins the program and opens the portal.
  */
 export function JoinPage() {
-  const { text, locale } = useI18n();
+  // The router's query, not `window.location`: after signing in, the page renders before the address bar changes.
+  // A prerender has no query, so the card renders on the client (the boundary shows the loading card meanwhile).
+  return (
+    <PublicFrame>
+      <div className="mx-auto grid w-full max-w-xl gap-5 px-5 py-10 lg:py-16">
+        <React.Suspense fallback={<JoinCardFrame body={<InviteLoading />} />}>
+          <JoinCard />
+        </React.Suspense>
+      </div>
+    </PublicFrame>
+  );
+}
+
+function JoinCard() {
   const { status, user } = useSession();
-  const [token] = React.useState<string | null>(() => (typeof window === "undefined" ? null : inviteTokenFromSearch(window.location.search)));
+  const { text, locale } = useI18n();
+  const token = inviteTokenFromParams(useSearchParams());
   const signedOut = status === "anonymous";
   const invite = useAsync((signal) => creatorsApi.invite(token ?? "", signal), [token, user?.id ?? "anon"], Boolean(token) && status !== "loading");
   const data = invite.data;
@@ -150,13 +164,7 @@ export function JoinPage() {
   } else if (invite.error && !data) {
     body = toApiError(invite.error).code === "invite_expired" || toApiError(invite.error).code === "invalid_token" ? <InviteProblem status="expired" /> : <ErrorState error={invite.error} onRetry={invite.reload} />;
   } else if (!data || status === "loading") {
-    body = (
-      <div role="status" aria-busy="true" className="grid gap-3">
-        <p className="sr-only">{text("Loading your invitation…")}</p>
-        <Shimmer className="h-6 w-2/3" />
-        <Shimmer className="h-24" />
-      </div>
-    );
+    body = <InviteLoading />;
   } else if (data.status === "expired" || data.status === "used" || data.status === "email_mismatch") {
     body = <InviteProblem status={data.status} />;
   } else if (signedOut || data.status === "sign_in_required") {
@@ -184,19 +192,32 @@ export function JoinPage() {
     body = <AcceptStep invite={data} token={token} />;
   }
 
+  return <JoinCardFrame invite={data} body={body} />;
+}
+
+/** The invitation card: the greeting (by name once the invitation is known) above the step. */
+function JoinCardFrame({ invite, body }: { invite?: CreatorInvitePreview | null; body: React.ReactNode }) {
+  const { text } = useI18n();
   return (
-    <PublicFrame>
-      <div className="mx-auto grid w-full max-w-xl gap-5 px-5 py-10 lg:py-16">
-        <PortalCard className={cn("grid gap-4 p-6")} data-testid="join-card">
-          <Kicker>{text("partner program")}</Kicker>
-          {data?.founding ? <FoundingBadge /> : null}
-          <h1 className="text-[28px] leading-tight text-theme-text">
-            {data?.display_name ? text("welcome, {value0}", { value0: data.display_name }) : text("join the Staryield partner program")}
-          </h1>
-          {body}
-        </PortalCard>
-      </div>
-    </PublicFrame>
+    <PortalCard className={cn("grid gap-4 p-6")} data-testid="join-card">
+      <Kicker>{text("partner program")}</Kicker>
+      {invite?.founding ? <FoundingBadge /> : null}
+      <h1 className="text-[28px] leading-tight text-theme-text">
+        {invite?.display_name ? text("welcome, {value0}", { value0: invite.display_name }) : text("join the Staryield partner program")}
+      </h1>
+      {body}
+    </PortalCard>
+  );
+}
+
+function InviteLoading() {
+  const { text } = useI18n();
+  return (
+    <div role="status" aria-busy="true" className="grid gap-3">
+      <p className="sr-only">{text("Loading your invitation…")}</p>
+      <Shimmer className="h-6 w-2/3" />
+      <Shimmer className="h-24" />
+    </div>
   );
 }
 

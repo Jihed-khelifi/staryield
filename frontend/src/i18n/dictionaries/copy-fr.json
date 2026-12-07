@@ -3402,5 +3402,6 @@
   "You don't have enough partner minutes left for this reading.": "Il ne vous reste pas assez de minutes partenaire pour cette lecture.",
   "This reader can't take bookings right now. Pick another reader.": "Ce conseiller ne peut pas prendre de réservations pour le moment. Choisissez-en un autre.",
   "Your reader is not online yet.": "Votre conseiller n’est pas encore en ligne.",
-  "This is in use and can't be changed.": "Ceci est utilisé et ne peut pas être modifié."
+  "This is in use and can't be changed.": "Ceci est utilisé et ne peut pas être modifié.",
+  "Enter the state or region (up to 80 characters).": "Saisissez l'état ou la région (80 caractères au maximum)."
 }

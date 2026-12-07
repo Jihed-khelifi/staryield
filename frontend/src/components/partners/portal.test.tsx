@@ -196,6 +196,7 @@ describe("BankDetailsCard", () => {
     fireEvent.change(screen.getByTestId("bank-account"), { target: { value: "123456789" } });
     fireEvent.change(screen.getByTestId("address-line1"), { target: { value: "1 Main St" } });
     fireEvent.change(screen.getByTestId("address-city"), { target: { value: "Austin" } });
+    fireEvent.change(screen.getByTestId("address-region"), { target: { value: "TX" } });
     fireEvent.change(screen.getByTestId("address-postal"), { target: { value: "73301" } });
     if (password) fireEvent.change(screen.getByTestId("bank-password"), { target: { value: password } });
   };

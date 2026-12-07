@@ -114,6 +114,7 @@ test.describe("portal", () => {
     await page.getByTestId("bank-account").fill("123456789");
     await page.getByTestId("address-line1").fill("1 Main St");
     await page.getByTestId("address-city").fill("Austin");
+    await page.getByTestId("address-region").fill("TX");
     await page.getByTestId("address-postal").fill("73301");
     await page.getByTestId("bank-password").fill(creator.password);
     await page.getByTestId("bank-save").click();
@@ -150,6 +151,14 @@ test.describe("portal", () => {
 });
 
 test.describe("creator code", () => {
+  /** Sign-up is two steps: the e-mail, then the password step that carries the creator code field. */
+  async function passwordStep(page: Page, email = `e2e+code-${Date.now()}@staryield.test`) {
+    await page.goto("/en/signup");
+    await page.getByTestId("signup-email-form").locator("input[name=email]").fill(email);
+    await page.getByTestId("signup-email-form").locator("button[type=submit]").click();
+    await page.waitForURL(/\/en\/signup\/password/);
+  }
+
   test("?code= is kept, prefilled at sign-up and sent as attribution.creator_code", async ({ page }) => {
     test.skip(!creator.code, "needs E2E_CREATOR_CODE");
     await page.goto(`/en?code=${creator.code.toLowerCase()}`);
@@ -157,9 +166,8 @@ test.describe("creator code", () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("staryield.creator_code") ?? "null")?.code)).toBe(creator.code);
 
     const registration = page.waitForRequest((r) => r.url().endsWith("/api/v1/auth/register"));
-    await page.goto("/en/signup/password");
+    await passwordStep(page);
     await expect(page.getByTestId("signup-creator-code-input")).toHaveValue(creator.code);
-    await page.locator("input[name=email]").fill(`e2e+code-${Date.now()}@staryield.test`);
     await page.locator("input[name=password]").fill("E2e!Secure#2026x");
     await page.locator("input[name=confirm]").fill("E2e!Secure#2026x");
     await page.locator("form button[type=submit]").click();
@@ -167,7 +175,7 @@ test.describe("creator code", () => {
   });
 
   test("an unknown code collapses by default and is explained under the field", async ({ page }) => {
-    await page.goto("/en/signup/password");
+    await passwordStep(page);
     await expect(page.getByTestId("signup-creator-code-toggle")).toHaveAttribute("aria-expanded", "false");
     await page.getByTestId("signup-creator-code-toggle").click();
     await page.getByTestId("signup-creator-code-input").fill("a");

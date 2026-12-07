@@ -11,7 +11,7 @@ import { groupIban } from "@/lib/creators/bank";
 import { useCreatorPortal } from "@/lib/creators/portal-provider";
 import { applyApiError } from "@/lib/forms/server-errors";
 import { useSchemaForm } from "@/lib/forms/use-schema-form";
-import { emptyPayoutAccountForm, payoutAccountSchema, toPayoutInput, type PayoutAccountFormValues } from "@/lib/schemas/payout-account";
+import { emptyPayoutAccountForm, payoutAccountSchema, regionRequired, toPayoutInput, type PayoutAccountFormValues } from "@/lib/schemas/payout-account";
 import { useAsync } from "@/lib/use-async";
 import { isPasswordNotSet, PasswordNotSetNotice } from "@/components/account/settings/password-not-set";
 import { announce } from "@/components/feedback/live-region";
@@ -70,6 +70,7 @@ function BankForm({ onSaved, onCancel, initialCountry }: { onSaved: (account: Pa
   const form = useSchemaForm(payoutAccountSchema, { defaultValues: emptyPayoutAccountForm(initialCountry) satisfies PayoutAccountFormValues });
   const { errors } = form.formState;
   const country = form.watch("country");
+  const addressCountry = form.watch("address.country");
   const kind = country ? bankKindFor(country) : null;
   const countries = React.useMemo(
     () => [...PAYOUT_COUNTRIES].map((code) => ({ code, name: regionName(code, locale) || code })).sort((a, b) => a.name.localeCompare(b.name, locale)),
@@ -207,8 +208,11 @@ function BankForm({ onSaved, onCancel, initialCountry }: { onSaved: (account: Pa
                 <PortalField label={text("city")} error={err(errors.address?.city?.message)}>
                   {(props) => <input {...props} {...form.register("address.city")} type="text" autoComplete="address-level2" className={INPUT_CLASS} data-testid="address-city" />}
                 </PortalField>
-                <PortalField label={`${text("state or region")} (${text("optional")})`} error={err(errors.address?.region?.message)}>
-                  {(props) => <input {...props} {...form.register("address.region")} type="text" autoComplete="address-level1" className={INPUT_CLASS} />}
+                <PortalField
+                  label={regionRequired(addressCountry) ? text("state or region") : `${text("state or region")} (${text("optional")})`}
+                  error={err(errors.address?.region?.message)}
+                >
+                  {(props) => <input {...props} {...form.register("address.region")} type="text" autoComplete="address-level1" className={INPUT_CLASS} data-testid="address-region" />}
                 </PortalField>
                 <PortalField label={text("postal code")} error={err(errors.address?.postal_code?.message)}>
                   {(props) => <input {...props} {...form.register("address.postal_code")} type="text" autoComplete="postal-code" className={INPUT_CLASS} data-testid="address-postal" />}

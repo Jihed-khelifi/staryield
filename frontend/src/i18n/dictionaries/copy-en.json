@@ -3402,5 +3402,6 @@
   "You don't have enough partner minutes left for this reading.": "You don't have enough partner minutes left for this reading.",
   "This reader can't take bookings right now. Pick another reader.": "This reader can't take bookings right now. Pick another reader.",
   "Your reader is not online yet.": "Your reader is not online yet.",
-  "This is in use and can't be changed.": "This is in use and can't be changed."
+  "This is in use and can't be changed.": "This is in use and can't be changed.",
+  "Enter the state or region (up to 80 characters).": "Enter the state or region (up to 80 characters)."
 }

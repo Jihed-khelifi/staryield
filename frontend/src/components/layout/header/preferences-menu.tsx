@@ -119,7 +119,8 @@ export function PreferencesMenu({ appearance, className }: { appearance?: Appear
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={t("nav.changeLanguage")}
+          // The name starts with the visible text (WCAG 2.5.3, label in name).
+          aria-label={`${localeLabels[locale].short}, ${t("nav.changeLanguage")}`}
           data-testid="preferences-trigger"
           className={cn("flex items-center gap-1.5 rounded-full bg-theme-pref-pill px-2 py-1.5 text-theme-text", FOCUS, className)}
         >

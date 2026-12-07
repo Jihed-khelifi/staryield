@@ -24,7 +24,8 @@ export function LocaleSwitcher({ className }: { className?: string }) {
         <Button
           variant="ghost"
           size="sm"
-          aria-label={t("nav.changeLanguage")}
+          // The name starts with the visible text (WCAG 2.5.3, label in name).
+          aria-label={`${localeLabels[locale].short}, ${t("nav.changeLanguage")}`}
           className={cn(
             "gap-1.5 font-serif text-ink hover:bg-gold/15",
             className,

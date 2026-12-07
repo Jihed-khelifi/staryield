@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { useI18n } from "@/i18n/i18n-provider";
@@ -26,8 +27,6 @@ export function BookPage() {
   const { text, locale } = useI18n();
   const dashboard = useCreatorDashboard();
   const { reload } = useCreatorPortal();
-  // `?advisor=<id>` preselects a reader (read once, client side: the form only renders after its data loads).
-  const [preselected] = React.useState(() => (typeof window === "undefined" ? undefined : (new URLSearchParams(window.location.search).get("advisor") ?? undefined)));
   const options = useBookingOptions();
   const { reload: reloadOptions } = options;
   const bookings = useAsync((signal) => creatorsApi.bookings(signal), []);
@@ -77,14 +76,11 @@ export function BookPage() {
           {options.error && !options.data ? (
             <ErrorState error={options.error} onRetry={options.reload} title={text("Booking options could not be loaded.")} />
           ) : !options.data ? (
-            <div role="status" aria-busy="true" className="grid gap-3">
-              <p className="sr-only">{text("Loading readers and times…")}</p>
-              <Shimmer className="h-20" />
-              <Shimmer className="h-20" />
-              <Shimmer className="h-32" />
-            </div>
+            <OptionsLoading />
           ) : (
-            <BookingForm options={options.data} initialAdvisorId={preselected} onBooked={onBooked} />
+            <React.Suspense fallback={<OptionsLoading />}>
+              <PreselectedBookingForm options={options.data} onBooked={onBooked} />
+            </React.Suspense>
           )}
         </div>
         <section aria-labelledby="bookings-title" className="grid gap-3" data-testid="bookings">
@@ -99,5 +95,26 @@ export function BookPage() {
         </section>
       </div>
     </>
+  );
+}
+
+/**
+ * The booking form with the reader a `?advisor=<id>` link chose. The router's query, not `window.location`: a link
+ * from the dashboard renders this page before the address bar changes.
+ */
+function PreselectedBookingForm(props: Omit<React.ComponentProps<typeof BookingForm>, "initialAdvisorId">) {
+  const advisor = useSearchParams().get("advisor") ?? undefined;
+  return <BookingForm {...props} initialAdvisorId={advisor} />;
+}
+
+function OptionsLoading() {
+  const { text } = useI18n();
+  return (
+    <div role="status" aria-busy="true" className="grid gap-3">
+      <p className="sr-only">{text("Loading readers and times…")}</p>
+      <Shimmer className="h-20" />
+      <Shimmer className="h-20" />
+      <Shimmer className="h-32" />
+    </div>
   );
 }

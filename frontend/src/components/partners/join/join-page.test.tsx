@@ -13,11 +13,12 @@ const mocks = vi.hoisted(() => ({
   session: { status: "authenticated", user: { id: "u1" } } as { status: string; user: { id: string } | null },
 }));
 vi.mock("@/lib/api/creators", async (importActual) => ({ ...(await importActual<typeof import("@/lib/api/creators")>()), creatorsApi: mocks.api }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }) }));
+// The router's query follows the address the test sets.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }), useSearchParams: () => new URLSearchParams(window.location.search) }));
 vi.mock("@/lib/auth/session-provider", () => ({ useSession: () => ({ ...mocks.session, updateUser: mocks.updateUser }) }));
 vi.mock("@/components/layout/public-frame", () => ({ PublicFrame: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 
-import { inviteTokenFromSearch, JoinPage } from "@/components/partners/join/join-page";
+import { inviteTokenFromParams, JoinPage } from "@/components/partners/join/join-page";
 
 const invite = (over = {}) => ({
   display_name: "Luna Vega",
@@ -40,11 +41,14 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("inviteTokenFromSearch", () => {
+describe("inviteTokenFromParams", () => {
   it("reads a sane token only", () => {
-    expect(inviteTokenFromSearch("?token=abc_DEF-123456789")).toBe("abc_DEF-123456789");
-    expect(inviteTokenFromSearch("?token=")).toBeNull();
-    expect(inviteTokenFromSearch("")).toBeNull();
+    const read = (search: string) => inviteTokenFromParams(new URLSearchParams(search));
+    expect(read("?token=abc_DEF-123456789")).toBe("abc_DEF-123456789");
+    expect(read("?token=")).toBeNull();
+    expect(read("")).toBeNull();
+    expect(read("?token=short")).toBeNull();
+    expect(read("?token=abc<script>1234567890")).toBeNull();
   });
 });
 

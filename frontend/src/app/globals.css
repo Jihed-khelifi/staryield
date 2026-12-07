@@ -1070,6 +1070,7 @@ html:not([lang="en"]) .figma-content > .figma-section {
     display: none;
   }
   .public-frame:has(.auth-panel) > .site-header,
+  .public-frame:has(.auth-panel) > .global-header,
   .public-frame:has(.auth-panel) > .promo-bar {
     display: none;
   }

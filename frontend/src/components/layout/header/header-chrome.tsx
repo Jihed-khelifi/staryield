@@ -97,7 +97,7 @@ export function HeaderChrome({
   return (
     <>
       {banner}
-      <header className={cn("w-full border-b border-theme-accent bg-theme-bg text-theme-text", className)} data-testid="site-header" data-width={width}>
+      <header className={cn("global-header w-full border-b border-theme-accent bg-theme-bg text-theme-text", className)} data-testid="site-header" data-width={width}>
         <div className={cn("mx-auto flex min-h-[68px] w-full flex-wrap items-center justify-between gap-x-4 px-4 lg:py-[22px]", WIDTHS[width])}>
           {brand}
           {nav}

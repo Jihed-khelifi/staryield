@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createTranslateCopy } from "@/i18n/translate-copy";
-import { emptyPayoutAccountForm, payoutAccountSchema, toPayoutInput, type PayoutAccountFormValues } from "@/lib/schemas/payout-account";
+import { emptyPayoutAccountForm, payoutAccountSchema, regionRequired, toPayoutInput, type PayoutAccountFormValues } from "@/lib/schemas/payout-account";
 
 const schema = payoutAccountSchema(createTranslateCopy({}));
 const address = { line1: "1 Main St", line2: "", city: "Austin", region: "TX", postal_code: "73301", country: "US" };
@@ -36,6 +36,14 @@ describe("payout account schema", () => {
   it("accepts a US ACH account and an IBAN account", async () => {
     expect(await errors(us())).toEqual([]);
     expect(await errors(de())).toEqual([]);
+  });
+
+  it("needs the state of a US address, as the API, and leaves it optional elsewhere", async () => {
+    expect(await errors(us({ address: { ...address, region: "" } }))).toEqual(["address.region"]);
+    expect(await errors(us({ address: { ...address, region: "T" } }))).toEqual(["address.region"]);
+    expect(await errors(de({ address: { ...address, country: "DE", city: "Berlin", region: "" } }))).toEqual([]);
+    expect(regionRequired("US")).toBe(true);
+    expect(regionRequired("DE")).toBe(false);
   });
 
   it("checks the ABA checksum and account length for US accounts", async () => {

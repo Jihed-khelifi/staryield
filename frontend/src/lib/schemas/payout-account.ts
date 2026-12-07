@@ -120,12 +120,28 @@ export const payoutAccountSchema = (text: TranslateCopy) => {
       line1: line("address").required(text("Enter your street address.")),
       line2: line("address 2"),
       city: yup.string().trim().required(text("Enter your city.")).max(ADDRESS_LINE_MAX, text("Use at most {value0} characters.", { value0: ADDRESS_LINE_MAX })),
-      region: yup.string().trim().max(ADDRESS_LINE_MAX, text("Use at most {value0} characters.", { value0: ADDRESS_LINE_MAX })),
+      // A state is required for US addresses (the bank provider needs it), optional elsewhere: as the API.
+      region: yup
+        .string()
+        .trim()
+        .max(ADDRESS_LINE_MAX, text("Use at most {value0} characters.", { value0: ADDRESS_LINE_MAX }))
+        .when("country", ([country], schema) =>
+          regionRequired(String(country ?? ""))
+            ? (schema as yup.StringSchema).required(text(REGION_MESSAGE)).min(2, text(REGION_MESSAGE))
+            : schema,
+        ),
       postal_code: yup.string().trim().required(text("Enter your postal code.")).max(32, text("Use at most {value0} characters.", { value0: 32 })),
       country: yup.string().required(text("Choose the country of your address.")),
     }),
   });
 };
+
+const REGION_MESSAGE = "Enter the state or region (up to 80 characters).";
+
+/** Whether an address in this country needs its state (US addresses do: the bank provider requires it). */
+export function regionRequired(addressCountry: string): boolean {
+  return addressCountry === "US";
+}
 
 /** The body of PUT /me/creator/payout-account for the form's country (blank optional fields are left out). */
 export function toPayoutInput(values: PayoutAccountFormValues): PayoutAccountInput {

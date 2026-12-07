@@ -41,7 +41,7 @@ test.describe("global header, desktop", () => {
   });
 });
 
-test.describe("global header, phone", { tag: "@responsive" }, () => {
+test.describe("global header, phone", { tag: "@mobile-only" }, () => {
   test("opens the menu sheet with the links and Tools, without a theme toggle or horizontal scroll", async ({ page }) => {
     await page.goto("/en");
     await expectNoHorizontalScroll(page);
