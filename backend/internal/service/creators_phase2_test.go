@@ -77,7 +77,9 @@ func TestProviderPayoutIDDerivation(t *testing.T) {
 }
 
 func TestTaxStateFromForms(t *testing.T) {
-	form := func(st string, kind string) domain.CreatorTaxForm { return domain.CreatorTaxForm{Status: st, Kind: kind} }
+	form := func(st string, kind string) domain.CreatorTaxForm {
+		return domain.CreatorTaxForm{Status: st, Kind: kind}
+	}
 	cases := []struct {
 		name    string
 		forms   []domain.CreatorTaxForm

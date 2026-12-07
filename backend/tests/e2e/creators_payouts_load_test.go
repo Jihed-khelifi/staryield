@@ -6,6 +6,8 @@ import (
 	"context"
 	"testing"
 	"time"
+
+	"gorm.io/gorm"
 )
 
 // The monthly run over thousands of creators: the work per page of 500 creators is a handful of
@@ -36,7 +38,27 @@ func TestCreatorMonthlyPayoutRunAtScale(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		db.Exec(`UPDATE creator_payouts SET status = 'cancelled' WHERE creator_id IN (SELECT id FROM creators WHERE slug LIKE ?)`, tag+"-%")
+		// The synthetic creators have no terms: remove them (and their append-only ledger) so the
+		// shared database stays usable. Needs the test database's superuser to skip the triggers.
+		err := db.Transaction(func(tx *gorm.DB) error {
+			if err := tx.Exec("SET LOCAL session_replication_role = replica").Error; err != nil {
+				return err
+			}
+			for _, q := range []string{
+				"UPDATE creator_ledger SET payout_id = NULL WHERE creator_id IN (SELECT id FROM creators WHERE slug LIKE ?)",
+				"DELETE FROM creator_payouts WHERE creator_id IN (SELECT id FROM creators WHERE slug LIKE ?)",
+				"DELETE FROM creator_ledger WHERE creator_id IN (SELECT id FROM creators WHERE slug LIKE ?)",
+				"DELETE FROM creator_payout_accounts WHERE creator_id IN (SELECT id FROM creators WHERE slug LIKE ?)",
+				"DELETE FROM creators WHERE slug LIKE ?"} {
+				if err := tx.Exec(q, tag+"-%").Error; err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			t.Errorf("cleanup: %v", err)
+		}
 	})
 
 	w.e.clock.Set(w.nextMonthFirst().Add(time.Hour))

@@ -617,6 +617,7 @@ func TestCreatorPayoutProviderUnavailableAndTransientFailure(t *testing.T) {
 	// A transient Mercury error leaves the payout pending; the next tick sends it once.
 	pw := newPayoutWorld(t)
 	_, c2 := pw.ready(readyOpts{cents: 3000})
+	_, c3 := pw.ready(readyOpts{}) // funded after the clock moved: creators are never created in the future
 	pw.merc.FailNext("/recipients", http.StatusServiceUnavailable, 5)
 	pw.e.clock.Set(pw.nextMonthFirst())
 	pw.runPayouts()
@@ -634,7 +635,7 @@ func TestCreatorPayoutProviderUnavailableAndTransientFailure(t *testing.T) {
 
 	// A refusal (bad details) is a failure the admin sees.
 	pw.admin = pw.e.createAdmin() // the clock moved: the first admin's session lapsed
-	_, c3 := pw.ready(readyOpts{cents: 3000})
+	pw.fund(c3.ID, 3000)
 	pw.merc.FailNext("/recipients", http.StatusUnprocessableEntity, 1)
 	pw.admin.stepUp()
 	var p service.CreatorPayoutView
