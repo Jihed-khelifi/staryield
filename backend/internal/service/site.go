@@ -72,6 +72,9 @@ type SiteDeps struct {
 	// HoldStats serves the free-trial hold figures of the admin card (revisions
 	// 6.0, §26.1); nil leaves them at zero.
 	HoldStats HoldStatsReader
+	// MilestoneSets validates the creator program's milestone set ids; nil
+	// skips the existence check.
+	MilestoneSets MilestoneSetLookup
 }
 
 // BannerSettings is the promo bar's own switch.
@@ -155,6 +158,8 @@ type siteSnapshot struct {
 	// growth: referrals (site_referrals.go). A pointer so a copy cached by an
 	// instance that predates the setting reads as "not in the snapshot".
 	Referral *ReferralProgram `json:"referral,omitempty"`
+	// creator program (site_creators.go); a pointer for the same reason.
+	Creator *creatorProgramSnapshot `json:"creator,omitempty"`
 }
 
 // SiteService serves and administers the site configuration.
@@ -331,6 +336,9 @@ func (s *SiteService) fromDB(ctx context.Context) (*siteSnapshot, error) {
 		case domain.SiteSettingReferralProgram: // growth: referrals
 			p := referralProgramFrom(st)
 			snap.Referral = &p
+		case domain.SiteSettingCreatorProgram: // creator program
+			p := creatorProgramFrom(st)
+			snap.Creator = &p
 		}
 	}
 	return snap, nil

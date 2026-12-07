@@ -68,6 +68,8 @@ type SessionView struct {
 	// latest expired or revealed hold (the client's reveal UI after a reload;
 	// revisions 6.0, §26.1).
 	Hold *HoldView `json:"hold,omitempty"`
+	// Partner is set for the advisor of a partner reading (creator program).
+	Partner *PartnerSessionView `json:"partner,omitempty"`
 }
 
 // SessionSummary is the end-of-session recap (sequence step 18). For the
@@ -269,10 +271,13 @@ func (c *ChatService) sessionView(ctx context.Context, ps *participants, s *doma
 		v.Hold = &hv
 	}
 	if w.Admin || w.ID == s.PsychicID {
+		if s.CreatorBookingID != nil && s.Status.IsLive() {
+			v.Partner = c.partnerOf(ctx, s)
+		}
 		earned := s.PsychicEarnings
 		if s.Status != domain.SessionSettled {
 			// Live: the advisor's share of the minutes paid so far.
-			earned, _ = domain.SplitEarnings(s.AdvisorGross(), c.cfg.SharePercent)
+			earned, _ = domain.SplitEarnings(s.AdvisorGross(), s.AdvisorCommissionPercent)
 		}
 		v.PsychicEarnings = ptr(earned)
 		if c.cfg.PayoutCentsPerCredit > 0 {

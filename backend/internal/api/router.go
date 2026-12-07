@@ -52,6 +52,7 @@ var uploadRoutes = map[string]bool{
 	// revisions 3.3: conversation-scoped chat images.
 	"/api/v1/chat/conversations/:id/attachments": true,
 	"/api/v1/psychic/photo":                      true, // advisor settings
+	"/api/v1/me/creator/tax-form":                true, // creator program: W-9 / W-8BEN
 }
 
 // CookieNamesFor returns cookie names, using the __Host-/__Secure- prefixes
@@ -168,6 +169,11 @@ func NewRouter(d Deps) *echo.Echo {
 	}
 	// Marketing short links (recorded, then redirected to the landing page).
 	e.GET("/l/:code", h.ShortLink, mw.RateLimit(limiter, rule("links", cfg.RateLimit.Ingest, scale), mw.ByIP, true))
+	// --- creator program: public creator links (click, sy_cr cookie, redirect) ---
+	creatorLinkRL := mw.RateLimit(limiter, rule("links", cfg.RateLimit.Ingest, scale), mw.ByIP, true)
+	e.GET("/r/:slug", h.CreatorLink, creatorLinkRL)
+	e.GET("/r/:slug/:post", h.CreatorLink, creatorLinkRL)
+	// --- end creator program: public creator links ---
 
 	v1 := e.Group("/api/v1")
 	optional := mw.Authenticate(d.Auth, d.Cookies, false)
@@ -317,6 +323,34 @@ func NewRouter(d Deps) *echo.Echo {
 	verifyResendRL := mw.RateLimit(limiter, rule("email_verification", config.Rule{Rate: 5, Period: time.Hour, Burst: 5}, scale), mw.ByUserOrIP, false)
 	me.POST("/email/verification", h.ResendEmailVerification, verifyResendRL)
 	// --- end growth: e-mail verification ---
+
+	// --- creator program: portal (docs/creator-program.md §5) ---
+	// Not behind ageGate (the partner portal is business data, no live chat);
+	// the invitation landing works signed out.
+	v1.GET("/me/creator/invite", h.CreatorInviteInfo, optional)
+	me.POST("/creator/accept", h.AcceptCreatorInvite, client, writeRL)
+	me.GET("/creator", h.MyCreator, client)
+	me.GET("/creator/links", h.MyCreatorLinks, client)
+	me.POST("/creator/links", h.CreateMyCreatorLink, client, writeRL)
+	me.GET("/creator/ledger", h.MyCreatorLedger, client)
+	// Phase 2: payouts, bank details, tax form. Bank details and the tax form
+	// have their own small budgets (they are sensitive and the upload is large).
+	taxUploadRL := mw.RateLimit(limiter, rule("creator_tax_form", config.Rule{Rate: 10, Period: time.Hour, Burst: 5}, scale), mw.ByUserOrIP, false)
+	me.GET("/creator/payouts", h.MyCreatorPayouts, client)
+	me.GET("/creator/payout-account", h.MyPayoutAccount, client)
+	// Saving bank details re-checks the password: a small hourly budget that fails closed.
+	payoutAccountRL := mw.RateLimit(limiter, rule("payout_account", config.Rule{Rate: 10, Period: time.Hour, Burst: 5}, scale), mw.ByUserOrIP, false)
+	me.PUT("/creator/payout-account", h.SaveMyPayoutAccount, client, payoutAccountRL)
+	me.POST("/creator/tax-form", h.UploadMyTaxForm, client, taxUploadRL)
+	// A booked reading is a live chat: every booking route is age gated.
+	me.GET("/creator/booking-options", h.MyBookingOptions, client, ageGate)
+	me.GET("/creator/bookings", h.MyBookings, client, ageGate)
+	me.POST("/creator/bookings", h.CreateMyBooking, client, ageGate, writeRL)
+	me.POST("/creator/bookings/:id/cancel", h.CancelMyBooking, client, ageGate, writeRL)
+	me.POST("/creator/bookings/:id/start", h.StartMyBooking, client, ageGate, writeRL)
+	// A typed creator code grants chat minutes: age gated like other client writes.
+	me.POST("/creator-code", h.ApplyCreatorCode, client, ageGate, writeRL)
+	// --- end creator program: portal ---
 
 	// --- growth: referrals ---
 	// The invite link and counters of a client. Not behind ageGate: it reads
@@ -528,6 +562,9 @@ func NewRouter(d Deps) *echo.Echo {
 	adm.POST("/auth/enroll", h.AdminEnroll, authRL)
 	adm.POST("/auth/enroll/confirm", h.AdminEnrollConfirm, authRL)
 	adm.POST("/auth/verify", h.AdminVerify, authRL)
+	adm.POST("/auth/passkey/verify", h.AdminVerifyPasskey, authRL)
+	adm.POST("/auth/enroll/passkey/options", h.AdminEnrollPasskeyOptions, authRL)
+	adm.POST("/auth/enroll/passkey", h.AdminEnrollPasskey, authRL)
 	adm.POST("/auth/logout", h.AdminLogout)
 
 	ad := adm.Group("", mw.AdminSession(d.AdminAuth, d.Cookies.Admin))
@@ -535,9 +572,20 @@ func NewRouter(d Deps) *echo.Echo {
 	adminRL := mw.RateLimit(limiter, rule("admin", cfg.RateLimit.Writes, scale*4), mw.ByUserOrIP, cfg.RateLimit.FailOpen)
 	ad.GET("/auth/session", h.AdminSessionInfo)
 	ad.POST("/auth/step-up", h.AdminStepUp, authRL)
+	ad.POST("/auth/step-up/passkey/options", h.AdminStepUpPasskeyOptions, authRL)
 	ad.GET("/auth/sessions", h.AdminAuthSessions)
 	ad.DELETE("/auth/sessions/:id", h.AdminRevokeAuthSession)
 	ad.POST("/auth/recovery-codes", h.AdminRecoveryCodes, stepUp)
+
+	// Second-factor management: passkeys and the sign-in method. Adding or
+	// removing a passkey and switching the method need a fresh step-up.
+	ad.GET("/me/passkeys", h.AdminPasskeys)
+	ad.POST("/me/passkeys/options", h.AdminPasskeyOptions, stepUp, authRL)
+	ad.POST("/me/passkeys", h.AdminAddPasskey, stepUp, authRL)
+	ad.PATCH("/me/passkeys/:id", h.AdminRenamePasskey, adminRL)
+	ad.DELETE("/me/passkeys/:id", h.AdminDeletePasskey, stepUp, adminRL)
+	ad.POST("/me/totp", h.AdminTOTPSetup, stepUp, authRL)
+	ad.PUT("/me/mfa-method", h.AdminSetMFAMethod, stepUp, authRL)
 
 	ad.GET("/users", h.AdminUsers)
 	ad.POST("/users", h.AdminCreateUser, adminRL)
@@ -603,6 +651,7 @@ func NewRouter(d Deps) *echo.Echo {
 	ad.GET("/links/:id", h.AdminLink)
 	ad.PATCH("/links/:id", h.AdminUpdateLink, adminRL)
 	ad.DELETE("/links/:id", h.AdminDeleteLink, adminRL)
+	ad.POST("/links/:id/page-links", h.AdminEnsurePageLinks, adminRL)
 	ad.GET("/links/:id/report", h.AdminLinkReport)
 	ad.GET("/acquisition/overview", h.AdminAcquisition)
 	ad.GET("/insights/audience", h.AdminAudience)
@@ -720,6 +769,49 @@ func NewRouter(d Deps) *echo.Echo {
 
 	// --- growth admin: e-mail verification ---
 	// --- end growth admin: e-mail verification ---
+
+	// --- creator program admin (docs/creator-program.md §4) ---
+	ad.GET("/creators", h.AdminCreators)
+	ad.GET("/creators/summary", h.AdminCreatorSummary)
+	ad.GET("/creators/code-check", h.AdminCreatorCodeCheck)
+	ad.GET("/creators/suggest", h.AdminCreatorSuggest)
+	ad.GET("/creators/settings", h.AdminCreatorSettings)
+	ad.PUT("/creators/settings", h.AdminUpdateCreatorSettings, stepUp, adminRL)
+	ad.POST("/creators", h.AdminInviteCreator, adminRL)
+	ad.GET("/creators/:id", h.AdminCreator)
+	ad.GET("/creators/:id/report", h.AdminCreatorReport)
+	ad.GET("/creators/:id/ledger", h.AdminCreatorLedger)
+	ad.POST("/creators/:id/adjustments", h.AdminAdjustCreator, stepUp, adminRL)
+	ad.POST("/creators/:id/terms", h.AdminCreatorTerms, stepUp, adminRL)
+	ad.GET("/creators/:id/customers", h.AdminCreatorCustomers)
+	ad.GET("/creators/:id/content", h.AdminCreatorContent)
+	ad.POST("/creators/:id/pause", h.AdminPauseCreator, stepUp, adminRL)
+	ad.POST("/creators/:id/resume", h.AdminResumeCreator, stepUp, adminRL)
+	ad.POST("/creators/:id/end", h.AdminEndCreator, stepUp, adminRL)
+	ad.POST("/creators/:id/regenerate-code", h.AdminRegenerateCreatorCode, stepUp, adminRL)
+	ad.POST("/creator-codes/:id/deactivate", h.AdminDeactivateCreatorCode, stepUp, adminRL)
+	ad.POST("/creators/:id/resend-invite", h.AdminResendCreatorInvite, adminRL)
+	ad.GET("/creators/:id/flags", h.AdminCreatorFlags)
+	ad.POST("/creators/:id/flags", h.AdminOpenCreatorFlag, stepUp, adminRL)
+	ad.GET("/creators/:id/payouts", h.AdminCreatorPayouts)
+	ad.POST("/creators/:id/payouts", h.AdminPayCreatorNow, stepUp, adminRL)
+	ad.GET("/creator-payouts", h.AdminCreatorPayoutsAll)
+	ad.POST("/creator-payouts/:id/mark-paid", h.AdminMarkCreatorPayoutPaid, stepUp, adminRL)
+	ad.POST("/creator-payouts/:id/cancel", h.AdminCancelCreatorPayout, stepUp, adminRL)
+	ad.POST("/creator-payouts/:id/retry", h.AdminRetryCreatorPayout, stepUp, adminRL)
+	ad.POST("/creators/:id/tax-reminder", h.AdminCreatorTaxReminder, adminRL)
+	ad.GET("/creators/:id/tax-forms/:formId/file", h.AdminCreatorTaxFormFile, stepUp, adminRL)
+	ad.POST("/creators/:id/tax-forms/:formId/review", h.AdminReviewCreatorTaxForm, stepUp, adminRL)
+	ad.PUT("/creators/:id/tax-status", h.AdminSetCreatorTaxStatus, stepUp, adminRL)
+	ad.GET("/creators/:id/payout-account", h.AdminCreatorPayoutAccount, stepUp, adminRL)
+	ad.PUT("/creators/:id/payout-account/provider", h.AdminLinkCreatorRecipient, stepUp, adminRL)
+	ad.GET("/creator-flags", h.AdminCreatorFlagsAll)
+	ad.POST("/creator-flags/:id/resolve", h.AdminResolveCreatorFlag, stepUp, adminRL)
+	ad.GET("/creator-milestone-sets", h.AdminCreatorMilestoneSets)
+	ad.POST("/creator-milestone-sets", h.AdminCreateCreatorMilestoneSet, stepUp, adminRL)
+	ad.PUT("/creator-milestone-sets/:id", h.AdminUpdateCreatorMilestoneSet, stepUp, adminRL)
+	ad.DELETE("/creator-milestone-sets/:id", h.AdminDeleteCreatorMilestoneSet, stepUp, adminRL)
+	// --- end creator program admin ---
 
 	// --- growth admin: referrals ---
 	// Reads are open to every admin; decisions and settings need a

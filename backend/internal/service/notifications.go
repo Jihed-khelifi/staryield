@@ -399,6 +399,14 @@ func (s *NotificationService) GetBroadcast(ctx context.Context, id uuid.UUID) (*
 
 // recordAudit writes an admin audit entry; failures are logged, not fatal.
 func recordAudit(ctx context.Context, audit repository.AuditRepository, clk clock.Clock, ipSecret, action, targetType, targetID string, meta map[string]any) {
+	if err := recordAuditStrict(ctx, audit, clk, ipSecret, action, targetType, targetID, meta); err != nil {
+		warnErr(ctx, "audit write failed", err, zap.String("action", action))
+	}
+}
+
+// recordAuditStrict writes the audit row and returns the failure: for reads of
+// personal data that must not happen unrecorded (the caller fails closed).
+func recordAuditStrict(ctx context.Context, audit repository.AuditRepository, clk clock.Clock, ipSecret, action, targetType, targetID string, meta map[string]any) error {
 	p, _ := reqctx.PrincipalFrom(ctx)
 	m := reqctx.MetaFrom(ctx)
 	var actor *uuid.UUID
@@ -409,9 +417,7 @@ func recordAudit(ctx context.Context, audit repository.AuditRepository, clk cloc
 	if meta == nil {
 		meta = map[string]any{}
 	}
-	if err := audit.Create(ctx, &domain.AuditLog{ID: domain.NewID(), ActorID: actor, Action: action, TargetType: targetType,
+	return audit.Create(ctx, &domain.AuditLog{ID: domain.NewID(), ActorID: actor, Action: action, TargetType: targetType,
 		TargetID: targetID, Metadata: domain.JSONMap(meta), IPHash: securityKeyed(ipSecret, m.IP), RequestID: m.RequestID,
-		CreatedAt: clk.Now()}); err != nil {
-		warnErr(ctx, "audit write failed", err, zap.String("action", action))
-	}
+		CreatedAt: clk.Now()})
 }

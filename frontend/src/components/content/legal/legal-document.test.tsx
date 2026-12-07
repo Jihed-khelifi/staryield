@@ -8,13 +8,14 @@ import {
   resolveHref,
 } from "@/components/content/legal/inline-text";
 import { legalDocuments } from "@/content/legal";
+import type { LegalDocumentId } from "@/content/legal/types";
 import type { Locale } from "@/i18n/config";
 
 afterEach(cleanup);
 
 const locales: Locale[] = ["en", "es", "fr"];
 
-function renderDoc(id: "privacy" | "terms" | "refund", locale: Locale) {
+function renderDoc(id: LegalDocumentId, locale: Locale) {
   const { container } = render(<LegalDocument id={id} locale={locale} />);
   return container;
 }
@@ -24,7 +25,7 @@ function ids(container: HTMLElement) {
 }
 
 describe("LegalDocument", () => {
-  for (const id of ["privacy", "terms"] as const) {
+  for (const id of ["privacy", "terms", "creator-agreement"] as const) {
     for (const locale of locales) {
       it(`${id}/${locale}: unique ids and every TOC link targets an existing id`, () => {
         const container = renderDoc(id, locale);

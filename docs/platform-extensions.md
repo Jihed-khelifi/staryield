@@ -25,15 +25,17 @@ New error codes (add to client catalogues):
 
 | code | HTTP | meaning |
 | --- | --- | --- |
-| `step_up_required` | 403 | Admin must re-enter a TOTP code (`POST /admin/auth/step-up`) and retry. |
+| `step_up_required` | 403 | Admin must confirm with a TOTP code or a passkey (`POST /admin/auth/step-up`) and retry. |
 | `invalid_code` | 401 | Wrong/expired TOTP or recovery code. `details.attempts_left` may be present. |
+| `invalid_passkey` | 401 | The passkey assertion did not verify (wrong key, no user verification, regressed counter). `details.attempts_left` may be present. |
 
 ---
 
 ## 1. Admin authentication and session security
 
 Admin endpoints (`/api/v1/admin/**`) no longer accept the regular access
-cookie. They require an **admin session**, obtained with password + TOTP.
+cookie. They require an **admin session**, obtained with password + a second factor: an
+authenticator-app code (TOTP) or a passkey (WebAuthn), whichever the admin chose.
 
 Guards applied to every `/api/v1/admin/**` route, in order:
 
@@ -43,12 +45,12 @@ Guards applied to every `/api/v1/admin/**` route, in order:
 2. **IP allow-list** (optional, `STARYIELD_SECURITY_ADMIN_IP_ALLOWLIST` CIDRs): `403 forbidden`.
 3. **Admin session cookie** (`__Host-sy_adm` in production, `sy_adm` in dev;
    HttpOnly, Secure, SameSite=Strict, Path=/). Server-side session, idle
-   timeout 30 min (sliding), absolute lifetime 8 h. Missing/expired →
+   timeout 4 h (sliding), absolute lifetime 8 h. Missing/expired →
    `401 unauthenticated` / `401 session_expired`. The account must still be an
    active admin; role/status changes and logout revoke sessions immediately.
 4. **CSRF** double-submit (unchanged) for non-GET.
-5. **Step-up** for sensitive routes (marked 🔐 below): the session's last TOTP
-   verification must be within `STARYIELD_ADMIN_STEP_UP_WINDOW` (10 min), else
+5. **Step-up** for sensitive routes (marked 🔐 below): the session's last second-factor
+   verification (TOTP code or passkey touch) must be within `STARYIELD_ADMIN_STEP_UP_WINDOW` (10 min), else
    `403 step_up_required`.
 
 Rate limits: auth endpoints use the `auth` bucket (per IP) plus per-account
@@ -63,6 +65,16 @@ POST /admin/auth/login {email,password}
        POST /admin/auth/enroll/confirm {challenge, code} → AdminSession + recovery_codes
   → {status:"mfa_required", challenge, expires_at}
        POST /admin/auth/verify {challenge, code} | {challenge, recovery_code} → AdminSession
+  → {status:"passkey_required", challenge_id, options, expires_at}   (method = passkey)
+       POST /admin/auth/passkey/verify {challenge_id, credential} → AdminSession
+       POST /admin/auth/verify {challenge: <challenge_id>, recovery_code} → AdminSession
+```
+
+First sign-in lets the admin pick the second factor: the authenticator app (above) or a passkey:
+
+```
+POST /admin/auth/enroll/passkey/options {challenge_id: <enrollment challenge>} → {challenge_id, options}
+POST /admin/auth/enroll/passkey {challenge_id, name, credential} → AdminSession + recovery_codes
 ```
 
 Non-admin, deactivated, banned or unknown accounts get the same generic
@@ -77,14 +89,28 @@ Non-admin, deactivated, banned or unknown accounts get the same generic
 | `POST /admin/auth/enroll/confirm` | `{challenge, code}` | `AdminSession & {recovery_codes: string[10]}` (shown once) |
 | `POST /admin/auth/verify` | `{challenge, code}` or `{challenge, recovery_code}` | `AdminSession` |
 | `GET /admin/auth/session` | – | `AdminSession` (also extends idle timer) |
-| `POST /admin/auth/step-up` | `{code}` | `AdminSession` |
+| `POST /admin/auth/passkey/verify` | `{challenge_id, credential}` | `AdminSession` |
+| `POST /admin/auth/enroll/passkey/options` | `{challenge_id}` | `{challenge_id, options}` (WebAuthn creation options) |
+| `POST /admin/auth/enroll/passkey` | `{challenge_id, name, credential}` | `AdminSession & {recovery_codes: string[10]}` |
+| `POST /admin/auth/step-up` | `{code}` or `{passkey: {challenge_id, credential}}` | `AdminSession` |
+| `POST /admin/auth/step-up/passkey/options` | – | `{challenge_id, options}` (WebAuthn request options) |
 | `POST /admin/auth/logout` | – | `204` (revokes the session, clears cookie) |
 | `GET /admin/auth/sessions` | – | `{items: AdminSessionRow[]}` (own active sessions) |
 | `DELETE /admin/auth/sessions/:id` | – | `204` |
 | 🔐 `POST /admin/auth/recovery-codes` | – | `{recovery_codes: string[10]}` (replaces old ones) |
+| `GET /admin/me/passkeys` | – | `{method, items: Passkey[]}` |
+| 🔐 `POST /admin/me/passkeys/options` | – | `{challenge_id, options}` (WebAuthn creation options) |
+| 🔐 `POST /admin/me/passkeys` | `{challenge_id, name, credential}` | `201 Passkey` |
+| `PATCH /admin/me/passkeys/:id` | `{name}` | `Passkey` |
+| 🔐 `DELETE /admin/me/passkeys/:id` | – | `204` (`409 invalid_state` for the last passkey while the method is passkey) |
+| 🔐 `POST /admin/me/totp` | – | `{secret, otpauth_url}` (pending authenticator secret for switching back) |
+| 🔐 `PUT /admin/me/mfa-method` | `{method: "passkey"}` or `{method: "totp", code}` | `AdminSession` |
 
 ```ts
-type LoginChallenge = { status: "mfa_required" | "enrollment_required"; challenge: string; expires_at: string };
+type LoginChallenge =
+  | { status: "mfa_required" | "enrollment_required"; challenge: string; expires_at: string }
+  | { status: "passkey_required"; challenge_id: string; options: PublicKeyCredentialRequestOptionsJSON; expires_at: string };
+type Passkey = { id: string; name: string; created_at: string; last_used_at: string | null; transports: string[]; backup_eligible: boolean; backup_state: boolean };
 type AdminSession = {
   admin: { id: string; email: string; display_name: string };
   csrf_token: string;            // also rotated in X-CSRF-Token header
@@ -93,6 +119,7 @@ type AdminSession = {
   idle_expires_at: string;       // last activity + idle timeout
   idle_timeout_seconds: number;
   step_up_until: string;         // sensitive actions allowed until
+  mfa_method: "totp" | "passkey";
   recovery_codes_left: number;
 };
 type AdminSessionRow = { id: string; current: boolean; user_agent: string; created_at: string; last_seen_at: string; expires_at: string };
@@ -102,6 +129,30 @@ TOTP: RFC 6238, SHA-1, 6 digits, 30 s period, ±1 step tolerance, a code can
 be used only once. Secrets and payout destinations are encrypted at rest
 (AES-256-GCM, `STARYIELD_SECURITY_DATA_ENCRYPTION_KEY`). Recovery codes are stored as
 hashes and are single-use (format `xxxxx-xxxxx`, lowercase base32).
+
+**Passkeys.** Each admin chooses one second factor, `totp` or `passkey`
+(`admin_mfa.method`, migration `0043_admin_passkeys.sql`). An admin may register
+up to 10 passkeys (`admin_passkeys`: public key, signature counter, backup flags,
+transports, name, last used). Switching to `passkey` needs a registered passkey and
+a step-up and deletes the TOTP secret, so the authenticator app stops working;
+switching back needs a confirmed TOTP enrolment (`POST /admin/me/totp`, then
+`PUT /admin/me/mfa-method {method:"totp", code}`). Recovery codes work for both
+methods. Deleting the last passkey is refused while the method is `passkey`.
+Resetting an admin's second factor (role change or erasure) deletes their method
+and passkeys, so they enrol again at next sign-in.
+
+WebAuthn is verified with `github.com/go-webauthn/webauthn`: user verification is
+required, attestation is `none`, algorithms are ES256 and RS256, discoverable
+credentials are preferred, and the user handle is a random 32-byte value per admin
+(never the user id). Challenges are single-use, bound to the user and purpose
+(`adm:ch:*` plus the ceremony in `adm:wa:*`, 5 min) and failed assertions count
+toward the same 5-attempt limits as TOTP codes. A signature counter that does not
+advance (when non-zero) rejects the assertion and is audited as
+`admin.passkey_clone_suspected`. Audited actions: `admin.passkey_added`,
+`admin.passkey_renamed`, `admin.passkey_removed`, `admin.mfa_method_changed`
+(none carries credential material). The relying party id defaults to the host of
+the first admin origin (`STARYIELD_ADMIN_WEBAUTHN_RP_ID`), origins are
+`STARYIELD_SECURITY_ADMIN_ORIGINS`.
 
 ---
 
@@ -152,7 +203,7 @@ type Attribution = {
 | `GET /psychics?q=&status=&listed=&featured=` | `{items: AdminPsychic[]}` (all, including unlisted/banned). |
 | `POST /psychics` | unchanged + optional `featured`, `featured_rank` → `AdminPsychic` (201). |
 | `GET /psychics/:id` | `AdminPsychic` (with all services, active or not). |
-| `PATCH /psychics/:id` | v1 fields + `featured?: boolean`, `featured_rank?: number` (0–1000, lower first). **Hide** = `listed:false`. **Favor** = `featured:true`. **Ban** = `PATCH /users/:id {status:"banned"}`. |
+| `PATCH /psychics/:id` | v1 fields + `featured?: boolean`, `featured_rank?: number` (0–1000, lower first), 🔐 `advisor_commission_percent?: number` (integer 0–100, the share of their earnings the advisor keeps; step-up required when present, 422 `details.fields.advisor_commission_percent` otherwise; audited `psychic.commission_changed` — see `advisor-commission.md`). **Hide** = `listed:false`. **Favor** = `featured:true`. **Ban** = `PATCH /users/:id {status:"banned"}`. |
 | 🔐 `DELETE /psychics/:id` | `{reason}` → `204`. Soft delete (unlisted, status `deleted`, live chat ended). |
 | `POST /psychics/:id/image` | `multipart/form-data`, field `image` (PNG/JPEG/WebP, ≤ 5 MB, ≤ 40 MP). Re-encoded to JPEG (max side 1200 px, EXIF stripped) and stored in the **`R2_ADVISOR_IMAGE`** bucket under a random key; previous image deleted. → `AdminPsychic`. |
 | `DELETE /psychics/:id/image` | → `AdminPsychic` (image_url = ""). |
@@ -770,7 +821,8 @@ development); `backend/.env.example` lists every variable with its default.
 | `STARYIELD_SECURITY_ADMIN_ORIGINS` | `http://localhost:3002` | Origins allowed to call `/api/v1/admin/**`. |
 | `STARYIELD_SECURITY_ADMIN_IP_ALLOWLIST` | "" | Optional comma-separated CIDRs for admin routes. |
 | `STARYIELD_SECURITY_DATA_ENCRYPTION_KEY` | dev-derived | 32-byte key (hex/base64) for TOTP secrets and payout details. Required in production. |
-| `STARYIELD_ADMIN_SESSION_TTL` / `STARYIELD_ADMIN_IDLE_TIMEOUT` / `STARYIELD_ADMIN_STEP_UP_WINDOW` | 8h / 30m / 10m | Admin session policy. |
+| `STARYIELD_ADMIN_SESSION_TTL` / `STARYIELD_ADMIN_IDLE_TIMEOUT` / `STARYIELD_ADMIN_STEP_UP_WINDOW` | 8h / 4h / 10m | Admin session policy (idle timeout <= session TTL <= 24h). |
+| `STARYIELD_ADMIN_WEBAUTHN_RP_ID` / `STARYIELD_ADMIN_WEBAUTHN_RP_NAME` | host of first admin origin / `Staryield admin` | Passkey relying party id (host of, or a parent domain of, every admin origin) and display name. |
 | `STARYIELD_LINKS_PUBLIC_BASE_URL` | `http://localhost:3000/go` | Base of short URLs. |
 | `STARYIELD_LINKS_ALLOWED_HOSTS` | frontend host | Hosts allowed as absolute destinations. |
 | `STARYIELD_BILLING_PAYOUT_CENTS_PER_CREDIT` | 2 | Value of one earned credit at payout. |
@@ -786,6 +838,9 @@ Development: with `STARYIELD_STORAGE_DRIVER=memory` the API serves the public bu
 at `/_dev/storage/{avatars,advisors}/…` so uploaded images display locally
 (set `R2_ADVISOR_IMAGE_PUBLIC_URL=http://localhost:8080/_dev/storage/advisors`).
 Never enabled in production and never for the private chat bucket.
+
+Creator partner program: no new environment variables. Its endpoints, rules and conventions are specified in
+[`creator-program.md`](creator-program.md) (public `/r/:slug[/:post]`, `sy_cr` cookie, `/me/creator*`, `/admin/creators*`).
 
 ---
 
@@ -2658,8 +2713,9 @@ their lots when held).
 Revenue basis: `chat_sessions.revenue_millicents` and
 `custom_requests.revenue_millicents` accumulate the value of the paid
 credits they consumed (written in the same statement that already saves the
-row). Advisor payouts are **unchanged** this round (60 % of list-rate credits
-× `PAYOUT_CENTS_PER_CREDIT`); the spec's revenue-basis compensation model is
+row). Advisor payouts are **unchanged** this round (the advisor's share, 100 − their
+own commission percent, of list-rate credits × `PAYOUT_CENTS_PER_CREDIT`; see
+`advisor-commission.md`); the spec's revenue-basis compensation model is
 a business decision recorded as a follow-up, and the basis is now available
 for it.
 

@@ -28,6 +28,14 @@ const buttonVariants = cva(
         /* Revisions 2.0 glass secondary ("get your astrological calculation",
            "Join Waiting List"). */
         glass: "glass rounded-lg font-semibold text-ink hover:bg-cream/50 aria-expanded:bg-cream/50",
+        /* Version 3 "Button" set (Figma 1411:8128): gold amber CTA on aged
+           paper, "outlined" (the Figma secondary) and underlined text button. Use these
+           with the l / m / s sizes. */
+        primary:
+          "paper-overlay rounded-[6px] border-theme-accent bg-theme-amber font-display tracking-[1px] text-theme-on-accent uppercase shadow-[0_4px_7.5px_rgba(194,154,61,0.42)] hover:bg-theme-accent-hover hover:shadow-[0_4px_11.5px_rgba(194,154,61,0.42)]",
+        outlined:
+          "rounded-[6px] border-theme-text bg-transparent font-display tracking-[1px] text-theme-text uppercase hover:bg-theme-accent-soft",
+        text: "rounded-[6px] font-medium text-theme-text underline [text-underline-position:from-font] decoration-from-font hover:bg-theme-accent-soft/60",
       },
       size: {
         default:
@@ -36,6 +44,10 @@ const buttonVariants = cva(
         sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         xl: "h-11 gap-2 px-6 text-base",
+        /* Version 3 button sizes: L 52, M 44, S 36 px high. */
+        l: "h-[52px] gap-2 px-8 text-[15px]",
+        m: "h-11 gap-2 px-6 text-sm",
+        s: "h-9 gap-1.5 px-4 text-xs",
         icon: "size-8",
         "icon-xs":
           "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
@@ -44,6 +56,12 @@ const buttonVariants = cva(
         "icon-lg": "size-9",
       },
     },
+    compoundVariants: [
+      /* The text button has no padding and larger, serif type. */
+      { variant: "text", size: "l", className: "px-0 text-base" },
+      { variant: "text", size: "m", className: "px-0 text-[15px]" },
+      { variant: "text", size: "s", className: "px-0 text-[13px]" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

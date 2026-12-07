@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoA11yViolations } from "./a11y";
-import { expectNoHorizontalScroll } from "./helpers";
+import { expectNoHorizontalScroll, siteHeader } from "./helpers";
 
 const WIDTHS = [320, 360, 375, 390, 414, 600, 768, 820, 1024, 1280, 1440];
 const LOCALES = ["en", "fr", "es"];
@@ -63,15 +63,16 @@ async function startCards(page: Page) {
   });
 }
 
-/** Link groups per row (brand excluded) and the brand block width. */
+/** Link groups per row and the brand block width (Figma "Footer / Corporate" and "Footer / Corporate / Mobile"). */
 async function footerColumns(page: Page) {
   return page.evaluate(() => {
-    const cols = [...document.querySelectorAll<HTMLElement>(".footer-columns > *")];
-    const firstTop = cols[1].getBoundingClientRect().top;
+    const groups = [...document.querySelectorAll<HTMLElement>(".footer-link-groups > *")];
+    const brand = document.querySelector<HTMLElement>(".footer-columns > *")!;
+    const firstTop = groups[0].getBoundingClientRect().top;
     return {
-      groupsPerRow: cols.slice(1).filter((c) => Math.abs(c.getBoundingClientRect().top - firstTop) < 2).length,
-      brandWidth: cols[0].getBoundingClientRect().width,
-      container: cols[0].parentElement!.getBoundingClientRect().width,
+      groupsPerRow: groups.filter((g) => Math.abs(g.getBoundingClientRect().top - firstTop) < 2).length,
+      brandWidth: brand.getBoundingClientRect().width,
+      container: brand.parentElement!.getBoundingClientRect().width,
     };
   });
 }
@@ -97,9 +98,11 @@ test.describe("responsive landing page and footer @responsive", () => {
         if (width < 640) expect(cards.minRatio).toBeGreaterThanOrEqual(0.85);
 
         const footer = await footerColumns(page);
-        // Brand + four link groups (Platform, Explore, Support, Staryield): one row from 1024px.
-        expect(footer.groupsPerRow, `${locale} @${width} footer groups per row`).toBe(width >= 1024 ? 4 : width >= 768 ? 3 : width >= 360 ? 2 : 1);
-        if (width < 1024) expect(footer.brandWidth).toBeGreaterThanOrEqual(footer.container - 1);
+        // Four link groups (Platform, Explore, Support, Staryield): two by two on phones, one row from 768px;
+        // the brand sits beside them from 1280px.
+        expect(footer.groupsPerRow, `${locale} @${width} footer groups per row`).toBe(width >= 768 ? 4 : width >= 360 ? 2 : 1);
+        if (width < 1280) expect(footer.brandWidth).toBeGreaterThanOrEqual(footer.container - 1);
+        else expect(footer.brandWidth).toBeLessThanOrEqual(320);
       }
       expect(problems, problems.join("\n")).toEqual([]);
     });
@@ -119,7 +122,7 @@ test.describe("public header on a phone @responsive", () => {
   test("Sign up sits in the bar, Pricing is in the menu, and nothing scrolls sideways", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/en");
-    const header = page.locator("header.site-header");
+    const header = siteHeader(page);
     await expect(header.getByTestId("header-signup-compact")).toBeVisible();
     await expect(header.getByTestId("header-signup-compact")).toHaveAttribute("href", "/en/signup");
     await expectNoHorizontalScroll(page);
@@ -133,7 +136,7 @@ test.describe("public header on a phone @responsive", () => {
     test(`the bar still fits with the longer ${locale} labels`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(`/${locale}`);
-      await expect(page.locator("header.site-header").getByTestId("header-signup-compact")).toBeVisible();
+      await expect(siteHeader(page).getByTestId("header-signup-compact")).toBeVisible();
       await expectNoHorizontalScroll(page);
     });
   }

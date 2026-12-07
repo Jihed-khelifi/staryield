@@ -4,15 +4,19 @@
  * function reports what actually happened so the dialog can say so.
  */
 import type { CalculatorKind } from "@/lib/schemas/calculator";
+import type { StoryKind } from "@/lib/share/story-spec";
+
+/** What an image was made for: a calculator result or a story ("tarot-reading", "life-path"). */
+export type ShareKind = CalculatorKind | StoryKind;
 
 export type ShareMethod = "native" | "download" | "copy_link";
 
 /** File name of the downloaded image ("staryield-tarot-birth-card.png"). */
-export function shareFileName(kind: CalculatorKind): string {
+export function shareFileName(kind: ShareKind): string {
   return `staryield-${kind}.png`;
 }
 
-export function shareFile(blob: Blob, kind: CalculatorKind): File {
+export function shareFile(blob: Blob, kind: ShareKind): File {
   return new File([blob], shareFileName(kind), { type: "image/png" });
 }
 

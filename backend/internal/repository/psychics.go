@@ -21,6 +21,12 @@ type PsychicRepository interface {
 	GetByUserIDs(ctx context.Context, ids []uuid.UUID) ([]domain.Psychic, error)
 	Updates(ctx context.Context, userID uuid.UUID, fields map[string]any) error
 	IncrementReadings(ctx context.Context, userID uuid.UUID) error
+	// PartnerEligible returns those of ids that are active advisors whose
+	// advisor commission is at least minAdvisorCommissionPercent (the creator
+	// program lets advisors with 20 %+ commissions give partner readings).
+	// One primary-key IN query; unknown, inactive or low-commission ids are
+	// left out.
+	PartnerEligible(ctx context.Context, ids []uuid.UUID, minAdvisorCommissionPercent int) ([]uuid.UUID, error)
 
 	CreateService(ctx context.Context, s *domain.PsychicService) error
 	GetService(ctx context.Context, id uuid.UUID) (*domain.PsychicService, error)
@@ -97,6 +103,19 @@ func (r *GormPsychicRepository) IsPublic(ctx context.Context, userID uuid.UUID) 
 		Joins("JOIN users ON users.id = psychics.user_id AND users.status = ?", domain.UserActive).
 		Where("psychics.user_id = ? AND psychics.listed", userID).Count(&n).Error
 	return n > 0, err
+}
+
+// PartnerEligible implements PsychicRepository.
+func (r *GormPsychicRepository) PartnerEligible(ctx context.Context, ids []uuid.UUID, minAdvisorCommissionPercent int) ([]uuid.UUID, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	var out []uuid.UUID
+	err := database.Conn(ctx, r.db).Model(&domain.Psychic{}).
+		Joins("JOIN users ON users.id = psychics.user_id AND users.status = ?", domain.UserActive).
+		Where("psychics.user_id IN ? AND psychics.advisor_commission_percent >= ?", ids, minAdvisorCommissionPercent).
+		Pluck("psychics.user_id", &out).Error
+	return out, err
 }
 
 // DeleteService soft-deletes a service (gorm.DeletedAt): orders that

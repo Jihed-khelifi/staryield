@@ -57,7 +57,7 @@ function Slide({ banner, active, locale }: { banner: SiteBanner; active: boolean
   const body = (
     <>
       <span className="[overflow-wrap:anywhere]">{banner.text}</span>
-      {banner.cta_label ? <span className="hidden sm:inline">{banner.cta_label}</span> : null}
+      {banner.cta_label ? <span className="hidden font-medium tracking-[0.5px] uppercase sm:inline">{banner.cta_label}</span> : null}
     </>
   );
   return (

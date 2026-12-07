@@ -4,6 +4,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestLoadDefaultsAndEnv(t *testing.T) {
@@ -43,10 +44,10 @@ func TestValidateRejectsUnsafeValues(t *testing.T) {
 	}
 	cfg.Security.AllowedOrigins = []string{"*"}
 	cfg.HTTP.TrustedProxies = []string{"not-a-cidr"}
-	cfg.Billing.PsychicSharePercent = 150
+	cfg.Billing.DefaultAdvisorCommissionPercent = 150
 	cfg.Realtime.PingInterval = cfg.Realtime.PongWait
 	err = cfg.Validate()
-	for _, want := range []string{"'*'", "CIDR", "STARYIELD_BILLING_PSYCHIC_SHARE_PERCENT", "STARYIELD_REALTIME_PING_INTERVAL"} {
+	for _, want := range []string{"'*'", "CIDR", "STARYIELD_BILLING_DEFAULT_ADVISOR_COMMISSION_PERCENT", "STARYIELD_REALTIME_PING_INTERVAL"} {
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("expected %q in %v", want, err)
 		}
@@ -301,5 +302,42 @@ func TestRefreshRateLimitDefaultsAndEnv(t *testing.T) {
 	}
 	if r := cfg.RateLimit.Refresh; r.Rate != 5 || r.Burst != 7 {
 		t.Fatalf("refresh env: %+v", r)
+	}
+}
+
+func TestAdminSessionAndPasskeyDefaults(t *testing.T) {
+	cfg, err := Load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Admin.IdleTimeout != 4*time.Hour || cfg.Admin.SessionTTL != 8*time.Hour || cfg.Admin.StepUpWindow != 10*time.Minute {
+		t.Fatalf("admin session policy: %+v", cfg.Admin)
+	}
+	if cfg.PasskeyRPID() != "localhost" || cfg.Admin.WebAuthnRPName != "Staryield admin" {
+		t.Fatalf("passkey relying party: %q %q", cfg.PasskeyRPID(), cfg.Admin.WebAuthnRPName)
+	}
+}
+
+func TestWebAuthnRPIDMustCoverTheAdminOrigins(t *testing.T) {
+	cfg, err := Load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Security.AdminOrigins = []string{"https://admin.staryield.net"}
+	cfg.Admin.WebAuthnRPID = "staryield.net" // a parent domain is allowed
+	if err := cfg.Validate(); err != nil && strings.Contains(err.Error(), "WEBAUTHN_RP_ID") {
+		t.Fatalf("parent domain rejected: %v", err)
+	}
+	cfg.Admin.WebAuthnRPID = "example.com"
+	if err := cfg.Validate(); err == nil || !strings.Contains(err.Error(), "STARYIELD_ADMIN_WEBAUTHN_RP_ID") {
+		t.Fatalf("unrelated rp id accepted: %v", err)
+	}
+	cfg.Admin.WebAuthnRPID, cfg.Admin.WebAuthnRPName = "", ""
+	if got := cfg.PasskeyRPID(); got != "admin.staryield.net" {
+		t.Fatalf("default rp id: %q", got)
+	}
+	err = cfg.Validate()
+	if err == nil || !strings.Contains(err.Error(), "STARYIELD_ADMIN_WEBAUTHN_RP_NAME") {
+		t.Fatalf("empty rp name accepted: %v", err)
 	}
 }

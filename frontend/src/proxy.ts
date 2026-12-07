@@ -63,6 +63,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // `/go/:code` short links are route handlers outside the locale tree.
-  matcher: ["/((?!_next|api|assets|go/|favicon.ico|.*\\.[\\w]+$).*)"],
+  // `/go/:code` short links and `/r/:slug/:post` creator links are route handlers outside the locale tree.
+  matcher: ["/((?!_next|api|assets|go/|r/|favicon.ico|.*\\.[\\w]+$).*)"],
 }

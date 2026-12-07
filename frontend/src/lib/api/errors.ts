@@ -77,7 +77,25 @@ export type ErrorCode =
   | "refund_refused"
   // --- revisions 5.0: 18+ age gate (§24.6) ---
   | "birth_date_required"
-  | "age_restricted";
+  | "age_restricted"
+  // --- creator program (docs/creator-program.md §10) ---
+  | "not_a_creator"
+  | "creator_code_unknown"
+  | "creator_code_not_eligible"
+  | "code_taken"
+  | "slug_taken"
+  | "founding_spots_full"
+  | "invite_expired"
+  | "invite_used"
+  | "email_mismatch"
+  | "agreement_outdated"
+  | "payout_blocked"
+  | "payout_provider_unavailable"
+  | "slot_taken"
+  | "not_enough_minutes"
+  | "advisor_unavailable"
+  | "advisor_offline"
+  | "in_use";
 
 export class ApiError extends Error {
   readonly code: ErrorCode | string;
@@ -234,6 +252,24 @@ export const errorCopy: Record<string, string> = {
   // --- revisions 5.0: 18+ age gate (§24.6) ---
   birth_date_required: "Enter your date of birth to continue. Staryield is for adults 18 and over.",
   age_restricted: "This account is restricted because Staryield is for adults 18 and over. Contact support if you entered the wrong date of birth.",
+  // --- creator program (docs/creator-program.md §10) ---
+  not_a_creator: "This account is not a Staryield partner yet.",
+  creator_code_unknown: "We don't know this creator code. Check the spelling and try again.",
+  creator_code_not_eligible: "This creator code can't be added to your account: creator codes are only for accounts that have not bought credits yet, and not your own.",
+  code_taken: "This code is already in use.",
+  slug_taken: "This link name is already in use.",
+  founding_spots_full: "All founding partner spots are taken.",
+  invite_expired: "This invitation has expired. Ask for a new one at partners@staryield.net.",
+  invite_used: "This invitation was already used.",
+  email_mismatch: "This invitation was sent to a different email address. Sign in with the address it was sent to.",
+  agreement_outdated: "The agreement was updated. Reload the page to read the current version.",
+  payout_blocked: "This payout can't be sent yet.",
+  payout_provider_unavailable: "Payouts are temporarily unavailable. Please try again later.",
+  slot_taken: "Someone just took this time. Pick another one.",
+  not_enough_minutes: "You don't have enough partner minutes left for this reading.",
+  advisor_unavailable: "This reader can't take bookings right now. Pick another reader.",
+  advisor_offline: "Your reader is not online yet.",
+  in_use: "This is in use and can't be changed.",
 };
 
 /** `network_error` while the browser believes it is online (API unreachable, blocked, DNS). */

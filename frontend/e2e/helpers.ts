@@ -22,6 +22,11 @@ export async function signIn(page: Page, email: string, password: string, locale
 }
 
 /** The account menu button (header avatar on desktop, menu sheet trigger on phones). */
+/** The site header: the public header (Version 3, public pages and the partner portal) or the signed-in app header. */
+export function siteHeader(page: Page) {
+  return page.locator("header.global-header, header.site-header");
+}
+
 export function accountTrigger(page: Page) {
   return page.locator("[data-testid=user-menu-trigger], [data-testid=mobile-menu-trigger]").filter({ visible: true }).first();
 }

@@ -47,6 +47,7 @@ const saved = (n: number): ChatMessage =>
 function pageOf(items: ChatMessage[], over: Partial<PagedList<ChatMessage>> = {}): PagedList<ChatMessage> {
   return {
     items,
+    accumulated: items,
     page: 1,
     hasPrev: false,
     hasNext: false,

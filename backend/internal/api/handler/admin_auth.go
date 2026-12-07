@@ -98,21 +98,70 @@ func (h *Handler) AdminSessionInfo(c echo.Context) error {
 	return ok(c, out)
 }
 
-type stepUpRequest struct {
-	Code string `json:"code"`
-}
-
-// AdminStepUp re-verifies a TOTP code for sensitive actions.
+// AdminStepUp re-verifies the second factor (TOTP code or passkey) for
+// sensitive actions.
 func (h *Handler) AdminStepUp(c echo.Context) error {
-	var req stepUpRequest
+	var req service.StepUpInput
 	if err := bind(c, &req); err != nil {
 		return err
 	}
-	out, err := h.svc.AdminAuth.StepUp(c.Request().Context(), req.Code)
+	out, err := h.svc.AdminAuth.StepUp(c.Request().Context(), req)
 	if err != nil {
 		return err
 	}
 	return ok(c, out)
+}
+
+// AdminStepUpPasskeyOptions starts a passkey step-up.
+func (h *Handler) AdminStepUpPasskeyOptions(c echo.Context) error {
+	out, err := h.svc.AdminAuth.StepUpPasskeyOptions(c.Request().Context())
+	if err != nil {
+		return err
+	}
+	return ok(c, out)
+}
+
+// AdminVerifyPasskey completes sign-in with a passkey assertion.
+func (h *Handler) AdminVerifyPasskey(c echo.Context) error {
+	var req service.PasskeyAssertion
+	if err := bind(c, &req); err != nil {
+		return err
+	}
+	issued, err := h.svc.AdminAuth.VerifyPasskey(c.Request().Context(), req)
+	if err != nil {
+		return err
+	}
+	return h.adminSessionResponse(c, issued)
+}
+
+type challengeIDRequest struct {
+	ChallengeID string `json:"challenge_id"`
+}
+
+// AdminEnrollPasskeyOptions starts first-sign-in enrolment with a passkey.
+func (h *Handler) AdminEnrollPasskeyOptions(c echo.Context) error {
+	var req challengeIDRequest
+	if err := bind(c, &req); err != nil {
+		return err
+	}
+	out, err := h.svc.AdminAuth.EnrollPasskeyOptions(c.Request().Context(), req.ChallengeID)
+	if err != nil {
+		return err
+	}
+	return ok(c, out)
+}
+
+// AdminEnrollPasskey finishes enrolment with a passkey and signs in.
+func (h *Handler) AdminEnrollPasskey(c echo.Context) error {
+	var req service.PasskeyRegistration
+	if err := bind(c, &req); err != nil {
+		return err
+	}
+	issued, err := h.svc.AdminAuth.ConfirmPasskeyEnrollment(c.Request().Context(), req)
+	if err != nil {
+		return err
+	}
+	return h.adminSessionResponse(c, issued)
 }
 
 // AdminLogout ends the admin session.
@@ -153,4 +202,91 @@ func (h *Handler) AdminRecoveryCodes(c echo.Context) error {
 		return err
 	}
 	return ok(c, map[string]any{"recovery_codes": codes})
+}
+
+// AdminPasskeys lists the admin's passkeys and second-factor method.
+func (h *Handler) AdminPasskeys(c echo.Context) error {
+	out, err := h.svc.AdminAuth.Passkeys(c.Request().Context())
+	if err != nil {
+		return err
+	}
+	return ok(c, out)
+}
+
+// AdminPasskeyOptions starts adding a passkey.
+func (h *Handler) AdminPasskeyOptions(c echo.Context) error {
+	out, err := h.svc.AdminAuth.PasskeyRegistrationOptions(c.Request().Context())
+	if err != nil {
+		return err
+	}
+	return ok(c, out)
+}
+
+// AdminAddPasskey completes adding a passkey.
+func (h *Handler) AdminAddPasskey(c echo.Context) error {
+	var req service.PasskeyRegistration
+	if err := bind(c, &req); err != nil {
+		return err
+	}
+	out, err := h.svc.AdminAuth.RegisterPasskey(c.Request().Context(), req)
+	if err != nil {
+		return err
+	}
+	return created(c, out)
+}
+
+type renamePasskeyRequest struct {
+	Name string `json:"name"`
+}
+
+// AdminRenamePasskey relabels a passkey.
+func (h *Handler) AdminRenamePasskey(c echo.Context) error {
+	id, err := uuidParam(c, "id")
+	if err != nil {
+		return err
+	}
+	var req renamePasskeyRequest
+	if err := bind(c, &req); err != nil {
+		return err
+	}
+	out, err := h.svc.AdminAuth.RenamePasskey(c.Request().Context(), id, req.Name)
+	if err != nil {
+		return err
+	}
+	return ok(c, out)
+}
+
+// AdminDeletePasskey removes a passkey.
+func (h *Handler) AdminDeletePasskey(c echo.Context) error {
+	id, err := uuidParam(c, "id")
+	if err != nil {
+		return err
+	}
+	if err := h.svc.AdminAuth.DeletePasskey(c.Request().Context(), id); err != nil {
+		return err
+	}
+	return noContent(c)
+}
+
+// AdminTOTPSetup creates a pending authenticator secret for switching the
+// second-factor method back to the authenticator app.
+func (h *Handler) AdminTOTPSetup(c echo.Context) error {
+	out, err := h.svc.AdminAuth.StartTOTPSetup(c.Request().Context())
+	if err != nil {
+		return err
+	}
+	return ok(c, out)
+}
+
+// AdminSetMFAMethod switches between the authenticator app and passkeys.
+func (h *Handler) AdminSetMFAMethod(c echo.Context) error {
+	var req service.MFAMethodInput
+	if err := bind(c, &req); err != nil {
+		return err
+	}
+	out, err := h.svc.AdminAuth.SetMFAMethod(c.Request().Context(), req)
+	if err != nil {
+		return err
+	}
+	return ok(c, out)
 }

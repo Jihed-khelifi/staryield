@@ -6,6 +6,19 @@ import copyEn from "@/i18n/dictionaries/copy-en.json";
 import copyEs from "@/i18n/dictionaries/copy-es.json";
 import copyFr from "@/i18n/dictionaries/copy-fr.json";
 
+describe("errorCopy", () => {
+  // errorMessage() output is rendered through text(), so every message must be a copy key with a real translation.
+  it.each(Object.entries(errorCopy))("%s is translated into every language", (_code, english) => {
+    for (const copy of [copyEn, copyFr, copyEs] as Record<string, string>[]) expect(copy[english], english).toBeTruthy();
+    expect((copyFr as Record<string, string>)[english], english).not.toBe(english);
+    expect((copyEs as Record<string, string>)[english], english).not.toBe(english);
+  });
+
+  it("translates the unreachable message", () => {
+    for (const copy of [copyEn, copyFr, copyEs] as Record<string, string>[]) expect(copy[unreachableCopy]).toBeTruthy();
+  });
+});
+
 describe("ApiError", () => {
   it("normalizes thrown values", () => {
     expect(toApiError(new TypeError("Failed to fetch")).code).toBe("network_error");

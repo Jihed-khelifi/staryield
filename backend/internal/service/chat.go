@@ -30,7 +30,6 @@ type ChatSettings struct {
 	MaxMessageLength  int
 	HistoryPageSize   int
 	LowBalanceMinutes int
-	SharePercent      int // psychic share of gross credits (BR-08)
 	// PayoutCentsPerCredit and Currency express live advisor earnings in
 	// money (the chat header); 0 leaves the amount out.
 	PayoutCentsPerCredit int64
@@ -41,21 +40,26 @@ type ChatSettings struct {
 
 // ChatService implements live chat (spec §5, §6, FR-09–FR-12).
 type ChatService struct {
-	tx           database.TxManager
-	chat         repository.ChatRepository
-	users        repository.UserRepository
-	psychicsRepo repository.PsychicRepository
-	psychics     *PsychicService
-	wallet       *WalletService
-	wallets      repository.WalletRepository
-	earnings     repository.EarningRepository
-	presence     realtime.Presence
-	events       EventPublisher
-	tracker      analytics.Tracker
-	limiter      ratelimit.Limiter
-	clock        clock.Clock
-	cfg          ChatSettings
-	extras       ChatExtras
+	// partnerLookup tells whether a client is an active creator partner (SetPartnerLookup).
+	partnerLookup func(ctx context.Context, userID uuid.UUID) bool
+	// partnerMinute and partnerView are the partner reading hooks (SetPartnerReadings).
+	partnerMinute func(ctx context.Context, s *domain.Session) (bool, error)
+	partnerView   func(ctx context.Context, s *domain.Session) *PartnerSessionView
+	tx            database.TxManager
+	chat          repository.ChatRepository
+	users         repository.UserRepository
+	psychicsRepo  repository.PsychicRepository
+	psychics      *PsychicService
+	wallet        *WalletService
+	wallets       repository.WalletRepository
+	earnings      repository.EarningRepository
+	presence      realtime.Presence
+	events        EventPublisher
+	tracker       analytics.Tracker
+	limiter       ratelimit.Limiter
+	clock         clock.Clock
+	cfg           ChatSettings
+	extras        ChatExtras
 	// unread is the optional unread cache and message push (revisions 3.0: chat unread).
 	unread *chatUnread
 	// discountFor returns a client's member chat discount in basis points
@@ -165,6 +169,13 @@ func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, ps
 	if err != nil || !psychic.Listed {
 		return nil, apperror.NotFound("Advisor")
 	}
+	return c.requestFor(ctx, clientID, psychic, requestKey, nil)
+}
+
+// requestFor opens a chat request from a client to a loaded, listed advisor.
+// A non-nil partner makes it a partner reading (creator program): sponsored
+// for its whole life, no wallet involved, no member discount, tied to the booking.
+func (c *ChatService) requestFor(ctx context.Context, clientID uuid.UUID, psychic *domain.Psychic, requestKey string, partner *uuid.UUID) (*SessionView, error) {
 	if psychic.UserID == clientID {
 		return nil, apperror.Forbidden("You cannot start a chat with yourself.")
 	}
@@ -182,29 +193,34 @@ func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, ps
 		return nil, apperror.Conflict(apperror.CodePsychicUnavailable, unavailableMessage(status)).
 			WithDetails(map[string]any{"status": status})
 	}
-	w, err := c.wallets.Get(ctx, clientID)
-	if err != nil {
-		return nil, mapRepoErr(err, "Wallet")
-	}
 	// Members pay a discounted rate, snapshotted for the whole session.
 	discount := 0
-	if c.discountFor != nil {
-		discount = c.discountFor(ctx, clientID)
-	}
-	rate := domain.ApplyDiscount(psychic.RatePerMinute, discount)
+	rate := psychic.RatePerMinute
 	// revisions 3.0: site settings. A chat requested while free mode is
-	// active is sponsored for its whole life and needs no credits.
-	sponsored := c.freeModeActive != nil && c.freeModeActive(ctx)
-	if !sponsored && w.FreeMinutes <= 0 && w.Balance < rate {
-		return nil, apperror.InsufficientCredits(rate, w.Balance)
+	// active is sponsored for its whole life and needs no credits. A partner
+	// reading is sponsored the same way and never touches the wallet.
+	sponsored := partner != nil || (c.freeModeActive != nil && c.freeModeActive(ctx))
+	if partner == nil {
+		w, err := c.wallets.Get(ctx, clientID)
+		if err != nil {
+			return nil, mapRepoErr(err, "Wallet")
+		}
+		if c.discountFor != nil {
+			discount = c.discountFor(ctx, clientID)
+		}
+		rate = domain.ApplyDiscount(psychic.RatePerMinute, discount)
+		if !sponsored && w.FreeMinutes <= 0 && w.Balance < rate {
+			return nil, apperror.InsufficientCredits(rate, w.Balance)
+		}
 	}
 
 	now := c.clock.Now()
 	s := &domain.Session{
 		ID: domain.NewID(), ClientID: clientID, PsychicID: psychic.UserID, Status: domain.SessionRequested,
-		RatePerMinute: rate, ListRatePerMinute: psychic.RatePerMinute, DiscountBps: discount, RequestKey: requestKey, RequestedAt: now,
-		Sponsored: sponsored, // revisions 3.0: site settings
-		ExpiresAt: now.Add(c.cfg.RequestTimeout), CreatedAt: now, UpdatedAt: now,
+		RatePerMinute: rate, ListRatePerMinute: psychic.RatePerMinute, DiscountBps: discount, AdvisorCommissionPercent: psychic.AdvisorCommissionPercent, RequestKey: requestKey, RequestedAt: now,
+		Sponsored:        sponsored, // revisions 3.0: site settings
+		CreatorBookingID: partner,
+		ExpiresAt:        now.Add(c.cfg.RequestTimeout), CreatedAt: now, UpdatedAt: now,
 	}
 	err = c.tx.WithinTx(ctx, func(ctx context.Context) error {
 		conv, err := c.chat.GetOrCreateConversation(ctx, clientID, psychic.UserID)
@@ -228,12 +244,18 @@ func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, ps
 	case err != nil:
 		return nil, apperror.Internal(err)
 	default:
-		c.publishSession(ctx, realtime.EventSessionRequested, s, nil)
-		c.psychics.PublishStatus(ctx, s.PsychicID)
-		c.track(ctx, "chat.requested", s, nil)
-		client := c.newParticipants().client(ctx, clientID)
-		c.notifier().Notify(ctx, NotificationSpec{Kind: NotifyChatRequested,
-			Data: map[string]any{"session_id": s.ID, "client_name": client.Name}, Link: "/chatroom"}, s.PsychicID)
+		// After the outermost commit: a partner reading is requested inside the
+		// booking's transaction, and the advisor must not hear of a session
+		// that is not committed yet. Outside a transaction this runs at once.
+		session := *s
+		database.AfterCommit(ctx, func(ctx context.Context) {
+			c.publishSession(ctx, realtime.EventSessionRequested, &session, nil)
+			c.psychics.PublishStatus(ctx, session.PsychicID)
+			c.track(ctx, "chat.requested", &session, nil)
+			client := c.newParticipants().client(ctx, clientID)
+			c.notifier().Notify(ctx, NotificationSpec{Kind: NotifyChatRequested,
+				Data: map[string]any{"session_id": session.ID, "client_name": client.Name}, Link: "/chatroom"}, session.PsychicID)
+		})
 	}
 	v := c.sessionView(ctx, c.newParticipants(), s, viewer{ID: clientID})
 	return &v, nil
@@ -588,6 +610,15 @@ func (c *ChatService) accrueActive(s *domain.Session, now time.Time) {
 // top-up (revisions 6.0, §26.1) or ends immediately (BR-03). Free promotional
 // minutes are used first.
 func (c *ChatService) billMinuteLocked(ctx context.Context, s *domain.Session, due, now time.Time, post *afterCommit) error {
+	if s.CreatorBookingID != nil && c.partnerMinute != nil { // creator program: partner reading, see chat_partner.go
+		allowed, err := c.partnerMinute(ctx, s)
+		if err != nil {
+			return err
+		}
+		if !allowed {
+			return c.endLocked(ctx, s, domain.EndPartnerMinutes, now, post)
+		}
+	}
 	if s.Sponsored { // revisions 3.0: site settings (free mode), see chat_sponsored.go
 		return c.billSponsoredMinuteLocked(ctx, s, due, post)
 	}
@@ -676,7 +707,7 @@ func (c *ChatService) finishMinuteLocked(ctx context.Context, s *domain.Session,
 		}
 		// The advisor's live earnings so far (same values as the session
 		// view), so the chat header stays current without a refetch.
-		earned, _ := domain.SplitEarnings(snapshot.AdvisorGross(), c.cfg.SharePercent)
+		earned, _ := domain.SplitEarnings(snapshot.AdvisorGross(), snapshot.AdvisorCommissionPercent)
 		psychicPayload["psychic_earnings"] = earned
 		if c.cfg.PayoutCentsPerCredit > 0 {
 			psychicPayload["psychic_earnings_cents"], psychicPayload["currency"] = earned*c.cfg.PayoutCentsPerCredit, c.cfg.Currency
@@ -801,12 +832,12 @@ func (c *ChatService) settle(ctx context.Context, sessionID uuid.UUID) (*domain.
 			return nil
 		}
 		gross := s.AdvisorGross()
-		net, commission := domain.SplitEarnings(gross, c.cfg.SharePercent)
+		net, fee := domain.SplitEarnings(gross, s.AdvisorCommissionPercent)
 		if gross > 0 {
 			if err := c.earnings.Create(ctx, &domain.Earning{
 				ID: domain.NewID(), PsychicID: s.PsychicID, SourceType: domain.EarningChatSession, SourceID: s.ID,
-				EntryKind: domain.EarningKindEarning, GrossCredits: gross, CommissionCredits: commission,
-				NetCredits: net, SharePercent: c.cfg.SharePercent, CreatedAt: c.clock.Now(),
+				EntryKind: domain.EarningKindEarning, GrossCredits: gross, CommissionCredits: fee,
+				NetCredits: net, SharePercent: s.AdvisorCommissionPercent, CreatedAt: c.clock.Now(),
 			}); err != nil && !errors.Is(err, repository.ErrDuplicate) {
 				return err
 			}

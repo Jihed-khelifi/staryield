@@ -80,7 +80,9 @@ type ChatHold struct {
 	// which the reveal earning is computed.
 	PriceCredits    int64 `gorm:"not null"`
 	ListRateCredits int64 `gorm:"not null"`
-	HeldMessages    int   `gorm:"not null"`
+	// AdvisorCommissionPercent is the session's snapshot, used by the reveal earning.
+	AdvisorCommissionPercent int `gorm:"not null"`
+	HeldMessages             int `gorm:"not null"`
 	// ConvertedCredits is what the top-up minute cost (0 when a free minute paid it).
 	ConvertedCredits int64 `gorm:"not null"`
 	RevealCredits    int64 `gorm:"not null"`

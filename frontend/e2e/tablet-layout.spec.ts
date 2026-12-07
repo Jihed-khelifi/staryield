@@ -5,7 +5,7 @@
  */
 import { expect, test } from "@playwright/test";
 
-import { CLIENT, advisor, expectNoHorizontalScroll, signIn } from "./helpers";
+import { CLIENT, advisor, expectNoHorizontalScroll, signIn, siteHeader } from "./helpers";
 
 const WIDTHS = [768, 820, 1023];
 
@@ -15,7 +15,7 @@ test.describe("tablet layout", () => {
     await signIn(page, CLIENT.email, CLIENT.password);
     for (const path of ["/en/profile", "/en/credits", "/en/chatroom", "/en/support/requests"]) {
       await page.goto(path);
-      await expect(page.locator("header.site-header")).toBeVisible();
+      await expect(siteHeader(page)).toBeVisible();
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 1024 });
         await expectNoHorizontalScroll(page);
@@ -33,7 +33,7 @@ test.describe("tablet layout", () => {
     await signIn(page, ramone.email, ramone.password);
     for (const path of ["/en/profile", "/en/profile/analytics", "/en/chatroom"]) {
       await page.goto(path);
-      await expect(page.locator("header.site-header")).toBeVisible();
+      await expect(siteHeader(page)).toBeVisible();
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 1024 });
         await expectNoHorizontalScroll(page);
@@ -41,6 +41,6 @@ test.describe("tablet layout", () => {
       await page.setViewportSize({ width: 768, height: 1024 });
     }
     // The compact trigger keeps its accessible name.
-    await expect(page.locator("header.site-header").getByTestId("availability-menu")).toHaveAccessibleName(/^Availability: /);
+    await expect(siteHeader(page).getByTestId("availability-menu")).toHaveAccessibleName(/^Availability: /);
   });
 });

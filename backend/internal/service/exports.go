@@ -136,36 +136,13 @@ func (s *ExportService) record(ctx context.Context, action string, j *domain.Dat
 	recordAudit(ctx, s.d.Audit, s.d.Clock, s.cfg.IPHashSecret, action, "data_export", j.ID.String(), meta)
 }
 
-func (s *ExportService) reauth(ctx context.Context, userID uuid.UUID, password string) error {
-	u, err := s.d.Users.GetByID(ctx, userID)
-	if err != nil {
-		return mapRepoErr(err, "User")
-	}
-	if !u.HasPassword() { // created with Google: set a password first
-		return apperror.PasswordNotSet()
-	}
-	if password == "" || len(password) > security.PasswordMaxLength*4 {
-		if err := s.d.Hasher.VerifyDummyContext(ctx, password); err != nil {
-			return hashError(err)
-		}
-		return apperror.Validation(map[string]string{"password": "The password is incorrect."})
-	}
-	if _, err := s.d.Hasher.VerifyContext(ctx, password, u.PasswordHash); err != nil {
-		if hasherBusy(err) {
-			return hashError(err)
-		}
-		return apperror.Validation(map[string]string{"password": "The password is incorrect."})
-	}
-	return nil
-}
-
 // Request queues a new export after re-authentication. At most DailyLimit
 // exports per 24 hours, and one at a time.
 func (s *ExportService) Request(ctx context.Context, userID uuid.UUID, password string) (*ExportView, error) {
 	if _, off := s.d.Store.(storage.Disabled); off {
 		return nil, apperror.FeatureUnavailable("Data exports are not available yet.")
 	}
-	if err := s.reauth(ctx, userID, password); err != nil {
+	if err := reauthPassword(ctx, s.d.Users, s.d.Hasher, userID, password); err != nil {
 		return nil, err
 	}
 	now := s.d.Clock.Now()
@@ -250,7 +227,7 @@ func (s *ExportService) readyJob(ctx context.Context, userID, id uuid.UUID) (*do
 // DownloadToken re-authenticates and issues a single-use token valid for
 // DownloadTTL.
 func (s *ExportService) DownloadToken(ctx context.Context, userID, id uuid.UUID, password string) (*DownloadLink, error) {
-	if err := s.reauth(ctx, userID, password); err != nil {
+	if err := reauthPassword(ctx, s.d.Users, s.d.Hasher, userID, password); err != nil {
 		return nil, err
 	}
 	j, err := s.readyJob(ctx, userID, id)

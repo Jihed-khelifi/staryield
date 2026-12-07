@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * npm run test:content — validates the structured content modules:
- *   src/content/legal/{privacy,terms,refund}/{en,es,fr}.ts
+ *   src/content/legal/{privacy,terms,refund,creator-agreement}/{en,es,fr}.ts
  *   src/content/calculators/{natal,life-path,astrology,tarot-birth-card}/{en,es,fr}.ts
  *
  * Every locale must mirror English (sections, ids, block types, list
@@ -61,11 +61,13 @@ const legal = {
   privacy: await loadAll("content/legal/privacy"),
   terms: await loadAll("content/legal/terms"),
   refund: await loadAll("content/legal/refund"), // revisions 5.0
+  "creator-agreement": await loadAll("content/legal/creator-agreement"), // creator program
 };
 const anchorsByPath = {
   "/privacy": legalAnchorSet(legal.privacy.en),
   "/terms": legalAnchorSet(legal.terms.en),
   "/refund-policy": legalAnchorSet(legal.refund.en), // revisions 5.0
+  "/creator-agreement": legalAnchorSet(legal["creator-agreement"].en), // creator program
 };
 const registry = new Set(
   JSON.parse(readFileSync(join(src, "data/r2-images.json"), "utf8")).map((e) => e.url),

@@ -1,0 +1,101 @@
+/* ---------------------------------------------------------------------------
+   Figma "Theme" variable collection (Version 3, December 2026).
+
+   The design file's dev guide is explicit: new UI uses only theme/* tokens,
+   each published with its CSS name (var(--sy-theme-*)). Dark mode is the same
+   variables with dark values under [data-theme="dark"]; it is out of scope for
+   now, so only the Light mode values are defined here. Adding dark mode later
+   means one more block that redefines these variables, nothing else.
+
+   Core roles (dev guide §3): bg, surface, surface-2, band, on-band, text,
+   text-muted, text-faint, accent, border, online, on-accent. The status
+   colours below are the one-off theme/x/* tokens the partner, admin and
+   chat frames use for pills and notices.
+   --------------------------------------------------------------------------- */
+:root {
+  --sy-theme-bg: #e0d5c3;
+  --sy-theme-surface: #f9f4ea;
+  --sy-theme-surface-2: #ede5d6;
+  --sy-theme-band: #413c2b;
+  --sy-theme-on-band: #e0d5c3;
+  --sy-theme-text: #211f1a;
+  --sy-theme-text-muted: #5d5241;
+  --sy-theme-text-faint: #978f6e;
+  --sy-theme-accent: #aa9063;
+  --sy-theme-accent-strong: #6b5225;
+  --sy-theme-border: #c1bba9;
+  --sy-theme-online: #548c54;
+  /* Text on gold buttons: always dark, in both modes. */
+  --sy-theme-on-accent: #211f1a;
+  /* color/amber (CTA gold) stays the same in both modes. */
+  --sy-color-amber: #c29a3d;
+  /* Preferences pill in the header (language / appearance). */
+  --sy-pref-pill: #e8decd;
+  /* Fill of inputs and read-only value boxes on cards (partner portal forms). */
+  --sy-input-soft: #f2ebdd;
+
+  /* Status pills and notices (theme/x/*). */
+  --sy-theme-success: #548c54;
+  --sy-theme-success-text: #336633;
+  --sy-theme-warning: #c75c45;
+  --sy-theme-warning-soft: #d9a896;
+  --sy-theme-danger-text: #9e402e;
+  --sy-theme-pending: #c29a3d;
+  --sy-theme-info: #59739e;
+  --sy-theme-info-text: #384d73;
+  --sy-theme-neutral: #807a6b;
+  --sy-theme-chip-dark: #332e26;
+
+  /* Hover fill of the primary button (Figma Button set, hover state). */
+  --sy-accent-hover: #d6a32a;
+  /* theme/x/*: one-off colours the global and SEO components use. */
+  --sy-theme-x-accent-a14: rgba(170, 144, 99, 0.14);
+  --sy-theme-x-bg-ece4d6: #ece4d6;
+  --sy-theme-x-band-mid-bcb59b: #bcb59b;
+  --sy-theme-x-band-1c2170: #1c2170;
+  --sy-theme-x-text-faf5eb: #faf5eb;
+  /* Pills with a warning fill (creator "on hold") and their text. */
+  --sy-warning-pill: #c75c45;
+  --sy-pill-text: #fffaf0;
+  /* theme/cover-bg: transparent in light, solid in dark. */
+  --sy-theme-cover-bg: rgba(224, 213, 195, 0);
+}
+
+@theme inline {
+  /* bg-theme-surface, text-theme-text-muted, border-theme-border, … */
+  --color-theme-bg: var(--sy-theme-bg);
+  --color-theme-surface: var(--sy-theme-surface);
+  --color-theme-surface-2: var(--sy-theme-surface-2);
+  --color-theme-band: var(--sy-theme-band);
+  --color-theme-on-band: var(--sy-theme-on-band);
+  --color-theme-text: var(--sy-theme-text);
+  --color-theme-text-muted: var(--sy-theme-text-muted);
+  --color-theme-text-faint: var(--sy-theme-text-faint);
+  --color-theme-accent: var(--sy-theme-accent);
+  --color-theme-accent-strong: var(--sy-theme-accent-strong);
+  --color-theme-border: var(--sy-theme-border);
+  --color-theme-online: var(--sy-theme-online);
+  --color-theme-on-accent: var(--sy-theme-on-accent);
+  --color-theme-amber: var(--sy-color-amber);
+  --color-theme-pref-pill: var(--sy-pref-pill);
+  --color-theme-input-soft: var(--sy-input-soft);
+  --color-theme-success: var(--sy-theme-success);
+  --color-theme-success-text: var(--sy-theme-success-text);
+  --color-theme-warning: var(--sy-theme-warning);
+  --color-theme-warning-soft: var(--sy-theme-warning-soft);
+  --color-theme-danger-text: var(--sy-theme-danger-text);
+  --color-theme-pending: var(--sy-theme-pending);
+  --color-theme-info: var(--sy-theme-info);
+  --color-theme-info-text: var(--sy-theme-info-text);
+  --color-theme-neutral: var(--sy-theme-neutral);
+  --color-theme-chip-dark: var(--sy-theme-chip-dark);
+  --color-theme-accent-hover: var(--sy-accent-hover);
+  --color-theme-accent-soft: var(--sy-theme-x-accent-a14);
+  --color-theme-bg-alt: var(--sy-theme-x-bg-ece4d6);
+  --color-theme-band-mid: var(--sy-theme-x-band-mid-bcb59b);
+  --color-theme-visa: var(--sy-theme-x-band-1c2170);
+  --color-theme-on-accent-soft: var(--sy-theme-x-text-faf5eb);
+  --color-theme-warning-pill: var(--sy-warning-pill);
+  --color-theme-pill-text: var(--sy-pill-text);
+  --color-theme-cover-bg: var(--sy-theme-cover-bg);
+}

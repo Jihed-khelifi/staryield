@@ -5,7 +5,9 @@ import en from "@/i18n/dictionaries/en.json";
 import fr from "@/i18n/dictionaries/fr.json";
 import copyEn from "@/i18n/dictionaries/copy-en.json";
 import copyFr from "@/i18n/dictionaries/copy-fr.json";
+import { DISALLOWED_PATHS } from "@/lib/seo/robots";
 import { DEFAULT_SEO_IMAGE } from "@/lib/seo/site";
+import { sitemapEntries } from "@/lib/seo/sitemap";
 
 vi.mock("@/i18n/dictionaries", () => ({
   getDictionary: async (locale: string) => (locale === "fr" ? { ...fr, copy: copyFr } : { ...en, copy: copyEn }),
@@ -48,6 +50,22 @@ describe("screen metadata", () => {
     expect((await metadata("en", "confirm-email")).referrer).toBe("no-referrer");
     expect((await metadata("en", "psychics")).robots).toEqual({ index: false });
     expect((await metadata("en", "refunds")).robots).toEqual({ index: false, follow: false });
+  });
+
+  // creator program: the agreement is public (a lawyer or an admin reads it without an account) but never indexed.
+  it("keeps the creator agreement reachable but out of the index, the sitemap and robots.txt", async () => {
+    const en = await metadata("en", "creator-agreement");
+    expect(en.title).toBe("Creator Program Agreement");
+    expect(en.robots).toEqual({ index: false, follow: false });
+    expect(en.alternates).toBeUndefined();
+    expect((await metadata("fr", "creator-agreement")).title).toBe("Contrat du programme créateurs");
+    expect((await metadata("es", "creator-agreement")).robots).toEqual({ index: false, follow: false });
+    // Not in the sitemap, and not disallowed: crawlers must be able to read the noindex directive.
+    expect(sitemapEntries().map((entry) => entry.route)).not.toContain("/creator-agreement");
+    const blocked = DISALLOWED_PATHS.some((rule) => new RegExp(`^${rule.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]+")}`).test("/en/creator-agreement"));
+    expect(blocked).toBe(false);
+    // And the route renders (it is not a 404) in every locale.
+    for (const lang of ["en", "fr", "es"]) await expect(ScreenPage(params(lang, "creator-agreement")), lang).resolves.toBeTruthy();
   });
 
   it("describes an advisor profile with what the API confirms: the advisor's name and photo", async () => {

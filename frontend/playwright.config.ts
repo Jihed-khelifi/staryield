@@ -19,6 +19,20 @@
  * E2E_CHROMIUM     optional path to a Chromium binary (otherwise Playwright's
  *                  cached chromium-1248 build for @playwright/test 1.64.1)
  *
+ * The API for a whole run
+ *   Every test comes from one IP, so the per-IP limits must be raised or a
+ *   long run ends in 429s (the per-e-mail login lock-out stays as it is):
+ *     STARYIELD_RATE_LIMIT_GLOBAL_RATE=6000 STARYIELD_RATE_LIMIT_GLOBAL_BURST=2000
+ *     STARYIELD_RATE_LIMIT_AUTH_RATE=600    STARYIELD_RATE_LIMIT_AUTH_BURST=200
+ *   chat-reactions sends a long history through the API in one burst:
+ *     STARYIELD_CHAT_MESSAGE_RATE=600       (per 10 s; the chat specs mock their 429s)
+ *   Not STARYIELD_RATE_LIMIT_SCALE: it raises every rule, and some specs show
+ *   a limit being reached. The push specs need Web Push configured:
+ *   STARYIELD_PUSH_VAPID_PUBLIC_KEY and _PRIVATE_KEY (a dev pair from
+ *   `go run ./cmd/vapid`). google-sign-in needs E2E_SERVER=dev: a production
+ *   build only follows an https Google URL and the mock issuer is
+ *   http://127.0.0.1, so with E2E_SERVER=prod the file is skipped.
+ *
  * Projects
  *   desktop / mobile         the specs that share state: the seed accounts,
  *                            advisor availability, credits, site settings. One
@@ -42,7 +56,7 @@ const WORKERS = Math.max(1, Number(process.env.E2E_WORKERS) || 1);
 
 /** Specs that only visit public pages and register nothing shared (see Projects). */
 export const PUBLIC_SPECS =
-  /[\\/](calculator-analytics|calculator-explorer|calculator-report|calculator-share|calculators|faq|legal|merchant-readiness|redirects|refund-policy|responsive-landing|seo|tarot-birth-card|trustpilot)\.spec\.ts$/;
+  /[\\/](calculator-analytics|calculator-explorer|calculator-report|calculator-share|calculators|faq|global-header|legal|merchant-readiness|redirects|refund-policy|responsive-landing|seo|tarot-birth-card|trustpilot)\.spec\.ts$/;
 
 const desktop: Project["use"] = { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } };
 const mobile: Project["use"] = {

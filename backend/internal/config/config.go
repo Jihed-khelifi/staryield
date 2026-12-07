@@ -64,6 +64,8 @@ type Config struct {
 	Refunds RefundsConfig `env:"refunds"`
 	// revisions 6.0: Stripe card payments (§26.5)
 	Stripe StripeConfig `env:"stripe"`
+	// creator program: payouts through Mercury
+	Mercury MercuryConfig `env:"mercury"`
 }
 
 // AppConfig holds process-wide identity settings.
@@ -175,10 +177,10 @@ type ChatConfig struct {
 
 // BillingConfig controls credits and earnings.
 type BillingConfig struct {
-	PsychicSharePercent int   `env:"psychic_share_percent"`
-	SignupFreeMinutes   int   `env:"signup_free_minutes"`
-	SignupBonusCredits  int64 `env:"signup_bonus_credits"`
-	MaxAdminAdjustment  int64 `env:"max_admin_adjustment"`
+	DefaultAdvisorCommissionPercent int   `env:"default_advisor_commission_percent"` // advisor commission (share the advisor keeps) given to NEW advisors (psychics.advisor_commission_percent)
+	SignupFreeMinutes               int   `env:"signup_free_minutes"`
+	SignupBonusCredits              int64 `env:"signup_bonus_credits"`
+	MaxAdminAdjustment              int64 `env:"max_admin_adjustment"`
 	// PayoutCentsPerCredit is the money value of one earned credit when an
 	// advisor withdraws (in payments.currency).
 	PayoutCentsPerCredit int64 `env:"payout_cents_per_credit"`
@@ -398,9 +400,28 @@ type AdminConfig struct {
 	StepUpWindow time.Duration `env:"step_up_window"`
 	ChallengeTTL time.Duration `env:"challenge_ttl"`
 	TOTPIssuer   string        `env:"totp_issuer"`
+	// WebAuthnRPID is the passkey relying party id: a registrable suffix of
+	// every admin origin's host. Empty means the host of the first admin origin.
+	WebAuthnRPID string `env:"webauthn_rp_id"`
+	// WebAuthnRPName is the relying party name authenticators display.
+	WebAuthnRPName string `env:"webauthn_rp_name"`
 	// ConsoleURL is the admin console origin used in support e-mails
 	// (revisions 3.0: support desk).
 	ConsoleURL string `env:"console_url"`
+}
+
+// PasskeyRPID is the passkey relying party id: WebAuthnRPID, or the host of
+// the first admin origin when it is not set.
+func (c *Config) PasskeyRPID() string {
+	if id := strings.ToLower(strings.TrimSpace(c.Admin.WebAuthnRPID)); id != "" {
+		return id
+	}
+	if len(c.Security.AdminOrigins) > 0 {
+		if u, err := url.Parse(c.Security.AdminOrigins[0]); err == nil {
+			return strings.ToLower(u.Hostname())
+		}
+	}
+	return ""
 }
 
 // SupportConfig controls the support desk (revisions 3.0).
@@ -522,11 +543,11 @@ func defaults() Config {
 			MessageRateEvery: 10 * time.Second,
 		},
 		Billing: BillingConfig{
-			PsychicSharePercent:  60,
-			SignupFreeMinutes:    4, // revisions 5.0: fallback of the site setting = the pricing spec's 4-minute trial (was 5)
-			MaxAdminAdjustment:   100000,
-			PayoutCentsPerCredit: 2,
-			MinWithdrawalCredits: 2500,
+			DefaultAdvisorCommissionPercent: 60,
+			SignupFreeMinutes:               4, // revisions 5.0: fallback of the site setting = the pricing spec's 4-minute trial (was 5)
+			MaxAdminAdjustment:              100000,
+			PayoutCentsPerCredit:            2,
+			MinWithdrawalCredits:            2500,
 		},
 		CustomRequests: CustomRequestsConfig{
 			AcceptTimeout:   48 * time.Hour,
@@ -595,7 +616,7 @@ func defaults() Config {
 		Push: PushConfig{Enabled: true, Subject: "mailto:support@staryield.net", TTL: time.Hour, Timeout: 10 * time.Second,
 			Workers: 8, QueueSize: 10000, MaxPerUser: 10},
 		Worker:        WorkerConfig{Enabled: true, TickInterval: time.Second, PresenceSweep: 5 * time.Second, MaintenanceTick: 30 * time.Second, BatchSize: 100},
-		Admin:         AdminConfig{SessionTTL: 8 * time.Hour, IdleTimeout: 30 * time.Minute, StepUpWindow: 10 * time.Minute, ChallengeTTL: 5 * time.Minute, TOTPIssuer: "Staryield Admin", ConsoleURL: "http://localhost:3002"},
+		Admin:         AdminConfig{SessionTTL: 8 * time.Hour, IdleTimeout: 4 * time.Hour, StepUpWindow: 10 * time.Minute, ChallengeTTL: 5 * time.Minute, TOTPIssuer: "Staryield Admin", WebAuthnRPName: "Staryield admin", ConsoleURL: "http://localhost:3002"},
 		Support:       SupportConfig{Retention: 17520 * time.Hour, LinkTTL: 720 * time.Hour},
 		Links:         LinksConfig{PublicBaseURL: "http://localhost:3000/go", AllowedHosts: []string{}},
 		Reviews:       ReviewsConfig{Window: 168 * time.Hour},
@@ -605,7 +626,8 @@ func defaults() Config {
 		// revisions 5.0: refund requests (§24.4)
 		Refunds: RefundsConfig{WindowDays: RefundWindowDefaultDays, RequestsEnabled: true},
 		// revisions 6.0: Stripe card payments (§26.5)
-		Stripe: StripeConfig{Timeout: 20 * time.Second},
+		Stripe:  StripeConfig{Timeout: 20 * time.Second},
+		Mercury: MercuryConfig{Timeout: 20 * time.Second},
 	}
 }
 
@@ -810,8 +832,8 @@ func (c *Config) Validate() error {
 	if c.Auth.Argon2Iterations < 1 || c.Auth.Argon2Parallelism < 1 {
 		add("%s and %s must be >= 1", e("auth.argon2_iterations"), e("auth.argon2_parallelism"))
 	}
-	if c.Billing.PsychicSharePercent < 0 || c.Billing.PsychicSharePercent > 100 {
-		add("%s must be within 0..100", e("billing.psychic_share_percent"))
+	if c.Billing.DefaultAdvisorCommissionPercent < 0 || c.Billing.DefaultAdvisorCommissionPercent > 100 {
+		add("%s must be within 0..100", e("billing.default_advisor_commission_percent"))
 	}
 	if c.Chat.BillingInterval <= 0 || c.Chat.RequestTimeout <= 0 || c.Chat.GracePeriod <= 0 || c.Chat.AcceptedTimeout <= 0 {
 		add("%s, %s, %s and %s must be positive", e("chat.billing_interval"), e("chat.request_timeout"), e("chat.grace_period"), e("chat.accepted_timeout"))
@@ -862,6 +884,19 @@ func (c *Config) Validate() error {
 	}
 	if c.Admin.SessionTTL > 24*time.Hour {
 		add("%s must be at most 24h", e("admin.session_ttl"))
+	}
+	if strings.TrimSpace(c.Admin.WebAuthnRPName) == "" {
+		add("%s must not be empty", e("admin.webauthn_rp_name"))
+	}
+	for _, origin := range c.Security.AdminOrigins {
+		// A passkey is bound to an RP id that must be the origin's host or a
+		// parent domain of it, or the browser refuses the ceremony.
+		if u, err := url.Parse(origin); err == nil && u.Hostname() != "" {
+			host := strings.ToLower(u.Hostname())
+			if rp := c.PasskeyRPID(); rp == "" || (host != rp && !strings.HasSuffix(host, "."+rp)) {
+				add("%s %q must equal the host of, or be a parent domain of, the admin origin %q", e("admin.webauthn_rp_id"), rp, origin)
+			}
+		}
 	}
 	if u, err := url.Parse(c.Links.PublicBaseURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		add("%s must be an absolute http(s) URL", e("links.public_base_url"))
@@ -951,6 +986,7 @@ func (c *Config) Validate() error {
 	c.validateRefunds(add)
 	c.validateStatementDescriptor(add) // revisions 5.1
 	c.validateStripe(add)              // revisions 6.0 (§26.5)
+	c.validateMercury(add)             // creator program: payouts
 
 	if c.IsProduction() {
 		// revisions 5.0: 18+ age gate (§24.6): the legal floor is not configurable.

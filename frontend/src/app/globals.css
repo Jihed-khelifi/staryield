@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Figma Version 3 theme tokens (--sy-theme-*), light mode only for now. */
+@import "./theme-tokens.css";
 @import "./advisor.css";
 /* account settings, billing UI and app-wide themes (FE-SETTINGS) */
 @import "./settings.css";
@@ -356,16 +358,18 @@ input[type="checkbox"] {
 .dashboard-page .desktop-nav {
   text-transform: uppercase;
 }
+/* Version 3 announcement bar (Figma 1405:6130): serif 13 px on the theme background. */
 .promo-bar {
   display: flex;
   justify-content: center;
-  gap: 78px;
+  gap: 56px;
   align-items: center;
-  padding: 12px 24px;
-  font-family: var(--font-display);
+  padding: 11px 24px;
+  font-family: var(--font-serif);
   font-size: 13px;
-  border-bottom: 1px solid var(--ink);
-  background-color: var(--cream);
+  color: var(--sy-theme-text);
+  border-bottom: 1px solid var(--sy-theme-text);
+  background-color: var(--sy-theme-bg);
 }
 .balance-pill {
   font-size: 13px;
@@ -391,10 +395,12 @@ input[type="checkbox"] {
 .gold-button:hover {
   filter: brightness(0.97);
 }
+/* Footer / Corporate (Figma 1283:2192): full-bleed theme background with the paper texture, ink rule on top; the rows inside are capped at 1280. */
 .site-footer {
-  padding: 48px 80px;
-  background-color: var(--cream);
-  border: 1px solid var(--ink);
+  padding: 48px 80px 40px;
+  background-color: var(--sy-theme-bg);
+  color: var(--sy-theme-text);
+  border-top: 1px solid var(--sy-theme-text);
 }
 /* Footer / Corporate: 18 px faceless sun next to the 20 px wordmark. */
 .site-footer .sun-logo {
@@ -403,9 +409,40 @@ input[type="checkbox"] {
 }
 .footer-columns {
   display: grid;
-  /* growth (seo): brand + four link groups (Platform, Explore, Support, Staryield). */
-  grid-template-columns: minmax(220px, 1.8fr) 1fr 1fr 1fr 1.2fr;
-  gap: 40px;
+  gap: 28px;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+/* Footer links: Platform, Explore, Support, Staryield (two by two on phones, one row from 768px) and the Trustpilot invitation below them. */
+.footer-links-column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.footer-link-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+@media (min-width: 768px) {
+  .footer-link-groups {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 40px;
+  }
+}
+/* The brand sits beside the links from 1280px: narrower, the four headings would not fit their columns. */
+@media (min-width: 1280px) {
+  .footer-columns {
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    gap: 40px 64px;
+  }
+  .footer-links-column {
+    gap: 36px;
+    max-width: 860px;
+    justify-self: end;
+    width: 100%;
+  }
 }
 .mobile-navigation {
   display: none;
@@ -970,18 +1007,11 @@ html:not([lang="en"]) .figma-content > .figma-section {
     font-size: 12px;
   }
   .promo-bar {
-    font-size: 9px;
-    padding: 10px;
+    font-size: 11px;
+    padding: 8px 16px;
   }
   .site-footer {
-    padding: 40px 24px;
-  }
-  .footer-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 24px;
-  }
-  .footer-columns > div {
-    grid-column: 1/-1;
+    padding: 40px 20px 32px;
   }
   /* Revisions 2.0 mobile tab bar (Figma 867:16324): a floating pill, the
      active tab is a cream capsule showing icon + label. */
@@ -1041,6 +1071,7 @@ html:not([lang="en"]) .figma-content > .figma-section {
     display: none;
   }
   .public-frame:has(.auth-panel) > .site-header,
+  .public-frame:has(.auth-panel) > .global-header,
   .public-frame:has(.auth-panel) > .promo-bar {
     display: none;
   }
@@ -3532,17 +3563,10 @@ html {
     gap: 12px;
   }
 }
-/* Tablets: the five-column footer only fits from 1024px. */
+/* Tablets: the brand above the four link groups, with narrower side padding. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .site-footer {
     padding: 40px 32px;
-  }
-  .footer-columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px 24px;
-  }
-  .footer-columns > div:first-child {
-    grid-column: 1 / -1;
   }
 }
 .footer-columns h2,
@@ -3555,7 +3579,7 @@ html {
 }
 /* Below 360px the link groups stack into one column. */
 @media (max-width: 359px) {
-  .footer-columns {
+  .footer-link-groups {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -3635,7 +3659,9 @@ html {
    rule would win over a Tailwind `md:hidden`, so the media query decides). It
    floats above the mobile tab bar (bottom 12px + 56px + a gap), keeps the
    safe-area insets, and the page reserves its height (`has-booking-bar`) so
-   the end of the page stays reachable. */
+   the end of the page stays reachable. The bar publishes its rendered height
+   as `--booking-bar-h` on <html> (an offer or a longer translation wraps the
+   button onto two lines); 64px, its one-line height, is the fallback. */
 .booking-bar {
   display: none;
 }
@@ -3657,7 +3683,7 @@ html {
     backdrop-filter: blur(8px);
   }
   .psychic-profile.has-booking-bar {
-    padding-bottom: calc(26px + 64px);
+    padding-bottom: calc(26px + var(--booking-bar-h, 64px));
   }
   /* Public frame (visitors): no bottom navigation pill, so the bar sits at the screen edge and the room
      for it goes under the footer, which follows the profile (§27.2). */
@@ -3665,6 +3691,16 @@ html {
     bottom: calc(12px + env(safe-area-inset-bottom));
   }
   .public-frame:has(> .psychic-profile.has-booking-bar) {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(12px + var(--booking-bar-h, 64px) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Partner portal: the indeterminate bar while a tax form uploads (fetch has no upload progress events). */
+@keyframes tax-upload {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
   }
 }

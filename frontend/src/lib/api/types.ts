@@ -62,6 +62,8 @@ export type User = {
    * link is waiting (never sent, expired, or the address refuses e-mail).
    */
   email_verification?: { sent_at: string; resend_available_at: string } | null;
+  /** Creator program: present for invited-and-accepted creators (the header then offers the partner portal). */
+  creator?: { status: "invited" | "active" | "paused" | "ended"; founding: boolean };
 };
 
 export type SessionResponse = {
@@ -232,6 +234,8 @@ export type ChatSession = {
   sponsored?: boolean;
   sponsored_minutes?: number;
   sponsored_credits?: number;
+  /** Advisor viewer, creator program: the reading is a booked partner reading paid with partner minutes. */
+  partner?: { minutes_left: number; minutes_total: number; booking_id: string };
   reconnects: number;
   server_time: string;
   // --- revisions 6.0 (§26.1): free-trial hold ---
@@ -534,6 +538,8 @@ export type AttributionInput = {
   anonymous_id?: string;
   /** growth: referrals — the invite code kept from a `?ref=` link (src/lib/referral.ts). */
   referral_code?: string;
+  /** Creator program: a creator code typed at sign-up or kept from a `?code=` link (src/lib/creators/creator-code.ts). */
+  creator_code?: string;
 };
 
 export type NotificationKind =
@@ -732,6 +738,8 @@ export type ClientProfile = {
   };
   /** Whether the client chose to share their birth city (the date of birth is always shared, §22.6). */
   birth_details_shared: boolean;
+  /** Creator program: the client is a partner creator (a badge, and a reminder to treat them like any client). */
+  partner_creator?: boolean;
   /** Only present when the city is shared: never the birth time or coordinates. */
   birth_details?: { date_of_birth: string; place?: string };
   horoscope?: { sign: string; date: string; text: string; focus: string; mood: string; affirmation: string };

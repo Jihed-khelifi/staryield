@@ -25,6 +25,11 @@ import (
 const LoadEmailDomain = "load.staryield.test"
 
 // LoadPassword is the password of every synthetic account.
+// seedAdvisorCommissionPercent is the advisor commission (the share the advisor
+// keeps) of every seeded advisor, the default new advisors get, so seeded
+// earnings match the live split.
+const seedAdvisorCommissionPercent = 60
+
 const LoadPassword = "Load!Test#2026"
 
 // LargeOptions sizes the synthetic dataset used for load and strain tests.
@@ -349,7 +354,7 @@ func (d *Dataset) advisors(hash string) error {
 			}
 			availability := []domain.Availability{domain.AvailabilityOnline, domain.AvailabilityAway, domain.AvailabilityOffline}[d.pick(20, 10, 70)]
 			lastOnline := d.After(created, 0)
-			ps := domain.Psychic{UserID: u.ID, Slug: fmt.Sprintf("load-%s-p%06d", strings.ToLower(d.Tag), i), Name: fmt.Sprintf("%s %d", name, i),
+			ps := domain.Psychic{AdvisorCommissionPercent: seedAdvisorCommissionPercent, UserID: u.ID, Slug: fmt.Sprintf("load-%s-p%06d", strings.ToLower(d.Tag), i), Name: fmt.Sprintf("%s %d", name, i),
 				Headline: headlines[d.Rand.IntN(len(headlines))], About: domain.StringList{"Synthetic advisor for load testing."},
 				Zodiac: zodiac[d.Rand.IntN(len(zodiac))], Skills: sk, Rating: 5, YearsExperience: 1 + d.Rand.IntN(30),
 				RatePerMinute: int64(20 + d.Rand.IntN(61)), Availability: availability, Listed: d.Rand.IntN(100) < 95, SortOrder: 1000 + i,
@@ -483,7 +488,7 @@ func (d *Dataset) chats() error {
 			for s := 0; s < nSessions; s++ {
 				at = d.After(at, 20*24*time.Hour)
 				rate := int64(20 + d.Rand.IntN(61))
-				sess := domain.Session{ID: d.ID(at), ConversationID: conv.ID, ClientID: client, PsychicID: psychic, RatePerMinute: rate, ListRatePerMinute: rate,
+				sess := domain.Session{ID: d.ID(at), ConversationID: conv.ID, ClientID: client, PsychicID: psychic, RatePerMinute: rate, ListRatePerMinute: rate, AdvisorCommissionPercent: seedAdvisorCommissionPercent,
 					RequestedAt: at, ExpiresAt: at.Add(90 * time.Second), CreatedAt: at, UpdatedAt: at}
 				sess.RequestKey = "load-" + sess.ID.String()
 				switch d.pick(70, 10, 8, 8, 4) {
@@ -499,7 +504,7 @@ func (d *Dataset) chats() error {
 						free = min(minutes, 1+d.Rand.IntN(3))
 					}
 					credits := int64(minutes-free) * rate
-					net := credits * 60 / 100
+					net, _ := domain.SplitEarnings(credits, seedAdvisorCommissionPercent)
 					sess.AcceptedAt, sess.StartedAt, sess.LastResumedAt, sess.EndedAt = &accepted, &begun, &begun, &ended
 					sess.ActiveSeconds, sess.BilledMinutes, sess.FreeMinutesUsed = int64(minutes*60), minutes, free
 					sess.CreditsCharged, sess.PsychicEarnings = credits, net
@@ -512,7 +517,7 @@ func (d *Dataset) chats() error {
 						if credits > 0 {
 							earnings = append(earnings, domain.Earning{ID: d.ID(st), PsychicID: psychic, SourceType: domain.EarningChatSession,
 								SourceID: sess.ID, EntryKind: domain.EarningKindEarning, GrossCredits: credits, CommissionCredits: credits - net,
-								NetCredits: net, SharePercent: 60, CreatedAt: st})
+								NetCredits: net, SharePercent: seedAdvisorCommissionPercent, CreatedAt: st})
 						}
 						if d.Rand.Float64() < reviewP {
 							ra := d.After(st, 7*24*time.Hour)

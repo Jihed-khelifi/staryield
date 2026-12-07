@@ -14,6 +14,10 @@ import termsFr from "@/content/legal/terms/fr";
 import refundEn from "@/content/legal/refund/en";
 import refundEs from "@/content/legal/refund/es";
 import refundFr from "@/content/legal/refund/fr";
+// creator program (2026-12-06): the Creator Program Agreement.
+import creatorAgreementEn from "@/content/legal/creator-agreement/en";
+import creatorAgreementEs from "@/content/legal/creator-agreement/es";
+import creatorAgreementFr from "@/content/legal/creator-agreement/fr";
 
 /**
  * Legal documents are imported only by server components, so their text is
@@ -27,6 +31,7 @@ export const legalDocuments: Record<
   terms: { en: termsEn, es: termsEs, fr: termsFr },
   // revisions 5.0
   refund: { en: refundEn, es: refundEs, fr: refundFr },
+  "creator-agreement": { en: creatorAgreementEn, es: creatorAgreementEs, fr: creatorAgreementFr },
 };
 
 export function getLegalDocument(

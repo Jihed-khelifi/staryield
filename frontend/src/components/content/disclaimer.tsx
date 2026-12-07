@@ -56,6 +56,45 @@ export default function ScreenDesktopLegalDisclaimer() {
       ),
     },
   ];
+  /* Creators, partners and affiliate disclosure (creator program, 2026-12-06). Each clause has a stable anchor, e.g.
+     /en/disclaimer#affiliate-disclosure; keep the ids when the copy changes. */
+  const creatorClauses = [
+    {
+      id: "independent-creators",
+      label: text("Independent creators."),
+      body: text(
+        "Creators are independent third parties. They are not employees, agents, advisors or representatives of the Company, and they cannot speak for us or bind us. Staryield pays creators a commission on purchases of Credits made by people who joined through them, and may give them complimentary reading time.",
+      ),
+    },
+    {
+      id: "affiliate-disclosure",
+      label: text("Affiliate disclosure."),
+      body: text(
+        "When a creator promotes Staryield with a link or a code, the creator is paid when people sign up and buy through it. Creators must disclose this clearly, for example with “#ad” or the platform’s paid-partnership label. If a post does not disclose it, please tell us through our support center. A creator’s commission does not change the price you pay for Credits.",
+      ),
+    },
+    {
+      id: "creator-statements",
+      label: text("Statements, testimonials and content."),
+      body: text(
+        "What a creator says, shows or posts, including testimonials, reviews, ratings and any claim about readings, advisors, prices or offers, is the creator’s own. We do not write or approve it unless we say so ourselves, and it is not a statement of the Company. A creator’s personal experience is not typical, and it is not a prediction or a promise that you will have the same experience.",
+      ),
+    },
+    {
+      id: "readings-unchanged",
+      label: text("Readings remain entertainment."),
+      body: text(
+        "Whatever a creator says, readings and calculators on Staryield remain for entertainment purposes only. They are not predictions and not professional advice of any kind, including medical, psychological, legal or financial advice.",
+      ),
+    },
+    {
+      id: "partner-readings",
+      label: text("Partner readings."),
+      body: text(
+        "Creators may receive complimentary readings from selected advisors so that they can try the Service. These are not purchases, they are given on the same entertainment-only basis, and a creator who has had one is not endorsed by us or by the advisor.",
+      ),
+    },
+  ];
   return (
     <div
       className="figma-content flex w-full flex-col items-center bg-cream"
@@ -243,6 +282,34 @@ export default function ScreenDesktopLegalDisclaimer() {
               )}
             </p>
             {freeToolClauses.map((clause) => (
+              <p
+                key={clause.id}
+                id={clause.id}
+                className="[word-break:break-word] font-serif font-light leading-[1.6] relative scroll-mt-28 shrink-0 text-[#2d241e] text-[17px] w-full"
+              >
+                <span className="font-serif font-medium">{clause.label}</span>{" "}
+                {clause.body}
+              </p>
+            ))}
+          </section>
+          <section
+            id="creators-partners-and-affiliate-disclosure"
+            aria-labelledby="creators-partners-and-affiliate-disclosure-title"
+            className="content-stretch flex flex-col gap-[28px] items-start relative scroll-mt-28 shrink-0 w-full"
+            data-name="Section / Creators And Affiliate Disclosure"
+          >
+            <h2
+              id="creators-partners-and-affiliate-disclosure-title"
+              className="[word-break:break-word] font-serif font-semibold leading-[1.6] relative shrink-0 text-[#1a1612] text-[18px] w-full"
+            >
+              {text("Creators, Partners and Affiliate Disclosure")}
+            </h2>
+            <p className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-[#2d241e] text-[17px] w-full">
+              {text(
+                "This section applies to independent creators, such as people who publish on social media, who promote Staryield with a personal link or code, and to what they say and post.",
+              )}
+            </p>
+            {creatorClauses.map((clause) => (
               <p
                 key={clause.id}
                 id={clause.id}

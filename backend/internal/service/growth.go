@@ -17,6 +17,7 @@ import (
 	"github.com/Jihed-khelifi/staryield/backend/internal/analytics"
 	"github.com/Jihed-khelifi/staryield/backend/internal/apperror"
 	"github.com/Jihed-khelifi/staryield/backend/internal/clock"
+	"github.com/Jihed-khelifi/staryield/backend/internal/database"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
 	"github.com/Jihed-khelifi/staryield/backend/internal/repository"
 	"github.com/Jihed-khelifi/staryield/backend/internal/reqctx"
@@ -34,6 +35,7 @@ type GrowthSettings struct {
 // GrowthService manages campaigns, short links, click tracking, sign-up
 // attribution and acquisition reports.
 type GrowthService struct {
+	tx       database.TxManager
 	repo     repository.GrowthRepository
 	audit    repository.AuditRepository
 	tracker  analytics.Tracker
@@ -44,7 +46,7 @@ type GrowthService struct {
 }
 
 // NewGrowthService wires the growth service.
-func NewGrowthService(repo repository.GrowthRepository, audit repository.AuditRepository, tracker analytics.Tracker, clk clock.Clock, cfg GrowthSettings) *GrowthService {
+func NewGrowthService(tx database.TxManager, repo repository.GrowthRepository, audit repository.AuditRepository, tracker analytics.Tracker, clk clock.Clock, cfg GrowthSettings) *GrowthService {
 	front, err := url.Parse(cfg.FrontendURL)
 	if err != nil || front.Host == "" {
 		front, _ = url.Parse("http://localhost:3000")
@@ -53,7 +55,7 @@ func NewGrowthService(repo repository.GrowthRepository, audit repository.AuditRe
 	for _, h := range cfg.AllowedHosts {
 		hosts[strings.ToLower(strings.TrimSpace(h))] = true
 	}
-	return &GrowthService{repo: repo, audit: audit, tracker: tracker, clock: clk, cfg: cfg, hosts: hosts, frontend: front}
+	return &GrowthService{tx: tx, repo: repo, audit: audit, tracker: tracker, clock: clk, cfg: cfg, hosts: hosts, frontend: front}
 }
 
 func (s *GrowthService) record(ctx context.Context, action, targetType, targetID string, meta map[string]any) {
@@ -359,8 +361,22 @@ type LinkView struct {
 	Active       bool       `json:"active"`
 	ExpiresAt    *time.Time `json:"expires_at,omitempty"`
 	Clicks       int64      `json:"clicks"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at"`
+	// ParentID and PageKey are set on a page link (see domain.PublicPages);
+	// ChildrenCount is the number of page links of a platform link.
+	ParentID      *uuid.UUID `json:"parent_id,omitempty"`
+	PageKey       string     `json:"page_key,omitempty"`
+	ChildrenCount int        `json:"children_count"`
+	// CreatorID and PostSlug label creator-program links (listed with creator=include|only).
+	CreatorID *uuid.UUID `json:"creator_id,omitempty"`
+	PostSlug  string     `json:"post_slug,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+}
+
+// LinkDetail is a platform link with its page links, in the registry's order.
+type LinkDetail struct {
+	LinkView
+	Children []LinkView `json:"children"`
 }
 
 // LinkInput creates or updates a short link.
@@ -378,6 +394,9 @@ type LinkInput struct {
 	// ExpiresAt accepts null to remove the expiry.
 	ExpiresAt Optional[time.Time] `json:"expires_at"`
 	Active    *bool               `json:"active"`
+	// PageLinks (create only, default false) also creates one link per public
+	// page of the site.
+	PageLinks *bool `json:"page_links"`
 }
 
 var (
@@ -442,6 +461,8 @@ type LinkSettings struct {
 	FrontendURL   string   `json:"frontend_url"`
 	AllowedHosts  []string `json:"allowed_hosts"`
 	Currency      string   `json:"currency"`
+	// PublicPages are the pages a platform link gets a page link for.
+	PublicPages []domain.PublicPage `json:"public_pages"`
 }
 
 // Settings returns the short-link configuration.
@@ -452,7 +473,7 @@ func (s *GrowthService) Settings() LinkSettings {
 	}
 	sort.Strings(hosts)
 	return LinkSettings{PublicBaseURL: s.cfg.PublicBaseURL, FrontendURL: strings.TrimRight(s.frontend.String(), "/"), AllowedHosts: hosts,
-		Currency: s.cfg.Currency}
+		Currency: s.cfg.Currency, PublicPages: domain.PublicPages}
 }
 
 // ShortURL returns the public short URL of a code.
@@ -462,6 +483,7 @@ func (s *GrowthService) linkView(l *domain.ShortLink, campaignName string) LinkV
 	return LinkView{ID: l.ID, Code: l.Code, ShortURL: s.ShortURL(l.Code), Destination: l.Destination, FullURL: s.FullURL(l),
 		CampaignID: l.CampaignID, CampaignName: campaignName, UTMSource: l.UTMSource, UTMMedium: l.UTMMedium, UTMCampaign: l.UTMCampaign,
 		UTMContent: l.UTMContent, UTMTerm: l.UTMTerm, Label: l.Label, Active: l.Active, ExpiresAt: l.ExpiresAt, Clicks: l.Clicks,
+		ParentID: l.ParentID, PageKey: l.PageKey, CreatorID: l.CreatorID, PostSlug: l.PostSlug,
 		CreatedAt: l.CreatedAt, UpdatedAt: l.UpdatedAt}
 }
 
@@ -556,8 +578,167 @@ func randomCode() string {
 // reservedCodes cannot be chosen as custom short codes.
 var reservedCodes = map[string]bool{"admin": true, "api": true, "login": true, "signup": true, "go": true, "static": true}
 
-// CreateLink adds a short link.
-func (s *GrowthService) CreateLink(ctx context.Context, in LinkInput) (*LinkView, error) {
+// Page link naming and limits (the short_links code and label checks).
+const (
+	pageLinkCodeSeparator  = "-"
+	pageLinkLabelSeparator = " · "
+	maxLinkLabelRunes      = 120
+	maxLinkCodeLength      = 32
+)
+
+// pageLinkCode derives a page link's code from its platform link's ("" when
+// the result would not be a valid code, so the caller falls back to a random one).
+func pageLinkCode(parentCode string, page domain.PublicPage) string {
+	code := parentCode + pageLinkCodeSeparator + page.Short
+	if len(code) > maxLinkCodeLength || !ValidLinkCode(code) {
+		return ""
+	}
+	return code
+}
+
+// pageLinkLabel is "<platform label> · <page label>", the platform label cut
+// to keep the whole within the label limit (the page label alone when the
+// platform link has none).
+func pageLinkLabel(parentLabel string, page domain.PublicPage) string {
+	if parentLabel == "" {
+		return page.Label
+	}
+	suffix := pageLinkLabelSeparator + page.Label
+	room := maxLinkLabelRunes - utf8.RuneCountInString(suffix)
+	if r := []rune(parentLabel); len(r) > room {
+		parentLabel = string(r[:max(room, 0)])
+	}
+	return parentLabel + suffix
+}
+
+// ownPageKey returns the registry key of the page a destination points at, and
+// the locale prefix it carries ("" when none). The key is "" for a destination
+// that is not exactly a registry page (a profile, an external path, ...).
+func ownPageKey(destination string) (key, locale string) {
+	u, err := url.Parse(destination)
+	if err != nil {
+		return "", ""
+	}
+	locale, rest := domain.SplitLocale(u.Path)
+	for _, p := range domain.PublicPages {
+		if p.Path == rest {
+			return p.Key, locale
+		}
+	}
+	return "", locale
+}
+
+// planPageLinks builds (without codes) the page links a platform link is
+// missing: one per registry page except its own destination page and the
+// pages in have. Everything but the destination, label and code is copied from
+// the platform link; the locale prefix of its destination is kept.
+func planPageLinks(parent *domain.ShortLink, have map[string]bool, now time.Time) []domain.ShortLink {
+	own, locale := ownPageKey(parent.Destination)
+	out := make([]domain.ShortLink, 0, len(domain.PublicPages))
+	for _, page := range domain.PublicPages {
+		if page.Key == own || have[page.Key] {
+			continue
+		}
+		parentID := parent.ID
+		out = append(out, domain.ShortLink{ID: domain.NewID(), ParentID: &parentID, PageKey: page.Key,
+			Destination: domain.LocalizedPath(locale, page.Path), CampaignID: parent.CampaignID,
+			UTMSource: parent.UTMSource, UTMMedium: parent.UTMMedium, UTMCampaign: parent.UTMCampaign,
+			UTMContent: parent.UTMContent, UTMTerm: parent.UTMTerm, Label: pageLinkLabel(parent.Label, page),
+			Active: parent.Active, ExpiresAt: parent.ExpiresAt, CreatedBy: parent.CreatedBy, CreatedAt: now, UpdatedAt: now})
+	}
+	return out
+}
+
+// insertPageLinks stores the page links a platform link is missing (have: the
+// page keys it already has), in the caller's transaction and one statement. A
+// derived code that is taken or too long falls back to a random one; a lost
+// race on a code is repository.ErrDuplicate (the caller retries).
+func (s *GrowthService) insertPageLinks(ctx context.Context, parent *domain.ShortLink, have map[string]bool) ([]domain.ShortLink, error) {
+	plan := planPageLinks(parent, have, s.clock.Now())
+	if len(plan) == 0 {
+		return nil, nil
+	}
+	derived := make([]string, len(plan))
+	candidates := make([]string, 0, len(plan))
+	for i := range plan {
+		page, _ := domain.PublicPageByKey(plan[i].PageKey)
+		if derived[i] = pageLinkCode(parent.Code, page); derived[i] != "" {
+			candidates = append(candidates, derived[i])
+		}
+	}
+	taken, err := s.repo.TakenCodes(ctx, candidates)
+	if err != nil {
+		return nil, err
+	}
+	for i := range plan {
+		plan[i].Code = derived[i]
+		if plan[i].Code == "" || taken[strings.ToLower(plan[i].Code)] {
+			plan[i].Code = randomCode()
+		}
+	}
+	if _, err := s.repo.CreatePageLinks(ctx, plan); err != nil {
+		return nil, err
+	}
+	return plan, nil
+}
+
+// insertLink stores a link under the custom code, or under a random one
+// (retrying collisions). Inside a transaction a collision aborts it, which is
+// why callers inside one use a random code only (collisions are ~1e-12).
+func (s *GrowthService) insertLink(ctx context.Context, l *domain.ShortLink, custom string) error {
+	var err error
+	for attempt := 0; attempt < 6; attempt++ {
+		l.Code = custom
+		if custom == "" {
+			l.Code = randomCode()
+		}
+		if err = s.repo.CreateLink(ctx, l); !errors.Is(err, repository.ErrDuplicate) {
+			break
+		}
+		if custom != "" {
+			return apperror.Conflict(apperror.CodeConflict, "This short code is already taken.")
+		}
+	}
+	if err != nil {
+		return apperror.Internal(err)
+	}
+	return nil
+}
+
+// CreatorLinkSpec describes a creator-program link (built by CreatorService).
+type CreatorLinkSpec struct {
+	CreatorID   uuid.UUID
+	PostSlug    string
+	CampaignID  *uuid.UUID
+	Destination string
+	UTMSource   string
+	UTMMedium   string
+	UTMCampaign string
+	UTMContent  string
+	Label       string
+	CreatedBy   *uuid.UUID
+}
+
+// CreateCreatorLink stores a short link owned by a creator. The destination
+// and UTM values go through the same rules as an admin-made link.
+func (s *GrowthService) CreateCreatorLink(ctx context.Context, sp CreatorLinkSpec) (*domain.ShortLink, error) {
+	dest, ok := s.NormalizeDestination(sp.Destination)
+	if !ok {
+		return nil, apperror.Validation(map[string]string{"destination": "Use a site path such as /en/psychics or an https link on an allowed domain."})
+	}
+	now := s.clock.Now()
+	l := &domain.ShortLink{ID: domain.NewID(), Destination: dest, UTMSource: cleanUTM(sp.UTMSource), UTMMedium: cleanUTM(sp.UTMMedium),
+		UTMCampaign: cleanUTM(sp.UTMCampaign), UTMContent: cleanUTM(sp.UTMContent), Label: CleanLine(sp.Label), Active: true,
+		CampaignID: sp.CampaignID, CreatorID: &sp.CreatorID, PostSlug: sp.PostSlug, CreatedBy: sp.CreatedBy, CreatedAt: now, UpdatedAt: now}
+	if err := s.insertLink(ctx, l, ""); err != nil {
+		return nil, err
+	}
+	return l, nil
+}
+
+// CreateLink adds a short link and, when asked (PageLinks), a page link for
+// every public page of the site, in one transaction.
+func (s *GrowthService) CreateLink(ctx context.Context, in LinkInput) (*LinkDetail, error) {
 	upd, fields, campaign := s.validateLink(ctx, in, true)
 	custom := ""
 	if in.Code != nil && strings.TrimSpace(*in.Code) != "" {
@@ -589,13 +770,28 @@ func (s *GrowthService) CreateLink(ctx context.Context, in LinkInput) (*LinkView
 	if v, ok := upd["active"].(bool); ok {
 		l.Active = v
 	}
-	var err error
+	withPages := in.PageLinks != nil && *in.PageLinks
+	var (
+		children []domain.ShortLink
+		err      error
+	)
 	for attempt := 0; attempt < 6; attempt++ {
 		l.Code = custom
 		if custom == "" {
 			l.Code = randomCode()
 		}
-		if err = s.repo.CreateLink(ctx, l); !errors.Is(err, repository.ErrDuplicate) {
+		err = s.tx.WithinTx(ctx, func(ctx context.Context) error {
+			if err := s.repo.CreateLink(ctx, l); err != nil {
+				return err
+			}
+			if !withPages {
+				return nil
+			}
+			var err error
+			children, err = s.insertPageLinks(ctx, l, nil)
+			return err
+		})
+		if !errors.Is(err, repository.ErrDuplicate) {
 			break
 		}
 		if custom != "" {
@@ -605,18 +801,43 @@ func (s *GrowthService) CreateLink(ctx context.Context, in LinkInput) (*LinkView
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
-	s.record(ctx, "link.created", "short_link", l.ID.String(), map[string]any{"code": l.Code, "destination": l.Destination,
-		"utm_source": l.UTMSource, "utm_medium": l.UTMMedium, "utm_campaign": l.UTMCampaign})
+	meta := map[string]any{"code": l.Code, "destination": l.Destination,
+		"utm_source": l.UTMSource, "utm_medium": l.UTMMedium, "utm_campaign": l.UTMCampaign}
+	if withPages {
+		meta["page_links"] = len(children)
+	}
+	s.record(ctx, "link.created", "short_link", l.ID.String(), meta)
 	name := ""
 	if campaign != nil {
 		name = campaign.Name
 	}
-	v := s.linkView(l, name)
-	return &v, nil
+	return s.linkDetail(l, children, name), nil
 }
 
-// Link returns one short link.
-func (s *GrowthService) Link(ctx context.Context, id uuid.UUID) (*LinkView, error) {
+// linkDetail assembles a platform link with its page links in registry order.
+func (s *GrowthService) linkDetail(l *domain.ShortLink, children []domain.ShortLink, campaignName string) *LinkDetail {
+	order := make(map[string]int, len(domain.PublicPages))
+	for i, p := range domain.PublicPages {
+		order[p.Key] = i
+	}
+	rank := func(key string) int {
+		if i, ok := order[key]; ok {
+			return i
+		}
+		return len(order)
+	}
+	sorted := append([]domain.ShortLink(nil), children...)
+	sort.SliceStable(sorted, func(i, j int) bool { return rank(sorted[i].PageKey) < rank(sorted[j].PageKey) })
+	d := &LinkDetail{LinkView: s.linkView(l, campaignName), Children: make([]LinkView, 0, len(sorted))}
+	d.ChildrenCount = len(sorted)
+	for i := range sorted {
+		d.Children = append(d.Children, s.linkView(&sorted[i], campaignName))
+	}
+	return d
+}
+
+// Link returns one short link with its page links (none on a page link).
+func (s *GrowthService) Link(ctx context.Context, id uuid.UUID) (*LinkDetail, error) {
 	l, err := s.repo.GetLink(ctx, id)
 	if err != nil {
 		return nil, mapRepoErr(err, "Link")
@@ -627,14 +848,34 @@ func (s *GrowthService) Link(ctx context.Context, id uuid.UUID) (*LinkView, erro
 			name = c.Name
 		}
 	}
-	v := s.linkView(l, name)
-	return &v, nil
+	var children []domain.ShortLink
+	if l.ParentID == nil {
+		if children, err = s.repo.ListPageLinks(ctx, l.ID); err != nil {
+			return nil, apperror.Internal(err)
+		}
+	}
+	return s.linkDetail(l, children, name), nil
 }
 
-// UpdateLink edits a short link (the code is immutable).
-func (s *GrowthService) UpdateLink(ctx context.Context, id uuid.UUID, in LinkInput) (*LinkView, error) {
+func managedByParent() error {
+	return apperror.Conflict(apperror.CodeLinkManagedByParent, "This page link is managed by its platform link. Edit the platform link instead.")
+}
+
+// pageLinkColumns are the columns an edit of a platform link copies to its page links.
+var pageLinkColumns = []string{"utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "active", "expires_at", "campaign_id"}
+
+// UpdateLink edits a platform link (the code is immutable) and, in the same
+// transaction, its page links; a page link cannot be edited on its own.
+func (s *GrowthService) UpdateLink(ctx context.Context, id uuid.UUID, in LinkInput) (*LinkDetail, error) {
 	if in.Code != nil {
 		return nil, apperror.Validation(map[string]string{"code": "The short code cannot be changed."})
+	}
+	current, err := s.repo.GetLink(ctx, id)
+	if err != nil {
+		return nil, mapRepoErr(err, "Link")
+	}
+	if current.ParentID != nil {
+		return nil, managedByParent()
 	}
 	upd, fields, _ := s.validateLink(ctx, in, false)
 	if len(fields) > 0 {
@@ -643,48 +884,139 @@ func (s *GrowthService) UpdateLink(ctx context.Context, id uuid.UUID, in LinkInp
 	if len(upd) == 0 {
 		return nil, apperror.Validation(map[string]string{"destination": "Nothing to update."})
 	}
-	if err := s.repo.UpdateLink(ctx, id, upd); err != nil {
-		return nil, mapRepoErr(err, "Link")
+	shared := map[string]any{}
+	for _, col := range pageLinkColumns {
+		if v, ok := upd[col]; ok {
+			shared[col] = v
+		}
+	}
+	var labels map[string]string
+	if label, ok := upd["label"].(string); ok {
+		labels = make(map[string]string, len(domain.PublicPages))
+		for _, page := range domain.PublicPages {
+			labels[page.Key] = pageLinkLabel(label, page)
+		}
 	}
 	meta := map[string]any{}
 	for k, v := range upd {
-		if k != "updated_at" {
-			meta[k] = v
+		meta[k] = v
+	}
+	err = s.tx.WithinTx(ctx, func(ctx context.Context) error {
+		if err := s.repo.UpdateLink(ctx, id, upd); err != nil {
+			return err
 		}
+		return s.repo.UpdatePageLinks(ctx, id, shared, labels)
+	})
+	if err != nil {
+		return nil, mapRepoErr(err, "Link")
 	}
 	s.record(ctx, "link.updated", "short_link", id.String(), meta)
 	return s.Link(ctx, id)
 }
 
-// DeleteLink deletes an unused link or deactivates one with clicks.
+// PageLinksResult is the outcome of creating a platform link's missing page links.
+type PageLinksResult struct {
+	Created int        `json:"created"`
+	Link    LinkDetail `json:"link"`
+}
+
+// EnsurePageLinks creates the page links a platform link is missing (for
+// example after pages were added to the registry). Idempotent.
+func (s *GrowthService) EnsurePageLinks(ctx context.Context, id uuid.UUID) (*PageLinksResult, error) {
+	var created []domain.ShortLink
+	var err error
+	for attempt := 0; attempt < 3; attempt++ {
+		err = s.tx.WithinTx(ctx, func(ctx context.Context) error {
+			parent, err := s.repo.GetLink(ctx, id)
+			if err != nil {
+				return err
+			}
+			if parent.ParentID != nil {
+				return managedByParent()
+			}
+			existing, err := s.repo.ListPageLinks(ctx, id)
+			if err != nil {
+				return err
+			}
+			have := make(map[string]bool, len(existing))
+			for _, c := range existing {
+				have[c.PageKey] = true
+			}
+			created, err = s.insertPageLinks(ctx, parent, have)
+			return err
+		})
+		if !errors.Is(err, repository.ErrDuplicate) {
+			break
+		}
+	}
+	if err != nil {
+		var ae *apperror.Error
+		if errors.As(err, &ae) {
+			return nil, err
+		}
+		return nil, mapRepoErr(err, "Link")
+	}
+	detail, err := s.Link(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if len(created) > 0 {
+		s.record(ctx, "link.page_links_created", "short_link", id.String(), map[string]any{"page_links": len(created)})
+	}
+	return &PageLinksResult{Created: len(created), Link: *detail}, nil
+}
+
+// DeleteLink deletes an unused platform link together with its page links, or
+// deactivates the group when it has history. A page link is managed through
+// its platform link.
 func (s *GrowthService) DeleteLink(ctx context.Context, id uuid.UUID) error {
 	l, err := s.repo.GetLink(ctx, id)
 	if err != nil {
 		return mapRepoErr(err, "Link")
 	}
-	if l.Clicks > 0 {
-		if err := s.repo.UpdateLink(ctx, id, map[string]any{"active": false}); err != nil {
+	if l.ParentID != nil {
+		return managedByParent()
+	}
+	children, err := s.repo.ListPageLinks(ctx, id)
+	if err != nil {
+		return apperror.Internal(err)
+	}
+	clicks := l.Clicks
+	for _, c := range children {
+		clicks += c.Clicks
+	}
+	deactivate := func() error {
+		err := s.tx.WithinTx(ctx, func(ctx context.Context) error {
+			if err := s.repo.UpdateLink(ctx, id, map[string]any{"active": false}); err != nil {
+				return err
+			}
+			return s.repo.UpdatePageLinks(ctx, id, map[string]any{"active": false}, nil)
+		})
+		if err != nil {
 			return mapRepoErr(err, "Link")
 		}
-		s.record(ctx, "link.deactivated", "short_link", id.String(), map[string]any{"code": l.Code})
+		s.record(ctx, "link.deactivated", "short_link", id.String(), map[string]any{"code": l.Code, "page_links": len(children)})
 		return nil
 	}
+	if clicks > 0 || l.CreatorID != nil { // creator links are never hard-deleted
+		return deactivate()
+	}
+	// The page links go with it (ON DELETE CASCADE).
 	if err := s.repo.DeleteLink(ctx, id); err != nil {
 		if errors.Is(err, repository.ErrInUse) {
 			return apperror.Conflict(apperror.CodeConflict, "This link has history. Deactivate it instead.")
 		}
 		// Bot clicks or attributions may still reference it.
-		if err2 := s.repo.UpdateLink(ctx, id, map[string]any{"active": false}); err2 == nil {
-			s.record(ctx, "link.deactivated", "short_link", id.String(), map[string]any{"code": l.Code})
+		if err2 := deactivate(); err2 == nil {
 			return nil
 		}
 		return mapRepoErr(err, "Link")
 	}
-	s.record(ctx, "link.deleted", "short_link", id.String(), map[string]any{"code": l.Code})
+	s.record(ctx, "link.deleted", "short_link", id.String(), map[string]any{"code": l.Code, "page_links": len(children)})
 	return nil
 }
 
-// Links lists short links.
+// Links lists platform links (page links are listed under their platform link).
 func (s *GrowthService) Links(ctx context.Context, f repository.LinkFilter, cursor string) (Page[LinkView], error) {
 	c, err := decodeCursor(cursor)
 	if err != nil {
@@ -696,20 +1028,27 @@ func (s *GrowthService) Links(ctx context.Context, f repository.LinkFilter, curs
 	if err != nil {
 		return Page[LinkView]{}, apperror.Internal(err)
 	}
-	ids := []uuid.UUID{}
+	campaignIDs, linkIDs := []uuid.UUID{}, make([]uuid.UUID, 0, len(rows))
 	for _, l := range rows {
+		linkIDs = append(linkIDs, l.ID)
 		if l.CampaignID != nil {
-			ids = append(ids, *l.CampaignID)
+			campaignIDs = append(campaignIDs, *l.CampaignID)
 		}
 	}
-	names, _ := s.repo.CampaignNames(ctx, ids)
+	names, _ := s.repo.CampaignNames(ctx, campaignIDs)
+	counts, err := s.repo.PageLinkCounts(ctx, linkIDs)
+	if err != nil {
+		return Page[LinkView]{}, apperror.Internal(err)
+	}
 	page := Page[LinkView]{Items: make([]LinkView, 0, len(rows))}
 	for i := range rows {
 		name := ""
 		if rows[i].CampaignID != nil {
 			name = names[*rows[i].CampaignID]
 		}
-		page.Items = append(page.Items, s.linkView(&rows[i], name))
+		v := s.linkView(&rows[i], name)
+		v.ChildrenCount = counts[rows[i].ID]
+		page.Items = append(page.Items, v)
 	}
 	if len(rows) > 0 && len(rows) == clampPage(f.Limit, 50, 200) {
 		last := rows[len(rows)-1]
@@ -755,28 +1094,47 @@ func referrerHost(ref string) string {
 // Click records a short-link visit and returns where to redirect. Unknown,
 // inactive or expired codes send visitors to the home page.
 func (s *GrowthService) Click(ctx context.Context, code, ip, userAgent, referrer string) string {
-	home := s.frontend.String()
 	if !ValidLinkCode(code) {
-		return home
+		return s.frontend.String()
 	}
 	l, err := s.repo.GetLinkByCode(ctx, code)
 	if err != nil {
 		if !errors.Is(err, repository.ErrNotFound) {
 			warnErr(ctx, "growth: link lookup", err)
 		}
-		return home
+		return s.frontend.String()
 	}
-	now := s.clock.Now()
-	if !l.Active || (l.ExpiresAt != nil && !now.Before(*l.ExpiresAt)) {
-		return home
+	return s.ClickLink(ctx, l, ip, userAgent, referrer).URL
+}
+
+// ClickResult is the outcome of a recorded visit.
+type ClickResult struct {
+	// URL is where to redirect (the home page for an inactive link).
+	URL string
+	// Click is the recorded visit; nil when the link is inactive or recording failed.
+	Click *domain.LinkClick
+}
+
+// Live reports whether the link accepts visits now.
+func (s *GrowthService) Live(l *domain.ShortLink) bool {
+	return l.Active && (l.ExpiresAt == nil || s.clock.Now().Before(*l.ExpiresAt))
+}
+
+// ClickLink records a visit of a resolved link (bot filter, visitor hash) and
+// returns the redirect with the click id attached. Both /l/<code> and the
+// creator route /r/<slug> go through it.
+func (s *GrowthService) ClickLink(ctx context.Context, l *domain.ShortLink, ip, userAgent, referrer string) ClickResult {
+	home := s.frontend.String()
+	if !s.Live(l) {
+		return ClickResult{URL: home}
 	}
 	device := ClassifyDevice(userAgent)
 	click := &domain.LinkClick{ID: domain.NewID(), LinkID: l.ID, CampaignID: l.CampaignID,
 		VisitorHash: securityKeyed(s.cfg.IPHashSecret, ip+"|"+userAgent), ReferrerHost: referrerHost(referrer),
-		Device: device, IsBot: device == "bot", CreatedAt: now}
+		Device: device, IsBot: device == "bot", CreatedAt: s.clock.Now()}
 	if err := s.repo.RecordClick(ctx, click); err != nil {
 		warnErr(ctx, "growth: record click", err)
-		return s.FullURL(l)
+		return ClickResult{URL: s.FullURL(l)}
 	}
 	if !click.IsBot {
 		s.tracker.Track(ctx, "growth.link_clicked", map[string]any{"link_id": l.ID, "campaign_id": uuidString(l.CampaignID),
@@ -784,12 +1142,12 @@ func (s *GrowthService) Click(ctx context.Context, code, ip, userAgent, referrer
 	}
 	u, err := url.Parse(s.FullURL(l))
 	if err != nil {
-		return home
+		return ClickResult{URL: home, Click: click}
 	}
 	q := u.Query()
 	q.Set("sy_click", click.ID.String())
 	u.RawQuery = q.Encode()
-	return u.String()
+	return ClickResult{URL: u.String(), Click: click}
 }
 
 // ---------------------------------------------------------------------------
@@ -814,6 +1172,9 @@ type AttributionInput struct {
 	// growth: referrals — the invite code the browser kept (?ref=CODE). Only
 	// ReferralService.Attribute reads it; GrowthService ignores it.
 	ReferralCode string `json:"referral_code"`
+	// creator program: the creator code the person typed at sign-up (beats the
+	// sy_cr cookie). Only CreatorService.Attribute reads it.
+	CreatorCode string `json:"creator_code"`
 }
 
 // AttributionView is a user's acquisition source.
@@ -858,6 +1219,20 @@ func cleanUTM(v string) string {
 	return v
 }
 
+// RecentClick returns the click a browser reports (the sy_click id) when it
+// exists and was made in the last 90 days; nil otherwise. Never trusted beyond that.
+func (s *GrowthService) RecentClick(ctx context.Context, raw string) *domain.LinkClick {
+	id, err := uuid.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return nil
+	}
+	click, err := s.repo.GetClick(ctx, id)
+	if err != nil || !click.CreatedAt.After(s.clock.Now().AddDate(0, 0, -90)) {
+		return nil
+	}
+	return click
+}
+
 // Attribute stores a new user's first-touch attribution. Invalid parts are
 // dropped (never trusted); failures never block sign-up.
 func (s *GrowthService) Attribute(ctx context.Context, userID uuid.UUID, in *AttributionInput) {
@@ -875,24 +1250,22 @@ func (s *GrowthService) Attribute(ctx context.Context, userID uuid.UUID, in *Att
 		t := in.FirstSeenAt.UTC()
 		a.FirstSeenAt = &t
 	}
-	if id, err := uuid.Parse(strings.TrimSpace(in.ClickID)); err == nil {
-		// Only clicks made in the last 90 days count; the link supplies the
-		// campaign and fills UTM values the browser did not keep.
-		if click, err := s.repo.GetClick(ctx, id); err == nil && click.CreatedAt.After(now.AddDate(0, 0, -90)) {
-			a.ClickID, a.LinkID, a.CampaignID = &click.ID, &click.LinkID, click.CampaignID
-			if l, err := s.repo.GetLink(ctx, click.LinkID); err == nil {
-				if a.UTMSource == "" {
-					a.UTMSource = l.UTMSource
-				}
-				if a.UTMMedium == "" {
-					a.UTMMedium = l.UTMMedium
-				}
-				if a.UTMCampaign == "" {
-					a.UTMCampaign = l.UTMCampaign
-				}
-				if a.UTMContent == "" {
-					a.UTMContent = l.UTMContent
-				}
+	// The link of a recent click supplies the campaign and fills UTM values the
+	// browser did not keep.
+	if click := s.RecentClick(ctx, in.ClickID); click != nil {
+		a.ClickID, a.LinkID, a.CampaignID = &click.ID, &click.LinkID, click.CampaignID
+		if l, err := s.repo.GetLink(ctx, click.LinkID); err == nil {
+			if a.UTMSource == "" {
+				a.UTMSource = l.UTMSource
+			}
+			if a.UTMMedium == "" {
+				a.UTMMedium = l.UTMMedium
+			}
+			if a.UTMCampaign == "" {
+				a.UTMCampaign = l.UTMCampaign
+			}
+			if a.UTMContent == "" {
+				a.UTMContent = l.UTMContent
 			}
 		}
 	}
@@ -946,14 +1319,16 @@ type GrowthPoint struct {
 
 // LinkFunnel is one link's funnel.
 type LinkFunnel struct {
-	LinkID       uuid.UUID `json:"link_id"`
-	Code         string    `json:"code"`
-	Label        string    `json:"label"`
-	Clicks       int64     `json:"clicks"`
-	UniqueClicks int64     `json:"unique_clicks"`
-	Signups      int64     `json:"signups"`
-	Purchasers   int64     `json:"purchasers"`
-	RevenueCents int64     `json:"revenue_cents"`
+	LinkID uuid.UUID `json:"link_id"`
+	Code   string    `json:"code"`
+	Label  string    `json:"label"`
+	// PageKey is the public page of a page link ("" for any other link).
+	PageKey      string `json:"page_key"`
+	Clicks       int64  `json:"clicks"`
+	UniqueClicks int64  `json:"unique_clicks"`
+	Signups      int64  `json:"signups"`
+	Purchasers   int64  `json:"purchasers"`
+	RevenueCents int64  `json:"revenue_cents"`
 }
 
 // SourceFunnel is one source/medium funnel.
@@ -1084,12 +1459,18 @@ func (s *GrowthService) CampaignReport(ctx context.Context, id uuid.UUID, r Rang
 	return s.report(ctx, repository.GrowthScope{CampaignID: &id}, r, interval, budget)
 }
 
-// LinkReport is a link's acquisition funnel.
+// CreatorReport is the acquisition funnel of a creator: clicks of all their links, sign-ups and purchases of the customers bound to them.
+func (s *GrowthService) CreatorReport(ctx context.Context, creatorID uuid.UUID, r Range, interval string) (*GrowthReport, error) {
+	return s.report(ctx, repository.GrowthScope{CreatorID: &creatorID}, r, interval, 0)
+}
+
+// LinkReport is a link's acquisition funnel: the link and its page links
+// together, with one by_link row per link (page_key tells the page).
 func (s *GrowthService) LinkReport(ctx context.Context, id uuid.UUID, r Range, interval string) (*GrowthReport, error) {
 	if _, err := s.repo.GetLink(ctx, id); err != nil {
 		return nil, mapRepoErr(err, "Link")
 	}
-	return s.report(ctx, repository.GrowthScope{LinkID: &id}, r, interval, 0)
+	return s.report(ctx, repository.GrowthScope{GroupID: &id}, r, interval, 0)
 }
 
 // Acquisition is the platform-wide acquisition overview.

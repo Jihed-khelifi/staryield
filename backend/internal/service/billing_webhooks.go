@@ -298,6 +298,10 @@ func (s *BillingService) webhookRefundFailed(ctx context.Context, t *domain.Paym
 		return webhookResult{}, mapRepoErr(err, "Payment")
 	}
 	if changed {
+		if t.CreditPurchaseID != nil { // creator program: a clawback of this refund, if one was made, is restored
+			s.reversals.fire(ctx, PaymentReversal{PurchaseID: *t.CreditPurchaseID, TransactionID: t.ID, EventID: child.ID.String(),
+				Kind: ReversalRefundFailed, AmountCents: child.AmountCents, At: now})
+		}
 		s.record(ctx, "refund.failed", "payment_transaction", t.ID.String(), map[string]any{"refund_id": child.ID,
 			"amount_cents": child.AmountCents, "currency": t.Currency, "provider_refund": ref})
 		s.alert(ctx, "refund_failed:"+child.ID.String(), "A refund failed at the payment provider", []string{

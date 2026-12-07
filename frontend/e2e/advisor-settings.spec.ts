@@ -46,6 +46,15 @@ test.describe("advisor settings @responsive", () => {
     const mobile = info.project.name === "mobile";
     await openSettings(page);
     const original = (await apiCall<Settings>(page, "GET", "/api/v1/psychic/settings")).body;
+    // Values unique to this run: a save is never a no-op, even if an
+    // interrupted run left its edits behind.
+    const run = Date.now().toString(36).slice(-6);
+    const digits = String(Date.now() % 10_000).padStart(4, "0");
+    const number = original.phone === `+1415555${digits}` ? `${(Number(digits) + 1) % 10_000}`.padStart(4, "0") : digits;
+    const e164 = `+1415555${number}`;
+    const aboutFirst = `E2E ${run}: reads palms and auras.`;
+    const aboutText = `${aboutFirst}\n\nTwenty years of practice.`;
+    const modalityName = `E2E Aura ${run}`;
     try {
       const phone = page.getByLabel("Phone number");
       await expect(phone).toHaveValue(original.phone);
@@ -57,13 +66,13 @@ test.describe("advisor settings @responsive", () => {
       await expect(page.getByText(/international format, e\.g\. \+14155552671/).first()).toBeVisible();
       await expect(phone).toBeFocused();
 
-      await phone.fill("+1 415 555 2671");
+      await phone.fill(`+1 415 555 ${number}`);
       const about = page.getByLabel("About section");
-      await about.fill("E2E: reads palms and auras.\n\nTwenty years of practice.");
+      await about.fill(aboutText);
       const modality = page.getByRole("textbox", { name: "Modalities" });
-      await modality.fill("E2E Aura");
+      await modality.fill(modalityName);
       await modality.press("Enter");
-      await expect(page.getByTestId("advisor-profile-form").getByText("E2E Aura", { exact: true })).toBeVisible();
+      await expect(page.getByTestId("advisor-profile-form").getByText(modalityName, { exact: true })).toBeVisible();
 
       // Leaving with unsaved changes asks first.
       page.once("dialog", (dialog) => void dialog.dismiss());
@@ -76,23 +85,24 @@ test.describe("advisor settings @responsive", () => {
       ]);
       expect(response.status()).toBe(200);
       const body = response.request().postDataJSON() as Record<string, unknown>;
-      expect(body).toMatchObject({ phone: "+14155552671", expected_version: original.version });
-      expect(body.modalities).toEqual([...original.modalities, "E2E Aura"]);
+      expect(body).toMatchObject({ phone: e164, expected_version: original.version });
+      expect(body.modalities).toEqual([...original.modalities, modalityName]);
       await expect(page.getByText("Your changes were saved.")).toBeVisible();
 
       // Saved on the server and shown on the public profile.
       await page.reload();
-      await expect(page.getByLabel("Phone number")).toHaveValue("+14155552671");
-      await expect(page.getByLabel("About section")).toHaveValue("E2E: reads palms and auras.\n\nTwenty years of practice.");
+      await expect(page.getByLabel("Phone number")).toHaveValue(e164);
+      await expect(page.getByLabel("About section")).toHaveValue(aboutText);
       await expectNoA11yViolations(page, ["[data-testid=psychic-settings]"]);
       await expectNoHorizontalScroll(page);
 
       await page.goto(`/en/psychics/${SOLOMON.slug}`);
-      await expect(page.getByText("E2E: reads palms and auras.")).toBeVisible();
-      await expect(page.getByText("E2E Aura").first()).toBeVisible();
-      await expect(page.getByText("+14155552671")).toHaveCount(0);
+      await expect(page.getByText(aboutFirst)).toBeVisible();
+      await expect(page.getByText(modalityName).first()).toBeVisible();
+      await expect(page.getByText(e164)).toHaveCount(0);
     } finally {
-      await apiCall(page, "PATCH", "/api/v1/psychic/settings", { phone: original.phone, about: original.about, modalities: original.modalities });
+      const restored = await apiCall(page, "PATCH", "/api/v1/psychic/settings", { phone: original.phone, about: original.about, modalities: original.modalities });
+      expect(restored.status, "Solomon's settings were not restored").toBe(200);
     }
   });
 

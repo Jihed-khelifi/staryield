@@ -29,6 +29,7 @@ type Options struct {
 	PsychicPassword string // shared password for demo advisor logins; empty skips logins
 	DemoClient      *Account
 	DemoCredits     int64
+	Creators        *Creators // the demo partner program data (Luna, Nova); nil skips
 }
 
 type service struct {
@@ -158,7 +159,7 @@ func Run(ctx context.Context, db *gorm.DB, hasher *security.PasswordHasher, opts
 			if err != nil {
 				return err
 			}
-			p := &domain.Psychic{UserID: u.ID, Slug: a.slug, Name: a.name, Headline: a.headline, About: a.about, Philosophy: a.philosophy,
+			p := &domain.Psychic{AdvisorCommissionPercent: seedAdvisorCommissionPercent, UserID: u.ID, Slug: a.slug, Name: a.name, Headline: a.headline, About: a.about, Philosophy: a.philosophy,
 				ImageURL: a.image, Zodiac: a.zodiac, Skills: a.skills, Rating: a.rating, ReviewsCount: a.reviews, ReadingsCount: a.readings,
 				// The displayed rating is rating_sum / reviews_count, so the seeded average
 				// becomes the starting sum that real reviews are added to.
@@ -224,6 +225,11 @@ func Run(ctx context.Context, db *gorm.DB, hasher *security.PasswordHasher, opts
 		}
 		if made {
 			log.Info("seeded demo client", zap.String("email", opts.DemoClient.Email))
+		}
+	}
+	if opts.Creators != nil {
+		if err := ensureCreators(ctx, db, *opts.Creators, ensureUser, log); err != nil {
+			return err
 		}
 	}
 	return nil

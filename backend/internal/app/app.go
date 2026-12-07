@@ -30,6 +30,7 @@ import (
 	"github.com/Jihed-khelifi/staryield/backend/internal/oidc"
 	"github.com/Jihed-khelifi/staryield/backend/internal/payment"
 	"github.com/Jihed-khelifi/staryield/backend/internal/payment/stripepay"
+	"github.com/Jihed-khelifi/staryield/backend/internal/payout"
 	"github.com/Jihed-khelifi/staryield/backend/internal/push"
 	"github.com/Jihed-khelifi/staryield/backend/internal/ratelimit"
 	"github.com/Jihed-khelifi/staryield/backend/internal/realtime"
@@ -295,7 +296,6 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 			FlushInterval: cfg.Notifications.FlushInterval}).WithChannels(channels)
 
 	// Business layer.
-	share := cfg.Billing.PsychicSharePercent
 	walletSvc := service.NewWalletService(txm, wallets, repository.NewLotRepository(db), clk) // revisions 5.0: credit lots
 	authSvc := service.NewAuthService(txm, users, tokens, walletSvc, wallets, hasher, issuer, kv, tickets, mailSvc, publisher, track, clk,
 		service.AuthSettings{
@@ -317,7 +317,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 		service.ChatSettings{
 			RequestTimeout: cfg.Chat.RequestTimeout, AcceptedTimeout: cfg.Chat.AcceptedTimeout, GracePeriod: cfg.Chat.GracePeriod,
 			BillingInterval: cfg.Chat.BillingInterval, MaxMessageLength: cfg.Chat.MaxMessageLength, HistoryPageSize: cfg.Chat.HistoryPageSize,
-			LowBalanceMinutes: cfg.Chat.LowBalanceMinute, SharePercent: share,
+			LowBalanceMinutes:    cfg.Chat.LowBalanceMinute,
 			PayoutCentsPerCredit: cfg.Billing.PayoutCentsPerCredit, Currency: cfg.Payments.Currency,
 			MessageRule: ratelimit.Rule{Name: "msg", Rate: cfg.Chat.MessageRate, Period: cfg.Chat.MessageRateEvery, Burst: cfg.Chat.MessageRate}.Scaled(cfg.RateLimit.Scale),
 			TypingRule:  ratelimit.Rule{Name: "typing", Rate: 1, Period: cfg.Realtime.TypingMinInterval, Burst: 2},
@@ -325,10 +325,14 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	requestSvc := service.NewCustomRequestService(txm, requests, psychics, walletSvc, wallets, earnings, chatSvc, publisher, track, clk,
 		service.RequestSettings{AcceptTimeout: cfg.CustomRequests.AcceptTimeout, DeliveryTimeout: cfg.CustomRequests.DeliveryTimeout,
 			DisputeWindow: cfg.CustomRequests.DisputeWindow, MaxNoteLength: cfg.CustomRequests.MaxNoteLength,
-			MaxDelivery: cfg.CustomRequests.MaxDelivery, SharePercent: share}).WithNotifier(dispatcher)
-	adminAuthSvc := service.NewAdminAuthService(txm, authSvc, users, admins, audit, kv, sealer, track, clk, service.AdminAuthSettings{
+			MaxDelivery: cfg.CustomRequests.MaxDelivery}).WithNotifier(dispatcher)
+	adminAuthSvc, err := service.NewAdminAuthService(txm, authSvc, users, admins, audit, kv, sealer, track, clk, service.AdminAuthSettings{
 		SessionTTL: cfg.Admin.SessionTTL, IdleTimeout: cfg.Admin.IdleTimeout, StepUpWindow: cfg.Admin.StepUpWindow,
-		ChallengeTTL: cfg.Admin.ChallengeTTL, Issuer: cfg.Admin.TOTPIssuer, IPHashSecret: cfg.Analytics.IPHashSecret})
+		ChallengeTTL: cfg.Admin.ChallengeTTL, Issuer: cfg.Admin.TOTPIssuer, IPHashSecret: cfg.Analytics.IPHashSecret,
+		WebAuthnRPID: cfg.PasskeyRPID(), WebAuthnRPName: cfg.Admin.WebAuthnRPName, WebAuthnOrigins: cfg.Security.AdminOrigins})
+	if err != nil {
+		return nil, err
+	}
 	reviewSvc := service.NewReviewService(txm, reviewsRepo, chatRepo, users, psychics, audit, dispatcher, track, clk,
 		cfg.Reviews.Window, cfg.Analytics.IPHashSecret)
 	chatSvc.WithExtras(service.ChatExtras{Attachments: attachments, Store: chatStore, Insights: insights, Reviews: reviewSvc,
@@ -337,7 +341,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	chatSvc.WithUnread(kv, repository.NewContactRepository(db), pushSvc, cfg.App.FrontendURL) // revisions 3.0: chat unread
 	// revisions 4.0: private client nicknames
 	chatSvc.WithAliases(repository.NewAliasRepository(db), sealer, audit, cfg.Analytics.IPHashSecret)
-	growthSvc := service.NewGrowthService(growth, audit, track, clk, service.GrowthSettings{FrontendURL: cfg.App.FrontendURL,
+	growthSvc := service.NewGrowthService(txm, growth, audit, track, clk, service.GrowthSettings{FrontendURL: cfg.App.FrontendURL,
 		PublicBaseURL: cfg.Links.PublicBaseURL, AllowedHosts: cfg.Links.AllowedHosts, Currency: cfg.Payments.Currency,
 		IPHashSecret: cfg.Analytics.IPHashSecret})
 	notificationSvc := service.NewNotificationService(notificationsRepo, growth, presence, publisher, audit, clk,
@@ -351,7 +355,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 		Wallet: walletSvc, Auth: authSvc,
 		AdminAuth: adminAuthSvc, ChatSvc: chatSvc, PsychicSvc: psychicSvc, Events: publisher, Notifier: dispatcher, Presence: presence,
 		Hasher: hasher, AvatarStore: store, AdvisorStore: advisorStore, Clock: clk, IPSecret: cfg.Analytics.IPHashSecret,
-		MaxAdjust: cfg.Billing.MaxAdminAdjustment, Currency: cfg.Payments.Currency,
+		MaxAdjust: cfg.Billing.MaxAdminAdjustment, DefaultAdvisorCommissionPercent: cfg.Billing.DefaultAdvisorCommissionPercent, Currency: cfg.Payments.Currency,
 		AdvisorImage: service.ImagePolicy{MaxBytes: cfg.Storage.MaxAdvisorImageBytes, MaxPixels: cfg.Storage.MaxImagePixels,
 			MaxSide: cfg.Storage.AdvisorImageMaxSide, Field: "image"}})
 	insightsSvc := service.NewInsightsService(insights, users, adminSvc, clk, cfg.Payments.Currency)
@@ -453,7 +457,8 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	// revisions 3.0: site settings. Promo banners, sign-up offer and free
 	// mode: cached in-process and in Redis, invalidated on every instance
 	// through Pub/Sub. Registration and chat requests read it through hooks.
-	siteSvc := service.NewSiteService(service.SiteDeps{Tx: txm, Repo: repository.NewSiteRepository(db), Cache: kv,
+	creatorRepo := repository.NewCreatorRepository(db) // creator program: also validates the program's milestone set
+	siteSvc := service.NewSiteService(service.SiteDeps{Tx: txm, Repo: repository.NewSiteRepository(db), Cache: kv, MilestoneSets: creatorRepo,
 		Bus: cache.NewRedisBus(rdb, prefix), Audit: audit, Clock: clk, Log: log.With(zap.String("component", "site")),
 		HoldStats: chatRepo, // revisions 6.0 (§26.1)
 		Cfg: service.SiteSettings{AllowedHosts: cfg.Links.AllowedHosts, SignupFallbackMinutes: cfg.Billing.SignupFreeMinutes,
@@ -625,6 +630,34 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	services.Referrals = referralSvc
 	// --- end growth: referrals ---
 
+	// --- creator program ---
+	// Settled purchases of bound customers earn commission; refunds and
+	// disputes claw it back (observers fire after commit). The sy_cr cookie
+	// is signed with the CSRF secret. Erasure and export hooks below.
+	creatorSvc := service.NewCreatorService(service.CreatorDeps{Tx: txm, Repo: creatorRepo, Users: users, Audit: audit, Growth: growthSvc,
+		Site: siteSvc, Wallet: walletSvc, SignupFreeMinutes: siteSvc.SignupFreeMinutes, Program: siteSvc.CreatorProgram, Mail: mailSvc,
+		Notifier: dispatcher, Events: publisher, Tracker: track, Clock: clk, Hasher: hasher, Sealer: sealer, Files: chatStore, Psychics: psychics, Chat: chatSvc,
+		Payouts: payout.NewRegistry(payout.ManualProvider{}, payout.NewMercury(payout.MercuryOptions{Token: cfg.Mercury.APIToken, AccountID: cfg.Mercury.AccountID,
+			BaseURL: cfg.Mercury.BaseURL, Timeout: cfg.Mercury.Timeout})),
+		Signals: service.NewAttributionSignals(creatorRepo, cfg.Analytics.IPHashSecret),
+		Cfg:     service.CreatorSettings{FrontendURL: cfg.App.FrontendURL, CookieSecret: cfg.Security.CSRFSecret, IPHashSecret: cfg.Analytics.IPHashSecret}})
+	creditSvc.OnPurchaseSettled(creatorSvc.OnPurchaseSettled)
+	billingSvc.OnPaymentReversal(creatorSvc.OnPaymentReversal)
+	eraser.AddPurger(creatorSvc)
+	userSvc.SetCreatorLookup(creatorSvc.CreatorOf)
+	chatSvc.SetPartnerLookup(creatorSvc.IsActivePartner)
+	chatSvc.SetPartnerReadings(creatorSvc.PartnerReadings())
+	chatSvc.OnSessionSettled(creatorSvc.OnSessionSettled)
+	// Phase 2 steps of the maintenance job, after approvals and milestones.
+	for _, step := range []service.CreatorMaintenanceStep{
+		{Name: "farming", Run: creatorSvc.CheckFarming}, {Name: "refund_spikes", Run: creatorSvc.CheckRefundSpikes},
+		{Name: "code_leak", Run: creatorSvc.CheckCodeLeak}, {Name: "expire_bookings", Run: creatorSvc.ExpireBookings},
+		{Name: "tax_reminders", Run: creatorSvc.SendTaxReminders}, {Name: "tax_retention", Run: creatorSvc.PurgeExpiredTaxForms}} {
+		creatorSvc.AddMaintenanceStep(step)
+	}
+	services.Creators = creatorSvc
+	// --- end creator program ---
+
 	// --- growth: lifecycle and onboarding ---
 	lifecycleSvc := service.NewLifecycleService(service.LifecycleDeps{Tx: txm, Repo: repository.NewLifecycleRepository(db),
 		Site: repository.NewSiteRepository(db), Contacts: repository.NewContactRepository(db), Audit: audit, Notifier: dispatcher,
@@ -748,6 +781,11 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 		worker.Job{Name: service.ReferralGrantJob, Every: time.Minute, Wake: referralSvc.Wake(), Run: referralSvc.RunGrants},
 		worker.Job{Name: service.ReferralSweepJob, Every: 5 * time.Minute, Run: referralSvc.RunSweep})
 	// --- end growth jobs: referrals ---
+
+	// --- creator program job (phase 2 adds fraud checks, tax reminders, booking expiry as steps) ---
+	scheduler.WithJobs(worker.Job{Name: service.CreatorMaintenanceJob, Every: 15 * time.Minute, Run: creatorSvc.Maintain},
+		worker.Job{Name: service.CreatorPayoutsJob, Every: time.Hour, Run: creatorSvc.RunPayouts})
+	// --- end creator program job ---
 
 	// --- growth jobs: lifecycle and onboarding ---
 	scheduler.WithJobs(worker.Job{Name: service.LifecycleJob, Every: 5 * time.Minute, Run: lifecycleSvc.RunDue})

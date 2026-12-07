@@ -542,8 +542,10 @@ func (s *BillingService) bookRefund(ctx context.Context, parentID, childID uuid.
 	now := s.clock.Now()
 	var wallet *domain.Wallet
 	var owner uuid.UUID
-	var notice map[string]any // revisions 5.1: the customer's refund notice, built when this call books the refund
+	var notice map[string]any     // revisions 5.1: the customer's refund notice, built when this call books the refund
+	var reversal *PaymentReversal // set when this call books a credit purchase refund (creator program)
 	err := s.tx.WithinTx(ctx, func(ctx context.Context) error {
+		reversal = nil
 		parent, err := s.repo.GetTransactionForUpdate(ctx, parentID)
 		if err != nil {
 			return err
@@ -563,6 +565,10 @@ func (s *BillingService) bookRefund(ctx context.Context, parentID, childID uuid.
 		}
 		owner = parent.UserID
 		notice = refundNotice(parent, childID, amount, s.cfg.StatementDescriptor)
+		if parent.Kind == domain.TxCreditPurchase && parent.CreditPurchaseID != nil {
+			reversal = &PaymentReversal{PurchaseID: *parent.CreditPurchaseID, TransactionID: parent.ID, EventID: childID.String(),
+				Kind: ReversalRefund, AmountCents: amount, At: now}
+		}
 		child := map[string]any{"status": domain.TxSucceeded, "updated_at": now}
 		if providerRef != "" {
 			child["provider_ref"] = providerRef
@@ -629,6 +635,9 @@ func (s *BillingService) bookRefund(ctx context.Context, parentID, childID uuid.
 	if wallet != nil {
 		dctx := database.Detach(ctx)
 		warnErr(dctx, "billing: publish wallet", s.events.Publish(dctx, realtime.EventWalletUpdated, walletView(wallet), owner))
+	}
+	if reversal != nil {
+		s.reversals.fire(ctx, *reversal)
 	}
 	// revisions 6.0 (§26.6): the credit note is issued before the notice so it can link it.
 	if notice != nil {

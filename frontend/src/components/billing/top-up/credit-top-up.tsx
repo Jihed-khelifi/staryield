@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { DialogOverlay } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { CreatorCodeBox } from "./creator-code-box";
 import { HoldNotice } from "./hold-notice";
 import { PackPicker } from "./pack-picker";
 import { PaymentStep } from "./payment-step";
@@ -179,6 +180,8 @@ export function CreditTopUp({
             <>
               <div className="top-up-body">
                 <FreeModeCreditsNotice className="top-up-free" />
+                {/* creator program: only clients who never bought credits can add a creator's code */}
+                {data.welcome_offer.eligible && user?.role === "client" ? <CreatorCodeBox /> : null}
                 {notice ? (
                   <p role="alert" className="top-up-notice" data-testid="top-up-notice">
                     <AlertCircle aria-hidden size={18} className="shrink-0" />

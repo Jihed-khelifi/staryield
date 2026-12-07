@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/database"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
@@ -15,6 +16,8 @@ import (
 
 // LinkFilter narrows short link listings.
 type LinkFilter struct {
+	// Creator selects creator-program links: exclude (default), only or include.
+	Creator    CreatorLinkMode
 	CampaignID *uuid.UUID
 	Query      string
 	Active     *bool
@@ -27,24 +30,52 @@ type LinkFilter struct {
 type GrowthScope struct {
 	LinkID     *uuid.UUID
 	CampaignID *uuid.UUID
+	// GroupID covers a platform link together with its page links (a link
+	// without page links is its own group).
+	GroupID *uuid.UUID
+	// CreatorID covers every link of a creator (clicks) and the customers
+	// bound to them (sign-ups and purchases).
+	CreatorID *uuid.UUID
 }
+
+// groupLinks selects the ids of a link group; the id and the parent index
+// back it.
+const groupLinks = "(SELECT g.id FROM short_links g WHERE g.id = ? OR g.parent_id = ?)"
+
+// CreatorLinkMode says whether creator-program links appear in a link list.
+type CreatorLinkMode string
+
+// Creator link modes.
+const (
+	CreatorLinksExclude CreatorLinkMode = "exclude"
+	CreatorLinksOnly    CreatorLinkMode = "only"
+	CreatorLinksInclude CreatorLinkMode = "include"
+)
 
 func (s GrowthScope) clicks(alias string) (string, []any) {
 	switch {
+	case s.GroupID != nil:
+		return alias + ".link_id IN " + groupLinks, []any{*s.GroupID, *s.GroupID}
 	case s.LinkID != nil:
 		return alias + ".link_id = ?", []any{*s.LinkID}
 	case s.CampaignID != nil:
 		return alias + ".campaign_id = ?", []any{*s.CampaignID}
+	case s.CreatorID != nil:
+		return alias + ".link_id IN (SELECT id FROM short_links WHERE creator_id = ?)", []any{*s.CreatorID}
 	}
 	return "TRUE", nil
 }
 
 func (s GrowthScope) attributions(alias string) (string, []any) {
 	switch {
+	case s.GroupID != nil:
+		return alias + ".link_id IN " + groupLinks, []any{*s.GroupID, *s.GroupID}
 	case s.LinkID != nil:
 		return alias + ".link_id = ?", []any{*s.LinkID}
 	case s.CampaignID != nil:
 		return alias + ".campaign_id = ?", []any{*s.CampaignID}
+	case s.CreatorID != nil:
+		return alias + ".user_id IN (SELECT customer_id FROM creator_attributions WHERE creator_id = ?)", []any{*s.CreatorID}
 	}
 	return "(" + alias + ".link_id IS NOT NULL OR " + alias + ".campaign_id IS NOT NULL OR " + alias + ".utm_source <> '')", nil
 }
@@ -75,6 +106,7 @@ type LinkCounts struct {
 	LinkID       uuid.UUID
 	Code         string
 	Label        string
+	PageKey      string
 	Clicks       int64
 	UniqueClicks int64
 	Signups      int64
@@ -125,7 +157,20 @@ type GrowthRepository interface {
 	GetLinkByCode(ctx context.Context, code string) (*domain.ShortLink, error)
 	UpdateLink(ctx context.Context, id uuid.UUID, fields map[string]any) error
 	DeleteLink(ctx context.Context, id uuid.UUID) error
+	// ListLinks lists platform links only (page links are listed by ListPageLinks).
 	ListLinks(ctx context.Context, f LinkFilter) ([]domain.ShortLink, error)
+	// PageLinkCounts returns the number of page links of each parent.
+	PageLinkCounts(ctx context.Context, parentIDs []uuid.UUID) (map[uuid.UUID]int, error)
+	// ListPageLinks returns the page links of one parent.
+	ListPageLinks(ctx context.Context, parentID uuid.UUID) ([]domain.ShortLink, error)
+	// CreatePageLinks inserts page links in one statement and returns the ones
+	// stored; a page the parent already has a link for is skipped.
+	CreatePageLinks(ctx context.Context, links []domain.ShortLink) (int64, error)
+	// UpdatePageLinks applies fields to every page link of a parent and, per
+	// page key, a new label (two statements however many links there are).
+	UpdatePageLinks(ctx context.Context, parentID uuid.UUID, fields map[string]any, labels map[string]string) error
+	// TakenCodes returns which of the codes are already used (case-insensitive).
+	TakenCodes(ctx context.Context, codes []string) (map[string]bool, error)
 	LinkCodes(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]string, error)
 
 	RecordClick(ctx context.Context, c *domain.LinkClick) error
@@ -286,7 +331,14 @@ func (r *GormGrowthRepository) DeleteLink(ctx context.Context, id uuid.UUID) err
 }
 
 func (r *GormGrowthRepository) ListLinks(ctx context.Context, f LinkFilter) ([]domain.ShortLink, error) {
-	q := database.Conn(ctx, r.db).Model(&domain.ShortLink{})
+	q := database.Conn(ctx, r.db).Model(&domain.ShortLink{}).Where("parent_id IS NULL")
+	switch f.Creator {
+	case CreatorLinksOnly:
+		q = q.Where("creator_id IS NOT NULL")
+	case CreatorLinksInclude:
+	default:
+		q = q.Where("creator_id IS NULL")
+	}
 	if f.CampaignID != nil {
 		q = q.Where("campaign_id = ?", *f.CampaignID)
 	}
@@ -301,6 +353,96 @@ func (r *GormGrowthRepository) ListLinks(ctx context.Context, f LinkFilter) ([]d
 	var out []domain.ShortLink
 	err := q.Order("created_at DESC, id DESC").Limit(clampLimit(f.Limit, 50, 200)).Find(&out).Error
 	return out, err
+}
+
+func (r *GormGrowthRepository) PageLinkCounts(ctx context.Context, parentIDs []uuid.UUID) (map[uuid.UUID]int, error) {
+	out := map[uuid.UUID]int{}
+	if len(parentIDs) == 0 {
+		return out, nil
+	}
+	var rows []struct {
+		ParentID uuid.UUID
+		N        int
+	}
+	err := database.Conn(ctx, r.db).Model(&domain.ShortLink{}).Select("parent_id, count(*) AS n").
+		Where("parent_id IN ?", parentIDs).Group("parent_id").Scan(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		out[row.ParentID] = row.N
+	}
+	return out, nil
+}
+
+func (r *GormGrowthRepository) ListPageLinks(ctx context.Context, parentID uuid.UUID) ([]domain.ShortLink, error) {
+	var out []domain.ShortLink
+	err := database.Conn(ctx, r.db).Where("parent_id = ?", parentID).Order("created_at, id").Find(&out).Error
+	return out, err
+}
+
+func (r *GormGrowthRepository) CreatePageLinks(ctx context.Context, links []domain.ShortLink) (int64, error) {
+	if len(links) == 0 {
+		return 0, nil
+	}
+	res := database.Conn(ctx, r.db).Clauses(clause.OnConflict{
+		Columns:     []clause.Column{{Name: "parent_id"}, {Name: "page_key"}},
+		TargetWhere: clause.Where{Exprs: []clause.Expression{clause.Expr{SQL: "parent_id IS NOT NULL"}}},
+		DoNothing:   true,
+	}).Create(&links)
+	if res.Error != nil {
+		if isUnique(res.Error, "short_links_code_key") {
+			return 0, ErrDuplicate
+		}
+		return 0, res.Error
+	}
+	return res.RowsAffected, nil
+}
+
+func (r *GormGrowthRepository) UpdatePageLinks(ctx context.Context, parentID uuid.UUID, fields map[string]any, labels map[string]string) error {
+	conn := database.Conn(ctx, r.db)
+	if len(fields) > 0 {
+		fields["updated_at"] = time.Now().UTC()
+		if err := conn.Model(&domain.ShortLink{}).Where("parent_id = ?", parentID).Updates(fields).Error; err != nil {
+			return err
+		}
+	}
+	if len(labels) == 0 {
+		return nil
+	}
+	keys := make([]string, 0, len(labels))
+	for k := range labels {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	expr := "CASE page_key"
+	args := make([]any, 0, 2*len(keys)+1)
+	for _, k := range keys {
+		expr += " WHEN ? THEN ?"
+		args = append(args, k, labels[k])
+	}
+	expr += " ELSE label END"
+	return conn.Model(&domain.ShortLink{}).Where("parent_id = ?", parentID).
+		Updates(map[string]any{"label": gorm.Expr(expr, args...), "updated_at": time.Now().UTC()}).Error
+}
+
+func (r *GormGrowthRepository) TakenCodes(ctx context.Context, codes []string) (map[string]bool, error) {
+	out := map[string]bool{}
+	if len(codes) == 0 {
+		return out, nil
+	}
+	lower := make([]string, len(codes))
+	for i, c := range codes {
+		lower[i] = strings.ToLower(c)
+	}
+	var taken []string
+	if err := database.Conn(ctx, r.db).Model(&domain.ShortLink{}).Where("lower(code) IN ?", lower).Pluck("lower(code)", &taken).Error; err != nil {
+		return nil, err
+	}
+	for _, c := range taken {
+		out[c] = true
+	}
+	return out, nil
 }
 
 func (r *GormGrowthRepository) LinkCodes(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]string, error) {
@@ -501,10 +643,14 @@ func next(t time.Time, unit string) time.Time {
 func (r *GormGrowthRepository) ByLink(ctx context.Context, scope GrowthScope, from, to time.Time, currency string, limit int) ([]LinkCounts, error) {
 	lw, largs := "TRUE", []any(nil)
 	switch {
+	case scope.GroupID != nil:
+		lw, largs = "(l.id = ? OR l.parent_id = ?)", []any{*scope.GroupID, *scope.GroupID}
 	case scope.LinkID != nil:
 		lw, largs = "l.id = ?", []any{*scope.LinkID}
 	case scope.CampaignID != nil:
 		lw, largs = "l.campaign_id = ?", []any{*scope.CampaignID}
+	case scope.CreatorID != nil:
+		lw, largs = "l.creator_id = ?", []any{*scope.CreatorID}
 	}
 	// Arguments in placeholder order: clicks, unique clicks, purchases
 	// (currency first), sign-ups, link scope, limit.
@@ -512,7 +658,7 @@ func (r *GormGrowthRepository) ByLink(ctx context.Context, scope GrowthScope, fr
 	args = append(args, largs...)
 	args = append(args, clampLimit(limit, 50, 500))
 	var out []LinkCounts
-	err := database.Conn(ctx, r.db).Raw(`SELECT l.id AS link_id, l.code, l.label,
+	err := database.Conn(ctx, r.db).Raw(`SELECT l.id AS link_id, l.code, l.label, l.page_key,
 		(SELECT count(*) FROM link_clicks c WHERE c.link_id = l.id AND NOT c.is_bot AND c.created_at >= ? AND c.created_at < ?) AS clicks,
 		(SELECT count(DISTINCT c.visitor_hash) FROM link_clicks c WHERE c.link_id = l.id AND NOT c.is_bot AND c.created_at >= ? AND c.created_at < ?) AS unique_clicks,
 		COALESCE(p.purchasers, 0) AS purchasers, COALESCE(p.revenue, 0) AS revenue_cents,

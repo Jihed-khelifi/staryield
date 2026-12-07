@@ -7,7 +7,8 @@ import { expectNoHorizontalScroll } from "./helpers";
  * components/content/legal/legal-document.tsx). Content parity is unit-tested
  * (npm run test:content); this spec checks the rendered pages.
  */
-const DOCS = ["privacy", "terms"] as const;
+// The Creator Program Agreement (creator program) is rendered by the same component and is public (no account).
+const DOCS = ["privacy", "terms", "creator-agreement"] as const;
 const LOCALES = ["en", "es", "fr"] as const;
 const LAST_UPDATED = { en: "Last updated", es: "Última actualización", fr: "Dernière mise à jour" };
 
@@ -82,6 +83,20 @@ test.describe("legal documents", () => {
     await legal(page).locator("a[href='/fr/privacy']").first().click();
     await expect(page).toHaveURL(/\/fr\/privacy$/);
     await expect(page.locator("[data-legal-document=privacy] h1")).toHaveText("Politique de confidentialité");
+  });
+
+  test("the creator agreement is reachable without an account but never indexed", async ({ page }) => {
+    for (const locale of LOCALES) {
+      const response = await page.goto(`/${locale}/creator-agreement`);
+      expect(response?.status(), locale).toBe(200);
+      await expect(page.locator("[data-legal-document=creator-agreement] h1")).toHaveText({ en: "Creator Program Agreement", es: "Acuerdo del programa de creadores", fr: "Contrat du programme créateurs" }[locale]);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    }
+    const robots = await page.request.get("/robots.txt");
+    expect(await robots.text()).not.toContain("creator-agreement");
+    const sitemap = await page.request.get("/sitemap.xml");
+    expect(await sitemap.text()).not.toContain("creator-agreement");
   });
 
   test("print styles drop the on-screen chrome", async ({ page }) => {

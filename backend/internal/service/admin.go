@@ -115,6 +115,9 @@ type PsychicInput struct {
 	ReviewsCount    *int      `json:"reviews_count"`
 	Featured        *bool     `json:"featured"`
 	FeaturedRank    *int      `json:"featured_rank"`
+	// AdvisorCommissionPercent is the share of their earnings the advisor
+	// keeps (0..100); the platform keeps the rest.
+	AdvisorCommissionPercent *int `json:"advisor_commission_percent"`
 }
 
 // ServiceInput creates or updates a psychic service.
@@ -160,7 +163,9 @@ type AdminDeps struct {
 	IPSecret     string
 	MaxAdjust    int64
 	Currency     string
-	AdvisorImage ImagePolicy
+	// DefaultAdvisorCommissionPercent is the advisor commission new advisors start with.
+	DefaultAdvisorCommissionPercent int
+	AdvisorImage                    ImagePolicy
 	// Eraser anonymises deleted accounts (identity); when nil one is built
 	// from the dependencies above.
 	Eraser *AccountEraser
@@ -168,37 +173,38 @@ type AdminDeps struct {
 
 // AdminService implements the administrative console API (FR-13, FR-14).
 type AdminService struct {
-	tx           database.TxManager
-	users        repository.UserRepository
-	wallets      repository.WalletRepository
-	tokens       repository.TokenRepository
-	psychics     repository.PsychicRepository
-	credits      repository.CreditRepository
-	rateRange    RateRangeFunc // revisions 5.0: advisor rate range
-	audit        repository.AuditRepository
-	chatRepo     repository.ChatRepository
-	growth       repository.GrowthRepository
-	insights     repository.InsightsRepository
-	notes        repository.NoteRepository
-	waitlist     repository.WaitlistRepository
-	wallet       *WalletService
-	auth         *AuthService
-	adminAuth    *AdminAuthService
-	chat         *ChatService
-	psySvc       *PsychicService
-	events       EventPublisher
-	notify       Notifier
-	presence     realtime.Presence
-	hasher       *security.PasswordHasher
-	avatarStore  storage.ObjectStore
-	advisorStore storage.ObjectStore
-	clock        clock.Clock
-	ipSecret     string
-	maxAdj       int64
-	currency     string
-	advisorImage ImagePolicy
-	eraser       *AccountEraser
-	identities   repository.IdentityRepository // revisions 4.0 (SetIdentities)
+	tx                       database.TxManager
+	users                    repository.UserRepository
+	wallets                  repository.WalletRepository
+	tokens                   repository.TokenRepository
+	psychics                 repository.PsychicRepository
+	credits                  repository.CreditRepository
+	rateRange                RateRangeFunc // revisions 5.0: advisor rate range
+	audit                    repository.AuditRepository
+	chatRepo                 repository.ChatRepository
+	growth                   repository.GrowthRepository
+	insights                 repository.InsightsRepository
+	notes                    repository.NoteRepository
+	waitlist                 repository.WaitlistRepository
+	wallet                   *WalletService
+	auth                     *AuthService
+	adminAuth                *AdminAuthService
+	chat                     *ChatService
+	psySvc                   *PsychicService
+	events                   EventPublisher
+	notify                   Notifier
+	presence                 realtime.Presence
+	hasher                   *security.PasswordHasher
+	avatarStore              storage.ObjectStore
+	advisorStore             storage.ObjectStore
+	clock                    clock.Clock
+	ipSecret                 string
+	maxAdj                   int64
+	defaultAdvisorCommission int
+	currency                 string
+	advisorImage             ImagePolicy
+	eraser                   *AccountEraser
+	identities               repository.IdentityRepository // revisions 4.0 (SetIdentities)
 }
 
 // NewAdminService wires the admin service.
@@ -211,7 +217,7 @@ func NewAdminService(d AdminDeps) *AdminService {
 		audit: d.Audit, chatRepo: d.Chat, growth: d.Growth, insights: d.Insights, notes: d.Notes, waitlist: d.Waitlist, wallet: d.Wallet, auth: d.Auth, adminAuth: d.AdminAuth,
 		chat: d.ChatSvc, psySvc: d.PsychicSvc, events: d.Events, notify: notify, presence: d.Presence, hasher: d.Hasher,
 		avatarStore: d.AvatarStore, advisorStore: d.AdvisorStore, clock: d.Clock, ipSecret: d.IPSecret, maxAdj: d.MaxAdjust,
-		currency: d.Currency, advisorImage: d.AdvisorImage, eraser: d.Eraser}
+		defaultAdvisorCommission: d.DefaultAdvisorCommissionPercent, currency: d.Currency, advisorImage: d.AdvisorImage, eraser: d.Eraser}
 }
 
 func (s *AdminService) accountEraser() *AccountEraser {
@@ -748,6 +754,13 @@ func validatePsychicInput(in PsychicInput, creating bool) (map[string]any, map[s
 	if in.Featured != nil {
 		upd["featured"] = *in.Featured
 	}
+	if in.AdvisorCommissionPercent != nil {
+		if *in.AdvisorCommissionPercent < 0 || *in.AdvisorCommissionPercent > 100 {
+			fields["advisor_commission_percent"] = "Use a whole number between 0 and 100."
+		} else {
+			upd["advisor_commission_percent"] = *in.AdvisorCommissionPercent
+		}
+	}
 	if in.FeaturedRank != nil {
 		if *in.FeaturedRank < 0 || *in.FeaturedRank > 1000 {
 			fields["featured_rank"] = "Use a rank between 0 and 1000."
@@ -788,12 +801,15 @@ func (s *AdminService) CreatePsychic(ctx context.Context, in PsychicInput) (*Adm
 	user := &domain.User{ID: domain.NewID(), Email: email, PasswordHash: hash, Role: domain.RolePsychic, Status: domain.UserActive,
 		DisplayName: upd["name"].(string), Locale: "en", TermsAcceptedAt: now, CreatedAt: now, UpdatedAt: now}
 	p := &domain.Psychic{UserID: user.ID, Name: upd["name"].(string), Slug: upd["slug"].(string), RatePerMinute: upd["rate_per_minute"].(int64),
-		Availability: domain.AvailabilityOffline, Listed: true, Rating: 5, About: domain.StringList{}, Skills: domain.StringList{}, CreatedAt: now, UpdatedAt: now}
+		Availability: domain.AvailabilityOffline, Listed: true, Rating: 5, AdvisorCommissionPercent: s.defaultAdvisorCommission, About: domain.StringList{}, Skills: domain.StringList{}, CreatedAt: now, UpdatedAt: now}
 	if r, ok := upd["rating"].(float64); ok {
 		p.Rating = r
 	}
 	if n, ok := upd["reviews_count"].(int); ok {
 		p.ReviewsCount = n
+	}
+	if c, ok := upd["advisor_commission_percent"].(int); ok {
+		p.AdvisorCommissionPercent = c
 	}
 	p.RatingSum = p.Rating * float64(p.ReviewsCount)
 	err = s.tx.WithinTx(ctx, func(ctx context.Context) error {
@@ -818,6 +834,7 @@ func (s *AdminService) CreatePsychic(ctx context.Context, in PsychicInput) (*Adm
 		delete(upd, "name")
 		delete(upd, "slug")
 		delete(upd, "rate_per_minute")
+		delete(upd, "advisor_commission_percent")
 		if len(upd) > 0 {
 			return s.psychics.Updates(ctx, user.ID, upd)
 		}
@@ -827,28 +844,31 @@ func (s *AdminService) CreatePsychic(ctx context.Context, in PsychicInput) (*Adm
 		return nil, mapRepoErr(err, "Advisor")
 	}
 	s.psySvc.DirectoryChanged()
-	s.record(ctx, "psychic.created", "psychic", user.ID.String(), map[string]any{"slug": p.Slug, "rate": p.RatePerMinute})
+	s.record(ctx, "psychic.created", "psychic", user.ID.String(), map[string]any{"slug": p.Slug, "rate": p.RatePerMinute, "advisor_commission_percent": p.AdvisorCommissionPercent})
 	return s.psychic(ctx, user.ID)
 }
 
 // AdminPsychicView is an advisor as seen by administrators.
 type AdminPsychicView struct {
 	PsychicView
-	FeaturedRank int        `json:"featured_rank"`
-	SortOrder    int        `json:"sort_order"`
-	Availability string     `json:"availability"`
-	Email        string     `json:"email"`
-	UserStatus   string     `json:"user_status"`
-	StatusReason string     `json:"status_reason,omitempty"`
-	CreatedAt    time.Time  `json:"created_at"`
-	ImageKey     string     `json:"-"`
-	DeletedAt    *time.Time `json:"deleted_at,omitempty"`
+	FeaturedRank int `json:"featured_rank"`
+	// AdvisorCommissionPercent is the share of their earnings this advisor
+	// keeps; the platform keeps the rest.
+	AdvisorCommissionPercent int        `json:"advisor_commission_percent"`
+	SortOrder                int        `json:"sort_order"`
+	Availability             string     `json:"availability"`
+	Email                    string     `json:"email"`
+	UserStatus               string     `json:"user_status"`
+	StatusReason             string     `json:"status_reason,omitempty"`
+	CreatedAt                time.Time  `json:"created_at"`
+	ImageKey                 string     `json:"-"`
+	DeletedAt                *time.Time `json:"deleted_at,omitempty"`
 	// RateOutOfRange: the rate lies outside the advisor rate range (revisions 5.0).
 	RateOutOfRange bool `json:"rate_out_of_range"`
 }
 
 func adminPsychicView(p *domain.Psychic, st domain.PresenceStatus, u *domain.User) AdminPsychicView {
-	v := AdminPsychicView{PsychicView: psychicView(p, st), FeaturedRank: p.FeaturedRank, SortOrder: p.SortOrder,
+	v := AdminPsychicView{PsychicView: psychicView(p, st), FeaturedRank: p.FeaturedRank, AdvisorCommissionPercent: p.AdvisorCommissionPercent, SortOrder: p.SortOrder,
 		Availability: string(p.Availability), CreatedAt: p.CreatedAt, ImageKey: p.ImageKey}
 	if u != nil {
 		v.Email, v.UserStatus, v.StatusReason, v.DeletedAt = u.Email, string(u.Status), u.StatusReason, u.DeletedAt
@@ -965,11 +985,28 @@ func (s *AdminService) UpdatePsychic(ctx context.Context, id uuid.UUID, in Psych
 		}
 		upd["rating_sum"] = p.Rating * float64(n)
 	}
-	if err := s.psychics.Updates(ctx, id, upd); err != nil {
+	// The commission change is audited with its before and after values, read
+	// and written under the profile row lock so concurrent edits cannot log a
+	// stale "before".
+	var commissionBefore *int
+	err := s.tx.WithinTx(ctx, func(ctx context.Context) error {
+		if _, ok := upd["advisor_commission_percent"]; ok {
+			p, err := s.psychics.GetForUpdate(ctx, id)
+			if err != nil {
+				return err
+			}
+			commissionBefore = &p.AdvisorCommissionPercent
+		}
+		return s.psychics.Updates(ctx, id, upd)
+	})
+	if err != nil {
 		if errors.Is(err, repository.ErrDuplicate) {
 			return nil, apperror.Conflict(apperror.CodeConflict, "This slug is already used by another advisor.")
 		}
 		return nil, mapRepoErr(err, "Advisor")
+	}
+	if after, ok := upd["advisor_commission_percent"].(int); ok && commissionBefore != nil && *commissionBefore != after {
+		s.record(ctx, "psychic.commission_changed", "psychic", id.String(), map[string]any{"before": *commissionBefore, "after": after})
 	}
 	meta := map[string]any{}
 	for k, v := range upd {

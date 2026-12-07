@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { ChartColumn, LifeBuoy, LogOut, Mail, MessageCircle, Settings, UserRound } from "lucide-react";
+import { ChartColumn, LifeBuoy, LogOut, Mail, MessageCircle, Settings, Sparkles, UserRound } from "lucide-react";
 
 import { COMPANY, supportMailto } from "@/config/company";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -27,6 +27,8 @@ export function useAccountLinks() {
     { label: "Support requests", href: "/support/requests", icon: LifeBuoy },
   ];
   if (user?.role === "psychic") links.push({ label: "Analytics", href: "/profile/analytics", icon: ChartColumn });
+  // Creator program: invited-and-accepted creators get the partner portal (GET /me `creator`).
+  if (user?.role === "client" && user.creator) links.push({ label: "Partner portal", href: "/partners", icon: Sparkles });
   return links;
 }
 

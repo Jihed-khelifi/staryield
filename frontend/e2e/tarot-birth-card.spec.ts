@@ -85,7 +85,9 @@ test.describe("tarot birth card calculator", { tag: "@responsive" }, () => {
     await expect(page.locator("footer").getByRole("link", { name: "Carte de naissance du tarot" })).toHaveAttribute("href", "/fr/calculators/tarot-birth-card");
     if (!isMobile) {
       await page.goto("/es");
-      await page.locator("header").getByRole("link", { name: "Arcano de nacimiento" }).click();
+      // The calculators live in the header's Tools menu.
+      await page.getByTestId("tools-trigger").click();
+      await page.getByTestId("tools-menu").getByRole("link", { name: /carta de nacimiento/i }).click();
       await expect(page).toHaveURL(/\/es\/calculators\/tarot-birth-card$/);
       await expect(page.getByTestId("calculator-form")).toBeVisible();
       await expect(page).toHaveTitle(/Calculadora de carta de nacimiento del tarot/);
@@ -116,7 +118,10 @@ test("the header fits every language at 1024 px", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
   for (const locale of ["en", "fr", "es"]) {
     await page.goto(`/${locale}/calculators/tarot-birth-card`);
-    await expect(page.locator("header nav a[href$='/calculators/tarot-birth-card']")).toBeVisible();
+    // The calculators live in the Tools menu of the navigation bar.
+    await page.getByTestId("tools-trigger").click();
+    await expect(page.getByTestId("tools-menu").locator("a[href$='/calculators/tarot-birth-card']")).toBeVisible();
+    await page.keyboard.press("Escape");
     await expectNoHorizontalScroll(page);
   }
 });

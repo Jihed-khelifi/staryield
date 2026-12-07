@@ -3,11 +3,14 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/go-webauthn/webauthn/protocol"
+	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
@@ -51,6 +54,11 @@ type AdminAuthSettings struct {
 	ChallengeTTL time.Duration
 	Issuer       string
 	IPHashSecret string
+	// WebAuthn* configure passkeys: the relying party id and name, and the
+	// admin console origins assertions are accepted from.
+	WebAuthnRPID    string
+	WebAuthnRPName  string
+	WebAuthnOrigins []string
 }
 
 // Challenge purposes.
@@ -63,11 +71,23 @@ const (
 	touchEvery = time.Minute
 )
 
-// LoginChallenge is returned after a correct password.
+// Login statuses: what the console asks for after a correct password.
+const (
+	StatusMFARequired        = "mfa_required"
+	StatusEnrollmentRequired = "enrollment_required"
+	StatusPasskeyRequired    = "passkey_required"
+)
+
+// LoginChallenge is returned after a correct password. Authenticator-app and
+// enrolment steps continue with Challenge; a passkey step carries the
+// assertion options and continues with ChallengeID (the same token is also
+// accepted by the recovery-code route as its challenge).
 type LoginChallenge struct {
-	Status    string    `json:"status"`
-	Challenge string    `json:"challenge"`
-	ExpiresAt time.Time `json:"expires_at"`
+	Status      string                                      `json:"status"`
+	Challenge   string                                      `json:"challenge,omitempty"`
+	ChallengeID string                                      `json:"challenge_id,omitempty"`
+	Options     *protocol.PublicKeyCredentialRequestOptions `json:"options,omitempty"`
+	ExpiresAt   time.Time                                   `json:"expires_at"`
 }
 
 // Enrollment carries a new TOTP secret.
@@ -92,6 +112,7 @@ type AdminSessionView struct {
 	IdleExpiresAt      time.Time     `json:"idle_expires_at"`
 	IdleTimeoutSeconds int           `json:"idle_timeout_seconds"`
 	StepUpUntil        time.Time     `json:"step_up_until"`
+	MFAMethod          string        `json:"mfa_method"`
 	RecoveryCodesLeft  int           `json:"recovery_codes_left"`
 	RecoveryCodes      []string      `json:"recovery_codes,omitempty"`
 }
@@ -145,14 +166,19 @@ type AdminAuthService struct {
 	tracker analytics.Tracker
 	clock   clock.Clock
 	cfg     AdminAuthSettings
+	wa      *webauthn.WebAuthn
 }
 
 // NewAdminAuthService wires the admin authentication service.
 func NewAdminAuthService(tx database.TxManager, auth *AuthService, users repository.UserRepository, admins repository.AdminRepository,
 	audit repository.AuditRepository, kv cache.Store, sealer *security.Sealer, tracker analytics.Tracker, clk clock.Clock,
-	cfg AdminAuthSettings) *AdminAuthService {
+	cfg AdminAuthSettings) (*AdminAuthService, error) {
+	wa, err := newWebAuthn(cfg)
+	if err != nil {
+		return nil, fmt.Errorf("admin auth: passkey relying party: %w", err)
+	}
 	return &AdminAuthService{tx: tx, auth: auth, users: users, admins: admins, audit: audit, kv: kv, sealer: sealer,
-		tracker: tracker, clock: clk, cfg: cfg}
+		tracker: tracker, clock: clk, cfg: cfg, wa: wa}, nil
 }
 
 func (s *AdminAuthService) recordAudit(ctx context.Context, actor uuid.UUID, action string, meta map[string]any) {
@@ -187,25 +213,30 @@ func (s *AdminAuthService) Login(ctx context.Context, email, password string) (*
 		s.tracker.Track(ctx, "admin.login_denied", map[string]any{"role": string(user.Role), "status": string(user.Status)})
 		return nil, apperror.InvalidCredentials()
 	}
-	purpose := challengeMFA
-	if _, err := s.admins.GetMFA(ctx, user.ID); errors.Is(err, repository.ErrNotFound) {
-		purpose = challengeEnroll
-	} else if err != nil {
+	purpose, status := challengeMFA, StatusMFARequired
+	mfa, err := s.admins.GetMFA(ctx, user.ID)
+	switch {
+	case errors.Is(err, repository.ErrNotFound):
+		purpose, status = challengeEnroll, StatusEnrollmentRequired
+	case err != nil:
 		return nil, apperror.Internal(err)
+	case mfa.Method == domain.MFAMethodPasskey:
+		status = StatusPasskeyRequired
 	}
-	token, err := security.RandomToken(32)
+	token, err := s.newChallenge(ctx, user.ID, purpose)
 	if err != nil {
-		return nil, apperror.Internal(err)
+		return nil, err
 	}
-	if err := s.kv.Set(ctx, challengeKey(token), user.ID.String()+"|"+purpose+"|0", s.cfg.ChallengeTTL); err != nil {
-		return nil, apperror.Unavailable(err)
-	}
-	status := "mfa_required"
-	if purpose == challengeEnroll {
-		status = "enrollment_required"
+	out := &LoginChallenge{Status: status, Challenge: token, ExpiresAt: s.clock.Now().Add(s.cfg.ChallengeTTL)}
+	if status == StatusPasskeyRequired {
+		if out.Options, err = s.beginAssertion(ctx, token, user, mfa); err != nil {
+			_ = s.kv.Del(ctx, challengeKey(token))
+			return nil, err
+		}
+		out.Challenge, out.ChallengeID = "", token
 	}
 	s.recordAudit(ctx, user.ID, "admin.password_verified", map[string]any{"next": status})
-	return &LoginChallenge{Status: status, Challenge: token, ExpiresAt: s.clock.Now().Add(s.cfg.ChallengeTTL)}, nil
+	return out, nil
 }
 
 type challenge struct {
@@ -237,12 +268,13 @@ func (s *AdminAuthService) loadChallenge(ctx context.Context, token, purpose str
 	return &challenge{userID: id, purpose: parts[1], attempts: n}, nil
 }
 
-// failChallenge counts a wrong code; the challenge dies after the limit.
-func (s *AdminAuthService) failChallenge(ctx context.Context, token string, ch *challenge) error {
+// failChallenge counts a wrong second factor; the challenge dies after the
+// limit. mismatch builds the error for the factor that failed.
+func (s *AdminAuthService) failChallenge(ctx context.Context, token string, ch *challenge, mismatch func(attemptsLeft int) *apperror.Error) error {
 	ch.attempts++
 	left := maxCodeAttempts - ch.attempts
 	if left <= 0 {
-		_ = s.kv.Del(ctx, challengeKey(token), enrollKey(token))
+		_ = s.kv.Del(ctx, challengeKey(token), enrollKey(token), ceremonyKey(token))
 		s.recordAudit(ctx, ch.userID, "admin.mfa_locked", nil)
 		return apperror.InvalidToken("Too many incorrect codes. Please sign in again.")
 	}
@@ -253,7 +285,7 @@ func (s *AdminAuthService) failChallenge(ctx context.Context, token string, ch *
 	warnErr(ctx, "admin auth: update challenge", s.kv.Set(ctx, challengeKey(token),
 		ch.userID.String()+"|"+ch.purpose+"|"+strconv.Itoa(ch.attempts), ttl))
 	s.recordAudit(ctx, ch.userID, "admin.mfa_failed", map[string]any{"attempts_left": left})
-	return invalidCode(left)
+	return mismatch(left)
 }
 
 func (s *AdminAuthService) activeAdmin(ctx context.Context, id uuid.UUID) (*domain.User, error) {
@@ -325,7 +357,7 @@ func (s *AdminAuthService) ConfirmEnrollment(ctx context.Context, token, code st
 	now := s.clock.Now()
 	step, valid := security.VerifyTOTP(secret, code, now, 0)
 	if !valid {
-		return nil, s.failChallenge(ctx, token, ch)
+		return nil, s.failChallenge(ctx, token, ch, invalidCode)
 	}
 	codes, hashes, err := newRecoverySet()
 	if err != nil {
@@ -342,12 +374,13 @@ func (s *AdminAuthService) ConfirmEnrollment(ctx context.Context, token, code st
 		} else if err != nil && !errors.Is(err, repository.ErrNotFound) {
 			return err
 		}
-		if err := s.admins.SaveMFA(ctx, &domain.AdminMFA{UserID: u.ID, SecretEnc: stored, LastUsedStep: step,
-			RecoveryHashes: hashes, EnabledAt: now}); err != nil {
+		mfa := &domain.AdminMFA{UserID: u.ID, Method: domain.MFAMethodTOTP, SecretEnc: stored, LastUsedStep: step,
+			RecoveryHashes: hashes, EnabledAt: now}
+		if err := s.admins.SaveMFA(ctx, mfa); err != nil {
 			return err
 		}
 		var err error
-		issued, err = s.openSession(ctx, u, len(hashes))
+		issued, err = s.openSession(ctx, u, mfa)
 		return err
 	})
 	if err != nil {
@@ -355,7 +388,7 @@ func (s *AdminAuthService) ConfirmEnrollment(ctx context.Context, token, code st
 	}
 	_ = s.kv.Del(ctx, challengeKey(token), enrollKey(token))
 	issued.View.RecoveryCodes = codes
-	s.recordAudit(ctx, u.ID, "admin.mfa_enrolled", nil)
+	s.recordAudit(ctx, u.ID, "admin.mfa_enrolled", map[string]any{"method": domain.MFAMethodTOTP})
 	s.recordAudit(ctx, u.ID, "admin.logged_in", map[string]any{"method": "totp_enrollment"})
 	return issued, nil
 }
@@ -397,35 +430,46 @@ func (s *AdminAuthService) Verify(ctx context.Context, token, code, recovery str
 			if !consumeRecovery(mfa, recovery) {
 				return errInvalidSecondFactor
 			}
-		} else {
-			secret, err := s.sealer.Open(mfa.SecretEnc, u.ID.String())
-			if err != nil {
-				return err
-			}
-			step, ok := security.VerifyTOTP(secret, code, s.clock.Now(), mfa.LastUsedStep)
-			if !ok {
-				return errInvalidSecondFactor
-			}
-			mfa.LastUsedStep = step
+		} else if err := s.verifyTOTP(mfa, u.ID, code, s.clock.Now()); err != nil {
+			return err
 		}
 		if err := s.admins.SaveMFA(ctx, mfa); err != nil {
 			return err
 		}
-		issued, err = s.openSession(ctx, u, len(mfa.RecoveryHashes))
+		issued, err = s.openSession(ctx, u, mfa)
 		return err
 	})
 	if errors.Is(err, errInvalidSecondFactor) {
-		return nil, s.failChallenge(ctx, token, ch)
+		return nil, s.failChallenge(ctx, token, ch, invalidCode)
 	}
 	if err != nil {
 		return nil, mapRepoErr(err, "Admin")
 	}
-	_ = s.kv.Del(ctx, challengeKey(token))
+	_ = s.kv.Del(ctx, challengeKey(token), ceremonyKey(token))
 	s.recordAudit(ctx, u.ID, "admin.logged_in", map[string]any{"method": method})
 	return issued, nil
 }
 
 var errInvalidSecondFactor = errors.New("admin auth: invalid second factor")
+
+// verifyTOTP checks a code against the admin's authenticator secret and
+// records the used step (replay protection). Admins who chose passkeys have
+// no secret: the authenticator app does not work for them.
+func (s *AdminAuthService) verifyTOTP(mfa *domain.AdminMFA, userID uuid.UUID, code string, now time.Time) error {
+	if mfa.Method != domain.MFAMethodTOTP || mfa.SecretEnc == "" {
+		return errInvalidSecondFactor
+	}
+	secret, err := s.sealer.Open(mfa.SecretEnc, userID.String())
+	if err != nil {
+		return err
+	}
+	step, ok := security.VerifyTOTP(secret, code, now, mfa.LastUsedStep)
+	if !ok {
+		return errInvalidSecondFactor
+	}
+	mfa.LastUsedStep = step
+	return nil
+}
 
 // consumeRecovery removes a matching recovery code hash (single use).
 func consumeRecovery(mfa *domain.AdminMFA, code string) bool {
@@ -444,7 +488,7 @@ func consumeRecovery(mfa *domain.AdminMFA, code string) bool {
 }
 
 // openSession creates a server-side session (MFA verified now).
-func (s *AdminAuthService) openSession(ctx context.Context, u *domain.User, recoveryLeft int) (*IssuedAdminSession, error) {
+func (s *AdminAuthService) openSession(ctx context.Context, u *domain.User, mfa *domain.AdminMFA) (*IssuedAdminSession, error) {
 	raw, err := security.RandomToken(32)
 	if err != nil {
 		return nil, err
@@ -457,10 +501,10 @@ func (s *AdminAuthService) openSession(ctx context.Context, u *domain.User, reco
 	if err := s.admins.CreateSession(ctx, sess); err != nil {
 		return nil, err
 	}
-	return &IssuedAdminSession{Token: raw, View: s.view(u, sess, recoveryLeft), Expires: sess.ExpiresAt}, nil
+	return &IssuedAdminSession{Token: raw, View: s.view(u, sess, mfa), Expires: sess.ExpiresAt}, nil
 }
 
-func (s *AdminAuthService) view(u *domain.User, sess *domain.AdminSession, recoveryLeft int) *AdminSessionView {
+func (s *AdminAuthService) view(u *domain.User, sess *domain.AdminSession, mfa *domain.AdminMFA) *AdminSessionView {
 	idle := sess.LastSeenAt.Add(s.cfg.IdleTimeout)
 	if idle.After(sess.ExpiresAt) {
 		idle = sess.ExpiresAt
@@ -469,7 +513,7 @@ func (s *AdminAuthService) view(u *domain.User, sess *domain.AdminSession, recov
 		Admin:     AdminIdentity{ID: u.ID, Email: u.Email, DisplayName: u.DisplayName},
 		SessionID: sess.ID, ExpiresAt: sess.ExpiresAt, IdleExpiresAt: idle,
 		IdleTimeoutSeconds: int(s.cfg.IdleTimeout / time.Second), StepUpUntil: sess.MFAAt.Add(s.cfg.StepUpWindow),
-		RecoveryCodesLeft: recoveryLeft,
+		MFAMethod: mfa.Method, RecoveryCodesLeft: len(mfa.RecoveryHashes),
 	}
 }
 
@@ -541,60 +585,94 @@ func (s *AdminAuthService) Session(ctx context.Context) (*AdminSessionView, erro
 	if !ok {
 		return nil, apperror.Unauthenticated("")
 	}
-	left := 0
-	if mfa, err := s.admins.GetMFA(ctx, a.User.ID); err == nil {
-		left = len(mfa.RecoveryHashes)
+	mfa, err := s.admins.GetMFA(ctx, a.User.ID)
+	if err != nil {
+		return nil, mapRepoErr(err, "Admin")
 	}
-	return s.view(a.User, a.Session, left), nil
+	return s.view(a.User, a.Session, mfa), nil
 }
 
-// StepUp re-verifies a TOTP code for sensitive actions.
-func (s *AdminAuthService) StepUp(ctx context.Context, code string) (*AdminSessionView, error) {
+// StepUpInput confirms a sensitive action with exactly one second factor: a
+// TOTP code or a passkey assertion.
+type StepUpInput struct {
+	Code    string            `json:"code"`
+	Passkey *PasskeyAssertion `json:"passkey"`
+}
+
+func stepUpKey(sessionID uuid.UUID) string { return "adm:stepup:" + sessionID.String() }
+
+// stepUpGate refuses further attempts once the session used them up.
+func (s *AdminAuthService) stepUpGate(ctx context.Context, sessionID uuid.UUID) error {
+	if n, found, err := s.kv.Get(ctx, stepUpKey(sessionID)); err == nil && found {
+		if count, _ := strconv.Atoi(n); count >= maxCodeAttempts {
+			ttl, _ := s.kv.TTL(ctx, stepUpKey(sessionID))
+			return apperror.RateLimited(ttl)
+		}
+	}
+	return nil
+}
+
+// stepUpFailed counts a wrong second factor against the session.
+func (s *AdminAuthService) stepUpFailed(ctx context.Context, a *AdminContext, mismatch func(attemptsLeft int) *apperror.Error) error {
+	n, _ := s.kv.Incr(ctx, stepUpKey(a.Session.ID), 15*time.Minute)
+	s.recordAudit(ctx, a.User.ID, "admin.step_up_failed", nil)
+	return mismatch(maxCodeAttempts - int(n))
+}
+
+// StepUp re-verifies the second factor for sensitive actions.
+func (s *AdminAuthService) StepUp(ctx context.Context, in StepUpInput) (*AdminSessionView, error) {
 	a, ok := AdminFrom(ctx)
 	if !ok {
 		return nil, apperror.Unauthenticated("")
 	}
-	key := "adm:stepup:" + a.Session.ID.String()
-	if n, found, err := s.kv.Get(ctx, key); err == nil && found {
-		if count, _ := strconv.Atoi(n); count >= maxCodeAttempts {
-			ttl, _ := s.kv.TTL(ctx, key)
-			return nil, apperror.RateLimited(ttl)
+	if (in.Code == "") == (in.Passkey == nil) {
+		return nil, apperror.Validation(map[string]string{"code": "Enter the 6-digit code or use your passkey."})
+	}
+	if err := s.stepUpGate(ctx, a.Session.ID); err != nil {
+		return nil, err
+	}
+	mismatch := invalidCode
+	if in.Passkey != nil {
+		mismatch = invalidPasskey
+		ch, err := s.loadChallenge(ctx, in.Passkey.ChallengeID, challengeStepUp)
+		if err != nil {
+			return nil, err
+		}
+		if ch.userID != a.User.ID {
+			return nil, apperror.InvalidToken("Your sign-in attempt expired. Please sign in again.")
 		}
 	}
 	now := s.clock.Now()
-	left := 0
+	var mfa *domain.AdminMFA
 	err := s.tx.WithinTx(ctx, func(ctx context.Context) error {
-		mfa, err := s.admins.GetMFAForUpdate(ctx, a.User.ID)
-		if err != nil {
+		var err error
+		if mfa, err = s.admins.GetMFAForUpdate(ctx, a.User.ID); err != nil {
 			return err
 		}
-		secret, err := s.sealer.Open(mfa.SecretEnc, a.User.ID.String())
+		if in.Passkey != nil {
+			err = s.assertPasskey(ctx, a.User, mfa, in.Passkey.ChallengeID, in.Passkey.Credential, now)
+		} else if err = s.verifyTOTP(mfa, a.User.ID, in.Code, now); err == nil {
+			err = s.admins.SaveMFA(ctx, mfa)
+		}
 		if err != nil {
-			return err
-		}
-		step, ok := security.VerifyTOTP(secret, code, now, mfa.LastUsedStep)
-		if !ok {
-			return errInvalidSecondFactor
-		}
-		mfa.LastUsedStep = step
-		left = len(mfa.RecoveryHashes)
-		if err := s.admins.SaveMFA(ctx, mfa); err != nil {
 			return err
 		}
 		return s.admins.SetSessionMFA(ctx, a.Session.ID, now)
 	})
 	if errors.Is(err, errInvalidSecondFactor) {
-		n, _ := s.kv.Incr(ctx, key, 15*time.Minute)
-		s.recordAudit(ctx, a.User.ID, "admin.step_up_failed", nil)
-		return nil, invalidCode(maxCodeAttempts - int(n))
+		s.noteCloneSuspected(ctx, a.User.ID, err)
+		return nil, s.stepUpFailed(ctx, a, mismatch)
 	}
 	if err != nil {
 		return nil, mapRepoErr(err, "Admin")
 	}
-	_ = s.kv.Del(ctx, key)
+	_ = s.kv.Del(ctx, stepUpKey(a.Session.ID))
+	if in.Passkey != nil {
+		_ = s.kv.Del(ctx, challengeKey(in.Passkey.ChallengeID), ceremonyKey(in.Passkey.ChallengeID))
+	}
 	a.Session.MFAAt, a.Session.LastSeenAt = now, now
-	s.recordAudit(ctx, a.User.ID, "admin.step_up", nil)
-	return s.view(a.User, a.Session, left), nil
+	s.recordAudit(ctx, a.User.ID, "admin.step_up", map[string]any{"method": mfa.Method})
+	return s.view(a.User, a.Session, mfa), nil
 }
 
 // Logout revokes the current session.
@@ -689,14 +767,131 @@ func (s *AdminAuthService) RevokeAllFor(ctx context.Context, userID uuid.UUID, r
 	}
 }
 
-// ResetMFA removes an admin's second factor so they re-enrol at next
-// sign-in (used when an account stops being an admin).
+// ResetMFA removes an admin's second factor, method and passkeys so they
+// enrol again at next sign-in (used when an account stops being an admin).
 func (s *AdminAuthService) ResetMFA(ctx context.Context, userID uuid.UUID) {
-	warnErr(ctx, "admin auth: reset mfa", s.admins.DeleteMFA(ctx, userID))
+	warnErr(ctx, "admin auth: reset mfa", s.tx.WithinTx(ctx, func(ctx context.Context) error {
+		if err := s.admins.DeletePasskeys(ctx, userID); err != nil {
+			return err
+		}
+		return s.admins.DeleteMFA(ctx, userID)
+	}))
 }
 
 // HasMFA reports whether the user enrolled a second factor.
 func (s *AdminAuthService) HasMFA(ctx context.Context, userID uuid.UUID) bool {
 	_, err := s.admins.GetMFA(ctx, userID)
 	return err == nil
+}
+
+func totpSetupKey(sessionID uuid.UUID) string { return "adm:totpsetup:" + sessionID.String() }
+
+// StartTOTPSetup creates a pending authenticator secret for the signed-in
+// admin (step-up required). It only takes effect when SetMFAMethod confirms
+// the first code.
+func (s *AdminAuthService) StartTOTPSetup(ctx context.Context) (*Enrollment, error) {
+	a, ok := AdminFrom(ctx)
+	if !ok {
+		return nil, apperror.Unauthenticated("")
+	}
+	secret, err := security.NewTOTPSecret()
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	sealed, err := s.sealer.Seal(secret, a.User.ID.String())
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	if err := s.kv.Set(ctx, totpSetupKey(a.Session.ID), sealed, s.cfg.ChallengeTTL); err != nil {
+		return nil, apperror.Unavailable(err)
+	}
+	return &Enrollment{Secret: secret, OTPAuthURL: security.TOTPURI(s.cfg.Issuer, a.User.Email, secret)}, nil
+}
+
+// MFAMethodInput switches the second factor. Code is the first authenticator
+// code of a StartTOTPSetup secret and is required when switching to totp.
+type MFAMethodInput struct {
+	Method string `json:"method"`
+	Code   string `json:"code"`
+}
+
+// SetMFAMethod switches the admin's second factor (step-up required).
+// Switching to passkey needs a registered passkey and removes the TOTP
+// secret; switching to totp needs a confirmed authenticator enrolment.
+func (s *AdminAuthService) SetMFAMethod(ctx context.Context, in MFAMethodInput) (*AdminSessionView, error) {
+	a, ok := AdminFrom(ctx)
+	if !ok {
+		return nil, apperror.Unauthenticated("")
+	}
+	if in.Method != domain.MFAMethodTOTP && in.Method != domain.MFAMethodPasskey {
+		return nil, apperror.Validation(map[string]string{"method": "Choose the authenticator app or passkeys."})
+	}
+	if in.Method == domain.MFAMethodTOTP && in.Code == "" {
+		return nil, apperror.Validation(map[string]string{"code": "Enter the 6-digit code from your authenticator app."})
+	}
+	if in.Method == domain.MFAMethodTOTP {
+		if err := s.stepUpGate(ctx, a.Session.ID); err != nil {
+			return nil, err
+		}
+	}
+	var mfa *domain.AdminMFA
+	var from string
+	err := s.tx.WithinTx(ctx, func(ctx context.Context) error {
+		var err error
+		if mfa, err = s.admins.GetMFAForUpdate(ctx, a.User.ID); err != nil {
+			return err
+		}
+		from = mfa.Method
+		if from == in.Method {
+			return nil
+		}
+		if in.Method == domain.MFAMethodPasskey {
+			return s.switchToPasskey(ctx, mfa)
+		}
+		return s.switchToTOTP(ctx, a, mfa, in.Code)
+	})
+	if errors.Is(err, errInvalidSecondFactor) {
+		return nil, s.stepUpFailed(ctx, a, invalidCode)
+	}
+	if err != nil {
+		return nil, mapRepoErr(err, "Admin")
+	}
+	if from == in.Method {
+		return s.view(a.User, a.Session, mfa), nil
+	}
+	_ = s.kv.Del(ctx, totpSetupKey(a.Session.ID), stepUpKey(a.Session.ID))
+	s.recordAudit(ctx, a.User.ID, "admin.mfa_method_changed", map[string]any{"from": from, "to": in.Method})
+	return s.view(a.User, a.Session, mfa), nil
+}
+
+func (s *AdminAuthService) switchToPasskey(ctx context.Context, mfa *domain.AdminMFA) error {
+	passkeys, err := s.admins.ListPasskeys(ctx, mfa.UserID)
+	if err != nil {
+		return err
+	}
+	if len(passkeys) == 0 || len(mfa.WebAuthnUserHandle) == 0 {
+		return apperror.InvalidState("Register a passkey before switching to passkeys.")
+	}
+	mfa.Method, mfa.SecretEnc, mfa.LastUsedStep = domain.MFAMethodPasskey, "", 0
+	return s.admins.SaveMFA(ctx, mfa)
+}
+
+func (s *AdminAuthService) switchToTOTP(ctx context.Context, a *AdminContext, mfa *domain.AdminMFA, code string) error {
+	sealed, ok, err := s.kv.Get(ctx, totpSetupKey(a.Session.ID))
+	if err != nil {
+		return apperror.Unavailable(err)
+	}
+	if !ok {
+		return apperror.InvalidState("Start the authenticator setup first.")
+	}
+	secret, err := s.sealer.Open(sealed, a.User.ID.String())
+	if err != nil {
+		return err
+	}
+	step, valid := security.VerifyTOTP(secret, code, s.clock.Now(), 0)
+	if !valid {
+		return errInvalidSecondFactor
+	}
+	mfa.Method, mfa.SecretEnc, mfa.LastUsedStep = domain.MFAMethodTOTP, sealed, step
+	return s.admins.SaveMFA(ctx, mfa)
 }

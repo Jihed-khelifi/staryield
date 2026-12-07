@@ -5,12 +5,12 @@
  */
 import { expect, test } from "@playwright/test";
 
-import { CLIENT, expectNoHorizontalScroll, signIn } from "./helpers";
+import { CLIENT, expectNoHorizontalScroll, signIn, siteHeader } from "./helpers";
 
 test.describe("visitors", { tag: "@responsive" }, () => {
   test("every public Psychics link points to the home section", async ({ page }) => {
     await page.goto("/en/about");
-    const header = page.locator("header.site-header");
+    const header = siteHeader(page);
     // The mobile project hides the desktop nav behind the menu sheet.
     const desktop = await header.getByRole("navigation").getByRole("link", { name: "Psychics" }).isVisible();
     if (desktop) await expect(header.getByRole("link", { name: "Psychics" })).toHaveAttribute("href", "/en#psychics");
@@ -71,7 +71,7 @@ test.describe("visitors", { tag: "@responsive" }, () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/en/psychics/theo");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Theo");
-    const header = page.locator("header.site-header");
+    const header = siteHeader(page);
     await expect(header.getByTestId("mobile-menu-trigger")).toBeVisible();
     await expect(header.getByTestId("header-signup-compact")).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeAttached();
@@ -91,6 +91,6 @@ test.describe("signed-in customers", () => {
     await page.goto("/en/psychics");
     await expect(page.locator("article.advisor-card").first()).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/en/psychics");
-    await expect(page.locator("header.site-header").getByRole("link", { name: "Psychics" }).first()).toHaveAttribute("href", "/en/psychics");
+    await expect(siteHeader(page).getByRole("link", { name: "Psychics" }).first()).toHaveAttribute("href", "/en/psychics");
   });
 });

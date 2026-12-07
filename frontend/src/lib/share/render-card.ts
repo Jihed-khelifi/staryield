@@ -59,7 +59,7 @@ const FIGURE_MIN = 220;
 
 type Ctx = CanvasRenderingContext2D;
 
-function setSpacing(ctx: Ctx, px: number) {
+export function setSpacing(ctx: Ctx, px: number) {
   if ("letterSpacing" in ctx) (ctx as Ctx & { letterSpacing: string }).letterSpacing = `${px}px`;
 }
 
@@ -103,7 +103,7 @@ export function fitText(ctx: Ctx, value: string, font: (size: number) => string,
   }
 }
 
-function roundedRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
+export function roundedRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -412,17 +412,20 @@ function cssFamily(name: string, fallback: string): string {
   }
 }
 
-/** The page's own Cinzel and Source Serif, loaded for the characters this card uses. */
-export async function loadShareFonts(spec: ShareCardSpec): Promise<ShareFonts> {
+/** The page's own Cinzel and Source Serif (regular and italic), loaded for the characters in `sample`. */
+export async function loadFontsFor(sample: string): Promise<ShareFonts> {
   const fonts: ShareFonts = {
     display: cssFamily("--font-cinzel", "Cinzel, serif"),
     body: cssFamily("--font-source-serif", "Georgia, serif"),
   };
-  const sample = [spec.eyebrow, spec.headline, ...spec.lines, ...spec.artwork.map((art) => art.caption ?? ""), spec.badge ?? "", SHARE_DOMAIN].join(" ");
   try {
     if (document.fonts?.load) {
       await Promise.race([
-        Promise.all([document.fonts.load(`600 48px ${fonts.display}`, sample.toUpperCase() + sample), document.fonts.load(`400 40px ${fonts.body}`, sample)]),
+        Promise.all([
+          document.fonts.load(`600 48px ${fonts.display}`, sample.toUpperCase() + sample),
+          document.fonts.load(`400 40px ${fonts.body}`, sample),
+          document.fonts.load(`italic 400 40px ${fonts.body}`, sample),
+        ]),
         new Promise((resolve) => window.setTimeout(resolve, 4000)),
       ]);
     }
@@ -430,6 +433,11 @@ export async function loadShareFonts(spec: ShareCardSpec): Promise<ShareFonts> {
     // The fallback faces still draw a readable card.
   }
   return fonts;
+}
+
+/** The fonts of a calculator card, loaded for the characters this card uses. */
+export function loadShareFonts(spec: ShareCardSpec): Promise<ShareFonts> {
+  return loadFontsFor([spec.eyebrow, spec.headline, ...spec.lines, ...spec.artwork.map((art) => art.caption ?? ""), spec.badge ?? "", SHARE_DOMAIN].join(" "));
 }
 
 const browserDeps: RenderDeps = {

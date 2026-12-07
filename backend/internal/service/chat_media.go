@@ -340,9 +340,11 @@ type ClientProfileView struct {
 	Age         *int   `json:"age,omitempty"`
 	// DateOfBirth (YYYY-MM-DD) is present whenever the client's birth date
 	// is known, whatever the sharing choice.
-	DateOfBirth string       `json:"date_of_birth,omitempty"`
-	MemberSince time.Time    `json:"member_since"`
-	Astro       *ClientAstro `json:"astro,omitempty"`
+	DateOfBirth string    `json:"date_of_birth,omitempty"`
+	MemberSince time.Time `json:"member_since"`
+	// PartnerCreator: the client is an active creator partner (creator program).
+	PartnerCreator bool         `json:"partner_creator"`
+	Astro          *ClientAstro `json:"astro,omitempty"`
 	// BirthDetailsShared tells the advisor whether the client chose to share
 	// their birth city (BirthDetails, with the place, is set only then).
 	BirthDetailsShared bool                `json:"birth_details_shared"`
@@ -375,6 +377,9 @@ func (c *ChatService) ClientProfile(ctx context.Context, p reqctx.Principal, con
 	}
 	v := &ClientProfileView{ID: u.ID, Name: firstName("", u.DisplayName), Locale: u.Locale, MemberSince: u.CreatedAt}
 	v.Alias = c.aliasFor(ctx, conv.PsychicID, conv.ClientID)
+	if c.partnerLookup != nil {
+		v.PartnerCreator = c.partnerLookup(ctx, u.ID)
+	}
 	if u.Status == domain.UserDeleted {
 		v.Name = "Client"
 		return v, nil

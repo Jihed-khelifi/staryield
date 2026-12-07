@@ -167,8 +167,17 @@ type ShortLink struct {
 	ExpiresAt   *time.Time
 	Clicks      int64      `gorm:"not null"`
 	CreatedBy   *uuid.UUID `gorm:"type:uuid"`
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	// ParentID is the platform link a page link belongs to (nil on a platform
+	// link); PageKey is the PublicPages key a page link points at ("" on a
+	// platform link).
+	ParentID *uuid.UUID `gorm:"type:uuid"`
+	PageKey  string     `gorm:"not null"`
+	// CreatorID and PostSlug mark a creator-program link (/r/<slug>[/<post>]);
+	// the main link has an empty PostSlug.
+	CreatorID *uuid.UUID `gorm:"type:uuid"`
+	PostSlug  string     `gorm:"not null"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 func (ShortLink) TableName() string { return "short_links" }
@@ -206,18 +215,48 @@ type Attribution struct {
 
 func (Attribution) TableName() string { return "user_attributions" }
 
-// AdminMFA is an administrator's TOTP enrolment.
+// Admin second-factor methods: the authenticator app or passkeys.
+const (
+	MFAMethodTOTP    = "totp"
+	MFAMethodPasskey = "passkey"
+)
+
+// AdminMFA is an administrator's second-factor enrolment: the chosen method,
+// the sealed TOTP secret (empty while the method is passkey), the recovery
+// code hashes (shared by both methods) and the WebAuthn user handle.
 type AdminMFA struct {
-	UserID         uuid.UUID  `gorm:"type:uuid;primaryKey"`
-	SecretEnc      string     `gorm:"not null"`
-	LastUsedStep   int64      `gorm:"not null"`
-	RecoveryHashes StringList `gorm:"type:jsonb;not null"`
-	EnabledAt      time.Time  `gorm:"not null"`
+	UserID             uuid.UUID  `gorm:"type:uuid;primaryKey"`
+	Method             string     `gorm:"not null"`
+	WebAuthnUserHandle []byte     `gorm:"column:webauthn_user_handle"`
+	SecretEnc          string     `gorm:"not null"`
+	LastUsedStep       int64      `gorm:"not null"`
+	RecoveryHashes     StringList `gorm:"type:jsonb;not null"`
+	EnabledAt          time.Time  `gorm:"not null"`
+	CreatedAt          time.Time
+	UpdatedAt          time.Time
+}
+
+func (AdminMFA) TableName() string { return "admin_mfa" }
+
+// AdminPasskey is a WebAuthn credential registered by an administrator.
+type AdminPasskey struct {
+	ID             uuid.UUID  `gorm:"type:uuid;primaryKey"`
+	UserID         uuid.UUID  `gorm:"type:uuid;not null"`
+	CredentialID   []byte     `gorm:"not null"`
+	PublicKey      []byte     `gorm:"not null"`
+	SignCount      int64      `gorm:"not null"`
+	AAGUID         []byte     `gorm:"column:aaguid;not null"`
+	Transports     StringList `gorm:"type:jsonb;not null"`
+	AttestationFmt string     `gorm:"not null"`
+	BackupEligible bool       `gorm:"not null"`
+	BackupState    bool       `gorm:"not null"`
+	Name           string     `gorm:"not null"`
+	LastUsedAt     *time.Time
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 }
 
-func (AdminMFA) TableName() string { return "admin_mfa" }
+func (AdminPasskey) TableName() string { return "admin_passkeys" }
 
 // AdminSession is a server-side admin console session.
 type AdminSession struct {

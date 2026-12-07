@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-11-25",
-    "effective": "2026-11-25",
-    "lastUpdated": "2026-11-25",
+    "version": "2026-12-06",
+    "effective": "2026-12-06",
+    "lastUpdated": "2026-12-06",
     "badge": "STARYIELD SYSTEM AGREEMENT",
     "title": "Terms of Use"
   },
@@ -713,6 +713,84 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "While your Account is disabled or its closure is pending, your invite link does not work and no minutes are added. When the closure becomes final ([Section 3.6](#account-deletion)), your invite code and the record of the friends you invited are deleted, rewards not yet added are forfeited, and the free minutes in your Account are lost, like unused Credits. If an invited friend’s Account is closed for good before they qualify, their invite no longer counts."
+        },
+        {
+          "type": "h3",
+          "id": "creator-links-and-codes",
+          "n": "4.21",
+          "title": "Creator Links and Codes"
+        },
+        {
+          "type": "p",
+          "text": "Independent creators, for example people who publish on social media, can promote Staryield with a personal link or a personal code. This section explains what a creator’s link or code means for you as a client. Creators are independent third parties and are not employees or representatives of the Company ([Section 5.5](#creators-and-sponsored-content)). The rules that apply to creators themselves are in our [Creator Program Agreement](/creator-agreement)."
+        },
+        {
+          "type": "h4",
+          "id": "creator-how-linked",
+          "n": "4.21.1",
+          "title": "How Your Account Is Linked to a Creator"
+        },
+        {
+          "type": "p",
+          "text": "If you open a creator’s link, we remember in your browser, for 30 days, which creator it was; if you open another creator’s link, the last one replaces it ([Privacy Policy, Section 2.23](/privacy#creator-program)). If you then create an Account, it is linked to that creator. If you enter a creator code when you sign up, or before your first purchase of Credits, the code takes priority over a link. An Account is linked to one creator, once, and the link cannot be changed afterwards."
+        },
+        {
+          "type": "p",
+          "text": "The link only records who introduced you. It does not change the price of Credits, your Credits, your free minutes (except for the bonus in [Section 4.21.2](#creator-bonus-minutes)) or how we treat you. The creator is paid a commission by Staryield on your purchases of Credits for a limited time, not by you, and sees only totals, never your name, email address, readings or purchases."
+        },
+        {
+          "type": "h4",
+          "id": "creator-bonus-minutes",
+          "n": "4.21.2",
+          "title": "Bonus Minutes from a Creator Code"
+        },
+        {
+          "type": "p",
+          "text": "When you use a creator’s code, we may add bonus free chat minutes to your Account once, when your Account is linked to the creator, in addition to the standard welcome offer ([Section 6.1.4](#free-trials-and-promotional-offers)). Staryield sets the number of bonus minutes, may change it at any time (a change applies only to codes used afterwards) and shows it where you enter the code; it is currently 5 minutes. Bonus minutes are promotional free minutes: they are used in the same way as, and before, any Credits in your Balance, they have no cash value, and they cannot be sold, transferred, exchanged for money or Credits, or refunded (see our [Refund Policy](/refund-policy#refund-creator-minutes)). Opening a creator’s link without entering a code does not give you bonus minutes."
+        },
+        {
+          "type": "h4",
+          "id": "creator-code-rules",
+          "n": "4.21.3",
+          "title": "One Code per Account, and When It Can Be Added"
+        },
+        {
+          "type": "p",
+          "text": "You can use one creator code per Account. You can enter it when you sign up. If you already have an Account, you can enter it only before your first purchase of Credits: once you have bought Credits, or once your Account is linked to a creator, a code cannot be added or changed. A code cannot be used on a creator’s own Account, or on an Account that we reasonably believe belongs to the creator or is operated from the creator’s own devices, network or email domain."
+        },
+        {
+          "type": "h4",
+          "id": "creator-abuse",
+          "n": "4.21.4",
+          "title": "Abuse, and Our Right to Withhold or Void Bonuses"
+        },
+        {
+          "type": "p",
+          "text": "You may not obtain bonus minutes through a creator’s link or code by inviting yourself, using your own or a friend’s code on accounts you control, creating several or fake accounts, using automated tools, buying or selling codes, posting codes on coupon, deal or voucher websites, or paying or rewarding people to sign up. To protect the program we check sign-ups automatically ([Privacy Policy, Section 2.23](/privacy#creator-program)); a sign-up that looks suspicious may be held for review by our team."
+        },
+        {
+          "type": "p",
+          "text": "We may refuse, withhold, void or remove bonus minutes, including minutes already added, that we reasonably believe were obtained in breach of these Terms, and we may suspend or close the Accounts concerned ([Section 3.4](#account-suspension-or-termination)); the bonus minutes of an Account closed for abuse are forfeited. If you think a decision is wrong, contact our [Support center](/contact)."
+        },
+        {
+          "type": "h4",
+          "id": "creator-partner-readings",
+          "n": "4.21.5",
+          "title": "Partner Readings"
+        },
+        {
+          "type": "p",
+          "text": "From time to time we give creators complimentary reading time with selected advisors, booked in advance (“partner readings”), so that they can try the Service. A partner reading is not a purchase: it is not offered to other clients, cannot be bought, and gives no one a right to a particular advisor, time or number of minutes. Staryield, not the creator, pays the advisor for it at the advisor’s normal rate ([Section 6.4](#advisor-earnings-and-withdrawals)). Like every reading, it is for entertainment purposes only, and it does not make the creator an endorsement by Staryield or by the advisor."
+        },
+        {
+          "type": "h4",
+          "id": "creator-changes",
+          "n": "4.21.6",
+          "title": "Changes and Withdrawal of Links and Codes"
+        },
+        {
+          "type": "p",
+          "text": "We may change, pause, withdraw or deactivate creator links, codes and bonuses at any time, for example when a code is abused or a creator leaves the program. A change applies to sign-ups after it; it does not take back bonus minutes already added, except as set out in [Section 4.21.4](#creator-abuse). If you take part as a creator yourself, the [Creator Program Agreement](/creator-agreement) also applies to you."
         }
       ]
     },
@@ -768,6 +846,24 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "If you encounter harmful, misleading, or offensive third-party content while using the Service, you may report it to the Company. However, the Company is not obligated to investigate, remove, or take action against third-party content unless required by law. You can also use “Report an issue” in the chatroom to report a problem with the conversation on screen; our support team reviews these reports as described in our [Privacy Policy](/privacy#support-requests)."
+        },
+        {
+          "type": "h3",
+          "id": "creators-and-sponsored-content",
+          "n": "5.5",
+          "title": "Creators and Sponsored Content"
+        },
+        {
+          "type": "p",
+          "text": "Creators who promote Staryield with a link or a code are independent third parties. They are not employees, agents, advisors or representatives of the Company and cannot speak for us or bind us. Staryield pays them a commission on purchases of Credits made by people who joined through them, and may give them complimentary reading time; they must disclose this clearly when they promote us."
+        },
+        {
+          "type": "p",
+          "text": "What a creator says, shows or posts, including posts, videos, stories, testimonials, ratings and any statement about readings, advisors, prices or offers, is the creator’s own. We do not make or approve it unless we say so ourselves, and it is Third-Party Materials under this Section 5. The offers and prices that apply to you are only those shown on the Service and in these Terms; if a creator’s post differs, these Terms prevail. Whatever a creator says, readings remain for entertainment purposes only ([Section 2.1](#entertainment-purposes-no-legal-health-financial-or-other-professional-advice))."
+        },
+        {
+          "type": "p",
+          "text": "If a creator’s post misleads you or does not say that it is a partnership with us, please tell us through our [Support center](/contact)."
         }
       ]
     },
@@ -877,6 +973,10 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
+          "text": "Free minutes from a creator code. Bonus minutes added with a creator’s code ([Section 4.21.2](#creator-bonus-minutes)) are added to your free minutes and follow the same rules of use: they are used before any Credits, have no cash value, and cannot be transferred, exchanged or refunded."
+        },
+        {
+          "type": "p",
           "text": "One welcome offer per person. Introductory free minutes are limited to one Account per person. Creating additional Accounts to receive them again is not allowed and is a breach of these Terms ([Section 3.4](#account-suspension-or-termination))."
         },
         {
@@ -962,6 +1062,14 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Readings on hold. When a client’s free minutes or Credits run out during a live reading and the reading is put on hold (see [Section 6.1.4](#free-trials-and-promotional-offers)), you earn nothing for the time on hold. If the client continues the reading, the next minute is billed normally and you earn your agreed share of it as usual. If the client later reveals your hidden replies, you earn your agreed share of one minute at your list rate for that reading. If the client does neither, you earn nothing for that time."
+        },
+        {
+          "type": "p",
+          "text": "Platform commission and your share. Your share of the revenue of a reading is what remains after the platform commission that Staryield and you agree individually; it is not the same percentage for every advisor. The commission that applies to you is shown in your account. A change to it applies from the date shown in your account and does not affect readings that were already completed."
+        },
+        {
+          "type": "p",
+          "text": "Partner readings. When a creator has booked a partner reading with you ([Section 4.21.5](#creator-partner-readings)), Staryield pays for it, not the creator, at your normal per-minute rate, as for any other reading, and the earnings are recorded in the same way. You will be told the creator’s first name and the time of the booking only."
         }
       ]
     },
@@ -1032,6 +1140,7 @@ const content: LegalDocumentContent = {
             "Sending unsolicited commercial emails or engaging in spam-related activities.",
             "Engaging in any activity that may harm, tarnish, or damage the reputation of the Company or the Service.",
             "Using the Service in violation of any applicable laws or regulations.",
+            "Misusing promotional offers and creator codes: inviting yourself, creating several or fake accounts to receive an offer more than once, or buying, selling or posting codes on coupon sites (see [Section 4.21](#creator-links-and-codes)).",
             "Attempting any of the above or otherwise infringing these Terms or other applicable policies and rules, including our [Advisor Integrity Standards](/standards)."
           ]
         },
