@@ -132,7 +132,7 @@ export function CompatibilityCalculator({ current, id }: { current?: string; id:
     const [you, them] = settled.map((outcome) => (outcome as PromiseFulfilledResult<SunSignResult>).value);
     const [signA, signB] = [toSign(you.sun_sign), toSign(them.sun_sign)];
     if (!signA || !signB) {
-      applyApiError(form, new ApiError({ code: "client_error", message: "Unexpected sun sign." }), { text });
+      applyApiError(form, new ApiError({ code: "client_error", message: "Something went wrong on our side. Please try again." }), { text });
       track("error_displayed", { code: "client_error", area: "compatibility" });
       return;
     }

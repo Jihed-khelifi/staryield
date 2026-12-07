@@ -151,11 +151,13 @@ test.describe("portal", () => {
 });
 
 test.describe("creator code", () => {
-  /** Sign-up is two steps: the e-mail, then the password step that carries the creator code field. */
+  /** Sign-up is two steps: the e-mail (with the terms), then the password step that carries the creator code field. */
   async function passwordStep(page: Page, email = `e2e+code-${Date.now()}@staryield.test`) {
     await page.goto("/en/signup");
-    await page.getByTestId("signup-email-form").locator("input[name=email]").fill(email);
-    await page.getByTestId("signup-email-form").locator("button[type=submit]").click();
+    const form = page.getByTestId("signup-email-form");
+    await form.locator("input[name=email]").fill(email);
+    await form.getByRole("checkbox", { name: /agree to the Terms of Service/ }).check();
+    await form.locator("button[type=submit]").click();
     await page.waitForURL(/\/en\/signup\/password/);
   }
 

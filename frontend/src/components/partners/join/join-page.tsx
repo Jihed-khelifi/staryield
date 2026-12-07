@@ -102,10 +102,17 @@ function AcceptStep({ invite, token }: { invite: CreatorInvitePreview; token: st
 }
 
 /** What to say for an invitation that cannot be accepted. */
-function InviteProblem({ status }: { status: Exclude<CreatorInvitePreview["status"], "valid" | "sign_in_required"> }) {
+/** API errors of the invitation lookup that are a problem with the link itself (anything else offers a retry). */
+const INVITE_ERRORS: Partial<Record<string, InviteProblemKind>> = { invite_expired: "expired", invalid_token: "unknown", not_found: "unknown" };
+
+/** Why an invitation cannot be accepted: an API status, or `unknown` for a link the API does not know (replaced or withdrawn). */
+type InviteProblemKind = Exclude<CreatorInvitePreview["status"], "valid" | "sign_in_required"> | "unknown";
+
+function InviteProblem({ status }: { status: InviteProblemKind }) {
   const { text, locale } = useI18n();
   const copy = {
     expired: { title: "This invitation has expired", body: "Invitations are valid for a limited time. Write to us and we will send a new one." },
+    unknown: { title: "This invitation link is no longer valid", body: "A newer invitation may have replaced it, or it was withdrawn. Write to us and we will send a new one." },
     used: { title: "This invitation was already used", body: "If it was you, sign in to open your partner portal." },
     email_mismatch: { title: "This invitation is for another email address", body: "Sign in with the email address the invitation was sent to, or write to us to change it." },
   }[status];
@@ -162,7 +169,8 @@ function JoinCard() {
       </Notice>
     );
   } else if (invite.error && !data) {
-    body = toApiError(invite.error).code === "invite_expired" || toApiError(invite.error).code === "invalid_token" ? <InviteProblem status="expired" /> : <ErrorState error={invite.error} onRetry={invite.reload} />;
+    const problem = INVITE_ERRORS[toApiError(invite.error).code];
+    body = problem ? <InviteProblem status={problem} /> : <ErrorState error={invite.error} onRetry={invite.reload} />;
   } else if (!data || status === "loading") {
     body = <InviteLoading />;
   } else if (data.status === "expired" || data.status === "used" || data.status === "email_mismatch") {

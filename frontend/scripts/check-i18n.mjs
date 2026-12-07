@@ -101,6 +101,19 @@ const files = (dir) =>
   );
 const known = new Set(Object.keys(copies.en).map((key) => key.toLowerCase()));
 let checked = 0;
+/** Whether the file calls text() with anything but a string literal or a conditional between literals. */
+function hasIndirectText(source) {
+  let found = false;
+  const literal = (node) =>
+    ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || (ts.isConditionalExpression(node) && literal(node.whenTrue) && literal(node.whenFalse));
+  const visit = (node) => {
+    if (found) return;
+    if (ts.isCallExpression(node) && node.expression.getText(source) === "text" && node.arguments[0] && !literal(node.arguments[0])) found = true;
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
 for (const file of files(new URL("../src", import.meta.url).pathname).filter(
   // Unit tests use synthetic dictionaries; only app source is checked.
   (file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file),
@@ -144,6 +157,21 @@ for (const file of files(new URL("../src", import.meta.url).pathname).filter(
     ts.forEachChild(node, visit);
   }
   visit(source);
+  // Copy that reaches text() through a variable (`text(item.label)`, `text(LABELS[status])`) is not a literal argument.
+  // In files that translate such values, the literals they come from are display copy too: the label, title, body and
+  // description fields of object literals, and the values of `Record<…, string>` maps (not route, class or style maps).
+  if (hasIndirectText(source)) {
+    const copyField = new Set(["label", "title", "body", "description"]);
+    const indirect = (node) => {
+      if (ts.isPropertyAssignment(node) && copyField.has(node.name.getText(source))) checkCopy(node.initializer);
+      if (ts.isVariableDeclaration(node) && node.type && /^Record<.*,\s*string>$/s.test(node.type.getText(source)) &&
+        !/(ROUTE|PATH|HREF|URL|CLASS|SIZE|ICON|COLOR|STYLE)S?$/i.test(node.name.getText(source)) && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
+        for (const property of node.initializer.properties) if (ts.isPropertyAssignment(property)) checkCopy(property.initializer);
+      }
+      ts.forEachChild(node, indirect);
+    };
+    indirect(source);
+  }
 }
 console.log(
   `i18n checks passed: ${Object.keys(copies.en).length} strings per locale, ${checked} display-copy references, route preservation, and interpolation.`,

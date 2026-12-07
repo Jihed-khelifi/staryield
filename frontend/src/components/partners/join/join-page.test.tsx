@@ -100,4 +100,24 @@ describe("JoinPage", () => {
     expect((screen.getByTestId("invite-accept") as HTMLButtonElement).disabled).toBe(false);
     expect(mocks.replace).not.toHaveBeenCalled();
   });
+
+  it("says a used link was used, and an unknown one is no longer valid, with a way to ask for a new one", async () => {
+    mocks.api.invite.mockResolvedValue(invite({ status: "used" }));
+    renderWithI18n(<JoinPage />);
+    expect((await screen.findByTestId("invite-used")).textContent).toContain("already used");
+    cleanup();
+
+    mocks.api.invite.mockRejectedValue(new ApiError({ status: 404, code: "not_found", message: "Invitation not found." }));
+    renderWithI18n(<JoinPage />);
+    const unknown = await screen.findByTestId("invite-unknown");
+    expect(unknown.textContent).toContain("no longer valid");
+    expect(unknown.querySelector("a[href^='mailto:']")).toBeTruthy();
+  });
+
+  it("offers a retry when the lookup itself failed", async () => {
+    mocks.api.invite.mockRejectedValue(new ApiError({ status: 503, code: "unavailable", message: "down" }));
+    renderWithI18n(<JoinPage />);
+    expect(await screen.findByRole("button", { name: /try again/i })).toBeTruthy();
+    expect(screen.queryByTestId("invite-unknown")).toBeNull();
+  });
 });
