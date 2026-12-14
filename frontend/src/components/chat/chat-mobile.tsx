@@ -1,14 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { FiBookmark, FiUser } from "react-icons/fi";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import type { Participant, Wallet } from "@/lib/api/types";
 import { useSession } from "@/lib/auth/session-provider";
 import { useClientName } from "@/lib/chat/client-alias-provider";
-import { MOBILE_NAV_LINKS, isMobileNavActive } from "@/components/layout/site-header";
+import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { UserAvatar } from "@/components/layout/user-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { AvailabilityMenu, WalletPill } from "@/components/psychic/header-actions";
@@ -218,21 +216,5 @@ export function SwitcherHeader({
  * header menu).
  */
 export function SwitcherQuickLinks({ onNavigate }: { onNavigate?: () => void }) {
-  const { text, locale } = useI18n();
-  const path = usePathname();
-  return (
-    <nav className="chat-quick-links" aria-label={text("Main navigation")} data-testid="chat-quick-links">
-      {MOBILE_NAV_LINKS.map(({ label, href, icon: Icon }) => (
-        <Link
-          key={label}
-          href={`/${locale}${href}`}
-          onClick={onNavigate}
-          aria-current={isMobileNavActive(path, locale, label, href) ? "page" : undefined}
-        >
-          <Icon size={16} strokeWidth={1.5} aria-hidden />
-          <span>{text(label)}</span>
-        </Link>
-      ))}
-    </nav>
-  );
+  return <MobileNavigation compact onNavigate={onNavigate} />;
 }

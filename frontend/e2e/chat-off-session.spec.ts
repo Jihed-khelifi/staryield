@@ -118,8 +118,8 @@ test.describe.serial("messages outside a live chat", () => {
     await expect(clientBox).toBeEnabled();
     await expect(psychicBox).toBeEnabled();
     await expect(client.getByTestId("composer-reason")).toHaveCount(0);
-    await expect(client.getByTestId("composer-note")).toContainText(/Outside a live chat: free · (\d+ of \d+ left today|unlimited during free mode)/);
-    await expect(psychic.getByTestId("composer-note")).toContainText(/Outside a live chat: not billed · (\d+ of \d+ left today|unlimited during free mode)/);
+    await expect(client.getByTestId("composer-note")).toContainText(/Outside a live chat: free · (\d+ of \d+ left today|Unlimited during free mode)/);
+    await expect(psychic.getByTestId("composer-note")).toContainText(/Outside a live chat: not billed · (\d+ of \d+ left today|Unlimited during free mode)/);
 
     await send(client, `after-${RUN}`);
     await expect(message(psychic, `after-${RUN}`)).toBeVisible();

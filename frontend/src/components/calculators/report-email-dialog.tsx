@@ -204,7 +204,7 @@ function ReportEmailBody({
               inputMode="email"
               placeholder={text("example@email.com")}
               maxLength={254}
-              className="bg-white"
+              className="bg-theme-surface"
               data-testid="report-email-input"
             />
           )}
@@ -293,7 +293,7 @@ function ReportEmailBody({
         <Button type="button" variant="ghost" className="-mt-1 h-10 w-full" onClick={onClose} data-testid="report-email-dismiss">
           {text("No thanks")}
         </Button>
-        <p className="text-center text-xs font-light text-[var(--muted-ink)]">
+        <p className="text-center text-xs font-light text-[var(--sy-theme-text-muted)]">
           {text(
             "We use your e-mail address to send this report and, only if the box above is ticked, to send you news and offers. We keep your birth details only until the report is sent.",
           )}{" "}

@@ -56,7 +56,7 @@ export function LegalDocument({
         </p>
         <h1
           id="legal-title"
-          className="font-display text-[34px] leading-[1.15] text-[#1a1612] md:text-[48px]"
+          className="font-display text-[34px] leading-[1.15] text-theme-text md:text-[48px]"
         >
           {meta.title}
         </h1>
@@ -71,7 +71,7 @@ export function LegalDocument({
       <div className="w-full px-3 pb-20 sm:px-6 md:px-10">
         <article
           aria-labelledby="legal-title"
-          className="relative mx-auto w-full max-w-243.5 rounded-[12px] border border-gold px-5 py-10 font-serif text-[15px] leading-[1.7] text-[#2d241e] shadow-[0_12px_16px_rgba(0,0,0,0.04)] sm:px-10 md:px-16 md:py-18 print:border-0 print:px-0 print:shadow-none"
+          className="relative mx-auto w-full max-w-243.5 rounded-[12px] border border-gold px-5 py-10 font-serif text-[15px] leading-[1.7] text-theme-text shadow-[0_12px_16px_rgba(0,0,0,0.04)] sm:px-10 md:px-16 md:py-18 print:border-0 print:px-0 print:shadow-none"
         >
           <div
             aria-hidden
@@ -121,7 +121,7 @@ export function LegalDocument({
                             <li key={sub.id}>
                               <a
                                 href={`#${sub.id}`}
-                                className="text-[#3d332a] underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]"
+                                className="text-theme-text underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]"
                               >
                                 {`${headingNumber(sub.n)}${sub.title}`}
                               </a>
@@ -142,7 +142,7 @@ export function LegalDocument({
               >
                 <h2
                   id={section.id}
-                  className="mb-3 scroll-mt-28 font-display text-[18px] leading-snug text-[#1a1612] md:text-[20px]"
+                  className="mb-3 scroll-mt-28 font-display text-[18px] leading-snug text-theme-text md:text-[20px]"
                 >
                   {`${section.n}. ${section.title}`}
                 </h2>
@@ -155,7 +155,7 @@ export function LegalDocument({
               {dates}
               <a
                 href="#toc"
-                className="self-start text-[14px] font-semibold text-[#6b4f1d] underline decoration-[#c29a3d] underline-offset-2 print:hidden"
+                className="self-start text-[14px] font-semibold text-theme-accent-strong underline decoration-[#c29a3d] underline-offset-2 print:hidden"
               >
                 {labels.backToTop}
               </a>

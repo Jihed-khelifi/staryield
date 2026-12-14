@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 
@@ -87,6 +86,25 @@ describe("readDirectoryPage", () => {
 });
 
 describe("PsychicsBrowse", () => {
+  it("resets pagination, combines server filters and clears an empty result", async () => {
+    window.history.replaceState(null, "", "/en/psychics?page=2");
+    browse.mockResolvedValueOnce(page(2, [advisor("ada")], 15))
+      .mockResolvedValueOnce(page(1, [advisor("bea")], 15))
+      .mockResolvedValueOnce(page(1, [], 0))
+      .mockResolvedValue(page(1, [advisor("ada")], 15));
+    renderWithI18n(<PsychicsBrowse />);
+    await screen.findByRole("heading", { name: /Ada/ });
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort advisors" }), { target: { value: "price" } });
+    await screen.findByRole("heading", { name: /Bea/ });
+    expect(browse.mock.calls[1][0]).toEqual({ page: 1, page_size: DIRECTORY_PAGE_SIZE, sort: "price" });
+    fireEvent.click(screen.getByRole("switch", { name: "Online now" }));
+    const clear = await screen.findByRole("button", { name: "Clear filters" });
+    expect(browse.mock.calls[2][0]).toMatchObject({ status: "online", sort: "price" });
+    fireEvent.click(clear);
+    await screen.findByRole("heading", { name: /Ada/ });
+    expect(browse.mock.calls[3][0]).toEqual({ page: 1, page_size: DIRECTORY_PAGE_SIZE });
+  });
+
   it("opens the page from the address bar and renders cards with a pager", async () => {
     window.history.replaceState(null, "", "/en/psychics?page=2");
     browse.mockResolvedValue(page(2, [advisor("ada"), advisor("bea", "online")], 14));
@@ -185,22 +203,20 @@ describe("PsychicsBrowse", () => {
     await waitFor(() => expect(button.disabled).toBe(false));
     fireEvent.click(button);
     await waitFor(() => expect(bea.getAttribute("data-status")).toBe("online"));
-    expect(bea.querySelector(".status-pill")?.textContent).toBe("● Online");
+    expect(bea.querySelector(".status-pill")?.textContent).toBe("Online");
     expect(bea.querySelector(".advisor-status-dot")?.className).toContain("status-dot online");
     expect(bea.querySelector("[data-testid=book-button]")?.getAttribute("data-action")).toBe("chat");
     // Online first: the card moved up.
     expect(screen.getAllByRole("heading", { level: 2 })[0].textContent).toContain("Bea");
   });
 
-  it("lets the desktop card grow to hold the book button instead of cutting it off (globals.css)", () => {
-    const css = readFileSync(`${process.cwd()}/src/app/globals.css`, "utf8");
-    const card = css.match(/\n\.advisor-card \{([^}]*)\}/)?.[1] ?? "";
-    expect(card).toMatch(/overflow: hidden;/);
-    // A minimum, never a fixed height, so the button under the profile bar stays inside the card.
-    expect(card).toMatch(/min-height: 498px;/);
-    expect(card).not.toMatch(/(^|[^-])height:/);
-    expect(css).toMatch(/\n\.advisor-profile-link \{[^}]*margin: auto -16px 0 -17px;/);
-    expect(css).toMatch(/\n\.advisor-card-book \{\s*margin: 12px 0 20px;\s*\}/);
+  it("shows totals across pages and omits an average for unreviewed results", async () => {
+    browse.mockResolvedValue({ ...page(1, [advisor("ada")], 20), summary: { online: 7, average_rating: 0, readings: 1250 } });
+    renderWithI18n(<PsychicsBrowse />);
+    await screen.findByRole("heading", { name: /Ada/ });
+    expect(screen.getByText("20 advisors · 7 online now")).toBeTruthy();
+    expect(screen.getByText("1,250 readings across their careers")).toBeTruthy();
+    expect(screen.queryByText(/average rating/)).toBeNull();
   });
 
   it("applies live status changes to the cards on screen", async () => {
@@ -209,14 +225,14 @@ describe("PsychicsBrowse", () => {
     browse.mockImplementation(async () => page(1, [...server].map(([slug, st]) => advisor(slug, st)), 2));
     renderWithI18n(<PsychicsBrowse />);
     await screen.findByRole("heading", { name: /Ada/ });
-    expect(screen.queryByText("● Online")).toBeNull();
+    expect(screen.queryByText("Online")).toBeNull();
     server.set("bea", "online");
     act(() => statusHandler({ slug: "bea", status: "online" }));
-    await waitFor(() => expect(screen.getAllByText("● Online")).toHaveLength(1));
-    expect(screen.getAllByText("● Offline")).toHaveLength(1);
+    await waitFor(() => expect(screen.getAllByText("Online")).toHaveLength(1));
+    expect(screen.getAllByText("Offline")).toHaveLength(1);
   });
 
-  const names = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.split(",")[0]);
+  const names = () => screen.getAllByRole("article").map((card) => within(card).getByRole("heading", { level: 2 })).map((h) => h.textContent?.split(",")[0]);
 
   it("re-sorts the cards by status tier when a status changes, keeping the server order inside a tier", async () => {
     // A server that answers with its own state, ordered like the API

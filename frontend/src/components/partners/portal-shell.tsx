@@ -18,7 +18,6 @@ import { CreatorPortalProvider, useCreatorPortal } from "@/lib/creators/portal-p
 import { navPath, PORTAL_NAV, partnersPath, type PortalNavId } from "@/lib/creators/routes";
 import { useSession } from "@/lib/auth/session-provider";
 import { loginUrl } from "@/lib/navigation";
-import { useVisualViewport } from "@/lib/use-visual-viewport";
 import { cn } from "@/lib/utils";
 import { ErrorState } from "@/components/feedback/error-state";
 import { CreatorHeader, CreatorPayoutPill, HeaderAvatar, type CreatorNavItem } from "@/components/layout/header/creator-header";
@@ -40,7 +39,7 @@ function PortalFrame({ children, tabs, account }: { children: React.ReactNode; t
   const { text, locale } = useI18n();
   const items: CreatorNavItem[] = PORTAL_NAV.map((id) => ({ id, label: text(NAV_LABELS[id]), href: navPath(locale, id) }));
   return (
-    <div className="flex min-h-dvh flex-col bg-theme-bg" data-testid="partner-portal">
+    <div className="flex min-h-dvh flex-col wellness-bg" data-testid="partner-portal">
       <CreatorHeader items={items} homeHref={partnersPath(locale)} account={account} phoneNav="none" />
       <main
         id="partner-main"
@@ -179,7 +178,6 @@ export function PortalShell({ children, tabs = true }: { children: React.ReactNo
   const { locale } = useI18n();
   const router = useRouter();
   const { status, user } = useSession();
-  useVisualViewport();
 
   React.useEffect(() => {
     if (status === "anonymous") router.replace(loginUrl(locale));

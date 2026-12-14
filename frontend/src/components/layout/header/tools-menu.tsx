@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 
 import { TOOLS_FOOTER, TOOLS_GROUPS, TOOLS_PROMO, type ToolItem, type ToolSubLink } from "@/config/navigation";
 import { useI18n } from "@/i18n/i18n-provider";
+import { useSignupFreeMinutes } from "@/lib/site-config/site-config-provider";
 import { useSession } from "@/lib/auth/session-provider";
 import { cn } from "@/lib/utils";
 import { targetHref } from "@/components/layout/header/nav-href";
@@ -28,9 +29,16 @@ function useToolsHref() {
   return React.useCallback((target: Parameters<typeof targetHref>[0]) => targetHref(target, locale, signedIn), [locale, signedIn]);
 }
 
+function useOfferMinutes() {
+  const { status } = useSession();
+  const minutes = useSignupFreeMinutes();
+  return status === "anonymous" ? minutes : 0;
+}
+
 function SubLinks({ links, onNavigate }: { links: readonly ToolSubLink[]; onNavigate?: () => void }) {
   const { text } = useI18n();
   const href = useToolsHref();
+  const minutes = useOfferMinutes();
   const live = links.flatMap((link) => {
     const to = href(link.target);
     return to ? [{ link, to }] : [];
@@ -42,7 +50,7 @@ function SubLinks({ links, onNavigate }: { links: readonly ToolSubLink[]; onNavi
         <li key={link.id}>
           <Link href={to} onClick={onNavigate} className={cn("flex items-center gap-2 rounded-sm text-[15px] text-theme-text hover:underline", FOCUS)}>
             {text(link.label)}
-            {link.badge ? <span className="rounded-full bg-theme-amber px-2 py-0.5 text-[11px] font-medium text-theme-on-accent">{text(link.badge)}</span> : null}
+            {link.badge && minutes > 0 ? <span className="rounded-full bg-theme-amber px-2 py-0.5 text-[11px] font-medium text-theme-on-accent">{text(link.badge, { value0: minutes })}</span> : null}
           </Link>
         </li>
       ))}
@@ -86,6 +94,7 @@ function Item({ item, compact, onNavigate }: { item: ToolItem; compact: boolean;
 export function ToolsMenuPanel({ layout, onNavigate }: PanelProps) {
   const { text } = useI18n();
   const href = useToolsHref();
+  const minutes = useOfferMinutes();
   const promoHref = href(TOOLS_PROMO.target);
   const allToolsHref = href(TOOLS_FOOTER.allToolsTarget);
   const stacked = layout === "stacked";
@@ -107,7 +116,7 @@ export function ToolsMenuPanel({ layout, onNavigate }: PanelProps) {
         {!stacked && promoHref ? (
           <aside aria-label={text(TOOLS_PROMO.kicker)} className="flex flex-col gap-2.5 self-start rounded-[6px] bg-theme-band p-5 text-theme-on-band">
             <p className="font-display text-[11px] tracking-[1.2px]">{text(TOOLS_PROMO.kicker)}</p>
-            <p className="text-[22px] leading-[1.2]">{text(TOOLS_PROMO.title)}</p>
+            <p className="text-[22px] leading-[1.2]">{minutes > 0 ? text(TOOLS_PROMO.title, { value0: minutes }) : text("Our Advisors")}</p>
             <p className="text-sm leading-[1.4] font-light">{text(TOOLS_PROMO.body)}</p>
             <Button asChild variant="primary" size="s" className="w-full">
               <Link href={promoHref} onClick={onNavigate}>

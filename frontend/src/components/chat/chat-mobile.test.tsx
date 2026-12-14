@@ -9,19 +9,6 @@ import type { Dictionary } from "@/i18n/types";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/en/chatroom", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("@/components/layout/site-header", async () => {
-  const { Sun, Sparkles, MessageCircle, UserRound } = await import("lucide-react");
-  return {
-    MOBILE_NAV_LINKS: [
-      { label: "Today", href: "/profile", icon: Sun },
-      { label: "Psychics", href: "/psychics", icon: Sparkles },
-      { label: "Chat", href: "/chatroom", icon: MessageCircle },
-      { label: "Profile", href: "/profile/chart", icon: UserRound },
-    ],
-    isMobileNavActive: (path: string, locale: string, _l: string, href: string) => path === `/${locale}${href}`,
-  };
-});
-
 const session = vi.hoisted(() => ({ current: { user: { id: "u1", display_name: "Jo", profile: { nickname: "Jo" } }, wallet: { balance: 1234 } } as Record<string, unknown> }));
 vi.mock("@/lib/auth/session-provider", () => ({ useSession: () => session.current }));
 vi.mock("@/components/layout/user-menu", () => ({ UserAvatar: () => <span data-testid="avatar" /> }));
@@ -49,13 +36,13 @@ const wrap = (node: React.ReactNode) => <I18nProvider locale="en" dictionary={di
 afterEach(() => cleanup());
 
 describe("SwitcherQuickLinks", () => {
-  it("lists the former bottom-bar destinations and marks the current one", () => {
+  it("lists the client bottom-bar destinations and marks the current one", () => {
     const onNavigate = vi.fn();
     render(wrap(<SwitcherQuickLinks onNavigate={onNavigate} />));
     const links = screen.getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Today", "Psychics", "Chat", "Profile"]);
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/en/profile", "/en/psychics", "/en/chatroom", "/en/profile/chart"]);
-    expect(screen.getByRole("link", { name: "Chat" }).getAttribute("aria-current")).toBe("page");
+    expect(links.map((l) => l.textContent)).toEqual(["Today", "Advisors", "Chats", "My chart", "Me"]);
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/en/profile", "/en/psychics", "/en/chatroom", "/en/profile/chart", "/en/profile/settings"]);
+    expect(screen.getByRole("link", { name: "Chats" }).getAttribute("aria-current")).toBe("page");
     fireEvent.click(links[0]);
     expect(onNavigate).toHaveBeenCalled();
   });

@@ -52,8 +52,8 @@ describe("PreferencesMenu", () => {
     await u.click(screen.getByTestId("preferences-trigger"));
     const group = await screen.findByRole("radiogroup", { name: "Appearance" });
     expect(group).toBeTruthy();
-    expect(screen.getByRole("radio", { name: "light" }).getAttribute("aria-checked")).toBe("true");
-    await u.click(screen.getByRole("radio", { name: "dark" }));
+    expect(screen.getByRole("radio", { name: "Light" }).getAttribute("aria-checked")).toBe("true");
+    await u.click(screen.getByRole("radio", { name: "Dark" }));
     expect(onChange).toHaveBeenCalledWith("dark");
   });
 });

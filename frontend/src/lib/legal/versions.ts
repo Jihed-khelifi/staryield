@@ -6,12 +6,10 @@
  * fails as soon as a document's `meta.version` changes without it.
  */
 export const LEGAL_VERSIONS = {
-  // creator program (2026-12-06): creator links and codes (Terms 4.21, 5.5, 6.1.4, 6.4, 7.2), the creator program
-  // and the `sy_cr` cookie (Privacy 2.23, 3, 4, 8, 9.4, 11), creator minutes and commissions (Refund Policy).
-  // Before: growth (2026-11-25). The API refuses consent dates in the future (UTC): ship on or after 2026-12-06 UTC.
-  terms: "2026-12-06",
-  privacy: "2026-12-06",
-  refund: "2026-12-06",
+  // V3 directory ordering, theme preference and top-up flow.
+  terms: "2026-12-14",
+  privacy: "2026-12-14",
+  refund: "2026-12-14",
 } as const;
 
 /**

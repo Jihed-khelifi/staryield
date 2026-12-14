@@ -15,30 +15,30 @@
  */
 import type { FaqEntry } from "@/content/faq/live-readings";
 
-/** "STARYIELD Website Functional" (Figma 764:2025). */
+/** "Staryield website Functional" (Figma 764:2025). */
 export const WEBSITE_FAQ: readonly FaqEntry[] = [
   {
-    q: "Why is my astrological info wrong on STARYIELD Website?",
+    q: "Why is my astrological info wrong on Staryield website?",
     a: "Your astrological details, such as your sun, moon and rising signs, your houses and your daily horoscope, are calculated automatically from the birth date, birth time and birth city saved in your profile, so a wrong entry there gives wrong results. Open [Settings](/profile/settings), go to Account Information, correct your date of birth, time of birth or birth city and select Save Changes. If you do not know your birth time we use noon, which keeps your rising sign and houses hidden. Other websites may use different methods, for example another house system, so their results can differ from ours. Like the rest of Staryield, these results are for entertainment purposes only.",
   },
   {
-    q: "How can I log in to STARYIELD Website?",
+    q: "How can I log in to Staryield website?",
     a: "Select Log In at the top of the page and sign in with the e-mail address and password of your account or, where the option is offered, with your Google account. If you have forgotten your password, select Forgot password? on the sign-in page and we will e-mail you a reset link. After several failed attempts you are asked to wait a moment before trying again. If you do not have an account yet, you can [create one](/signup) with an e-mail address or with Google; you must be 18 or older and no payment method is needed. If you disabled your account or asked to close it, signing in again lets you reactivate it, or cancel the closure within 30 days.",
   },
   {
-    q: "Where can I find the settings on the STARYIELD Website?",
+    q: "Where can I find the settings on the Staryield website?",
     a: "Open the account menu at the top of the page (on a phone, the menu button) and select [Settings](/profile/settings). There you can edit your name, e-mail address, location and birth details (Account Information), change your password (Password & Security), review the devices signed in to your account, choose how we notify you (Notifications), manage your privacy preferences and download a copy of your data (Data & Privacy), choose the appearance, connect or disconnect Google, manage your saved cards and see your payments (Billing), and disable or close your account (Account Actions).",
   },
   {
-    q: "How to reset staryield Website account's password?",
+    q: "How to reset Staryield website account's password?",
     a: "On the [Log In](/login) page select Forgot password?, enter the e-mail address of your account and submit. If an account exists for it, we send a reset link; the page always shows the same message, so check your spam folder if nothing arrives. The link works once and expires after the time stated in the e-mail, and asking for a new link cancels the earlier ones. Open it, choose a new password and sign in. For your security, resetting your password signs you out on all your devices. If the link has expired, request a new one from the same page. When you are already signed in, you can also change your password in Settings, under Password & Security.",
   },
   {
-    q: "How to confirm STARYIELD Website account's email?",
+    q: "How to confirm Staryield website account's email?",
     a: "When you register with an e-mail address and a password, we send you a welcome e-mail with a link to confirm that the address is yours. The link works once, expires after 48 hours and can be opened on any device, even if you are not signed in. If it expired or did not arrive, check your spam folder and ask for a new link from the notice in your account; the number of links you can request is limited, and a new link cancels the earlier ones. If you registered with Google, your address already counts as confirmed. If you receive a confirmation e-mail for an account you did not create, ignore it and do not open the link.",
   },
   {
-    q: "How can I change my personal data on STARYIELD Website?",
+    q: "How can I change my personal data on Staryield website?",
     a: "Open [Settings](/profile/settings) and go to Account Information. You can change your name, location, date of birth, time of birth and birth city, then select Save Changes. To change your e-mail address, select Change next to it and enter the new address and your current password: we send a confirmation link to the new address, and your current address keeps working until you confirm. If you signed up with Google, some actions such as changing your e-mail address first ask you to create a Staryield password. Under Data & Privacy you can also download a copy of your data.",
   },
 ];
@@ -54,19 +54,19 @@ export const CHATTING_FAQ: readonly FaqEntry[] = [
     a: "Open [Our advisors](/psychics): each card shows the advisor's specialties, rating and number of reviews (new advisors are marked as new), the price in credits per minute and whether they are online, in a reading, away or offline. Select View full profile to read about the advisor and their approach before you decide. Advisors are independent and the choice is yours, so use your own judgment, and remember that readings are for entertainment purposes only. If your preferred advisor is busy or offline, join their waiting list and we will let you know once when they come online.",
   },
   {
-    q: "Why did my minutes run out so fast on staryield Website?",
+    q: "Why did my minutes run out so fast on Staryield website?",
     a: "Live readings are billed per started minute: at the start of each minute of the chat, that minute's price in credits is taken from your balance, so a minute that has just begun counts in full. The price is set by the advisor and shown before you start. Your free minutes are used first, then purchased credits, then bonus credits. Time you spend typing counts, because the chat is running. Billing pauses if the connection drops or the reading is paused, and time on hold after your free minutes run out is not charged. The chat summary shows the billed minutes of every reading; if a deduction looks wrong, contact us through the [Contact page](/contact) with the advisor's name and the date and time.",
   },
   {
-    q: "Why I can not send my question in chat on staryield Website?",
+    q: "Why I can not send my question in chat on Staryield website?",
     a: "A few things can stop the message box from sending. If your chat request is still waiting for the advisor, you can write once the live chat starts. When no live chat is running, you can still write in an existing conversation that has had at least one live reading; these messages are free but limited per day, the page shows when you have reached the limit, and you can start a live chat to keep talking. Messages can be up to 1000 characters, and images must be PNG, JPEG, WebP or GIF and up to 8 MB. Check your internet connection and reload the page if the send button stays disabled. If it still does not work, write to us through the [Contact page](/contact) and tell us what you see.",
   },
   {
-    q: "Where can I find my chat/answer on staryield Website?",
+    q: "Where can I find my chat/answer on Staryield website?",
     a: "Select Chat in the menu to open the chat room. The Conversations list shows every advisor you have talked to: select one to read your messages, and bookmark the ones you want to find again. When a reading ends, the chat summary shows its duration and the minutes billed. After a reading you can keep writing in the same conversation; those messages are free but limited per day. The bell at the top of the page also shows chat requests and reading summaries.",
   },
   {
-    q: "How can I use credits for chatting with advisors on staryield Website?",
+    q: "How can I use credits for chatting with advisors on Staryield website?",
     a: "Credits are the balance you spend on Staryield. Buy a credit pack from the top-up menu (the [Pricing](/pricing) page lists the packs), then start a live chat with an advisor: at the start of each minute, the advisor's per-minute rate in credits is deducted from your balance. If you have free minutes, they are used first. You can also use credits to order custom readings from advisors who offer them. Credits have no cash value outside Staryield and cannot be transferred or exchanged, and every purchase is a one-time credit pack that does not renew.",
   },
 ];

@@ -7,7 +7,8 @@ import { ChevronDown, Menu } from "lucide-react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
 import type { HeaderNavEntry } from "@/components/layout/header/header-chrome";
-import { LanguageOptions } from "@/components/layout/header/preferences-menu";
+import { useAppearanceControl } from "@/components/layout/theme-sync";
+import { AppearanceSwitch, LanguageOptions } from "@/components/layout/header/preferences-menu";
 import { ToolsMenuPanel } from "@/components/layout/header/tools-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -32,6 +33,7 @@ export function HeaderMobileMenu({
   account: (close: () => void) => React.ReactNode;
   className?: string;
 }) {
+  const control = useAppearanceControl();
   const { text, t } = useI18n();
   const [open, setOpen] = React.useState(false);
   const [toolsOpen, setToolsOpen] = React.useState(false);
@@ -74,6 +76,7 @@ export function HeaderMobileMenu({
         </nav>
         <div className="flex flex-col gap-4 px-5 pt-2 pb-6">
           {account(close)}
+          <AppearanceSwitch control={control} />
           <LanguageOptions variant="row" onChosen={close} />
         </div>
       </SheetContent>

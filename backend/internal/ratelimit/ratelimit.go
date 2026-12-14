@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/redis/go-redis/v9"
+
+	"github.com/Jihed-khelifi/staryield/backend/internal/batch"
 )
 
 // Rule allows Rate events per Period with bursts up to Burst.
@@ -89,9 +91,10 @@ return {allowed, retry, math.floor(tokens)}
 
 // RedisLimiter is a distributed token bucket.
 type RedisLimiter struct {
-	client *redis.Client
-	prefix string
-	now    func() time.Time
+	messages batch.Queue[string, bucketCheck, bucketResult]
+	client   *redis.Client
+	prefix   string
+	now      func() time.Time
 }
 
 // NewRedisLimiter returns a Redis-backed limiter.
@@ -105,8 +108,45 @@ func (l *RedisLimiter) Allow(ctx context.Context, key string, rule Rule) (Result
 	if rate == 0 {
 		return Result{Allowed: true}, nil
 	}
-	vals, err := tokenBucket.Run(ctx, l.client, []string{l.prefix + "rl:" + rule.Name + ":" + key},
-		rate, rule.burst(), l.now().UnixMilli(), 1).Int64Slice()
+	bucket := l.prefix + "rl:" + rule.Name + ":" + key
+	if rule.Name == "msg" {
+		result, err := l.messages.Do(ctx, bucket, bucketCheck{bucket, rate, rule.burst()}, l.checkMessages)
+		if err != nil {
+			return Result{}, err
+		}
+		return decodeBucket(result.cmd)
+	}
+	return decodeBucket(tokenBucket.Run(ctx, l.client, []string{bucket}, rate, rule.burst(), l.now().UnixMilli(), 1))
+}
+
+type bucketCheck struct {
+	key   string
+	rate  float64
+	burst int
+}
+type bucketResult struct{ cmd *redis.Cmd }
+
+// Pipeline independent buckets under chat bursts. Each check stays atomic
+// across instances, and an ambiguous transport failure is never replayed here.
+func (l *RedisLimiter) checkMessages(ctx context.Context, checks []bucketCheck) (map[string]bucketResult, error) {
+	pipe := l.client.Pipeline()
+	out := make(map[string]bucketResult, len(checks))
+	now := l.now().UnixMilli()
+	for _, c := range checks {
+		out[c.key] = bucketResult{tokenBucket.EvalSha(ctx, pipe, []string{c.key}, c.rate, c.burst, now, 1)}
+	}
+	if _, err := pipe.Exec(ctx); err != nil {
+		for _, c := range checks {
+			if cmd := out[c.key].cmd; redis.HasErrorPrefix(cmd.Err(), "NOSCRIPT") {
+				out[c.key] = bucketResult{tokenBucket.Run(ctx, l.client, []string{c.key}, c.rate, c.burst, l.now().UnixMilli(), 1)}
+			}
+		}
+	}
+	return out, nil
+}
+
+func decodeBucket(cmd *redis.Cmd) (Result, error) {
+	vals, err := cmd.Int64Slice()
 	if err != nil {
 		return Result{}, err
 	}

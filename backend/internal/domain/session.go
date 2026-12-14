@@ -114,6 +114,7 @@ type Session struct {
 	NextBillingAt     *time.Time
 	ActiveSeconds     int64 `gorm:"not null"`
 	BilledMinutes     int   `gorm:"not null"`
+	PauseOnHold       bool  `gorm:"not null"`
 	FreeMinutesUsed   int   `gorm:"not null"`
 	// ListRatePerMinute is the advisor's rate when the session was
 	// requested; RatePerMinute is what the client pays per minute after a

@@ -35,39 +35,46 @@ export function LinksPage() {
     <>
       <PageHeading kicker={text("links")} title={text("make a link for every post")} intro={text("one link per post shows you which videos bring people in.")} />
       <TaxBanner dashboard={dashboard} />
-      <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6">
-        <LinkBuilder mainDisplay={dashboard.link.display} onCreated={onCreated} />
-        <section aria-labelledby="links-title" className="grid gap-3" data-testid="links-list">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle id="links-title">
-              {text("your links")} · {text(rangePhrase(range))}
-            </CardTitle>
-            <RangeTabs value={range} onChange={setRange} />
-          </div>
-          {links.error && !data ? (
-            <ErrorState error={links.error} onRetry={links.reload} compact title={text("Your links could not be loaded.")} />
-          ) : !data ? (
-            <div role="status" aria-busy="true" className="grid gap-3">
-              <p className="sr-only">{text("Loading your links…")}</p>
-              <Shimmer className="h-28" />
-              <Shimmer className="h-28" />
+      <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)] lg:gap-6">
+        <div className="grid min-w-0 gap-6">
+          <LinkBuilder mainDisplay={dashboard.link.display} onCreated={onCreated} />
+          <section aria-labelledby="links-title" className="grid gap-3" data-testid="links-list">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle id="links-title">
+                {text("your links")} · {text(rangePhrase(range))}
+              </CardTitle>
+              <RangeTabs value={range} onChange={setRange} />
             </div>
-          ) : (
-            <>
-              <ul className="m-0 grid list-none gap-3 p-0" aria-busy={links.loading}>
-                {rows.map((row) => (
-                  <LinkRow key={`${row.kind}-${row.id ?? row.display}`} row={row} />
-                ))}
-              </ul>
-              {data.posts.length === 0 ? (
-                <PortalCard as="div" className="text-center text-sm text-theme-text-muted" data-testid="links-empty">
-                  {text("No post links yet. Make your first one: it shows up here with its clicks and sign-ups.")}
-                </PortalCard>
-              ) : null}
-              {links.error ? <ErrorState error={links.error} onRetry={links.reload} compact /> : null}
-            </>
-          )}
-        </section>
+            {links.error && !data ? (
+              <ErrorState error={links.error} onRetry={links.reload} compact title={text("Your links could not be loaded.")} />
+            ) : !data ? (
+              <div role="status" aria-busy="true" className="grid gap-3">
+                <p className="sr-only">{text("Loading your links…")}</p>
+                <Shimmer className="h-28" />
+                <Shimmer className="h-28" />
+              </div>
+            ) : (
+              <>
+                <ul className="m-0 grid list-none gap-3 p-0" aria-busy={links.loading}>
+                  {rows.map((row) => (
+                    <LinkRow key={`${row.kind}-${row.id ?? row.display}`} row={row} />
+                  ))}
+                </ul>
+                {data.posts.length === 0 ? (
+                  <PortalCard as="div" className="text-center text-sm text-theme-text-muted" data-testid="links-empty">
+                    {text("No post links yet. Make your first one: it shows up here with its clicks and sign-ups.")}
+                  </PortalCard>
+                ) : null}
+                {links.error ? <ErrorState error={links.error} onRetry={links.reload} compact /> : null}
+              </>
+            )}
+          </section>
+        </div>
+        <PortalCard className="grid gap-3">
+          <CardTitle>{text("Link tips")}</CardTitle>
+          <p>{text("Use a different link for each post to compare clicks and sign-ups.")}</p>
+          <p>{text("Preview your link and check its destination before sharing it.")}</p>
+        </PortalCard>
       </div>
     </>
   );

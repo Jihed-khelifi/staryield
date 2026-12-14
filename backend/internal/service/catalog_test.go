@@ -467,3 +467,83 @@ func TestCatalogOnlineCountFollowsTheDirectory(t *testing.T) {
 		t.Fatal("no snapshot and no database: want an error")
 	}
 }
+
+func TestDirectorySortBeforePagination(t *testing.T) {
+	rows := []repository.AdvisorCardRow{card("new", 5, 0), card("ada", 4.5, 8), card("bea", 4.8, 4)}
+	rows[0].RatePerMinute, rows[1].RatePerMinute, rows[2].RatePerMinute = 40, 30, 10
+	cat, repo, _ := catalogWith(rows, map[string]domain.PresenceStatus{"new": domain.PresenceOnline})
+	ctx := context.Background()
+	if _, err := cat.Browse(ctx, BrowseQuery{Sort: "other"}); err == nil || repo.calls.Load() != 0 {
+		t.Fatal("invalid sort must fail before lookup")
+	}
+	for _, order := range []string{"price", "rating"} {
+		for i, want := range []string{"bea", "ada", "new"} {
+			p, err := cat.Browse(ctx, BrowseQuery{Sort: order, Page: i + 1, PageSize: 1})
+			if err != nil || len(p.Items) != 1 || p.Items[0].Slug != want || p.Total != 3 {
+				t.Fatalf("%s: %+v %v", order, p, err)
+			}
+		}
+	}
+	if orderSlugs(t, cat, BrowseQuery{})[0] != "new" || repo.calls.Load() != 1 {
+		t.Fatal("sort mutated or reloaded shared snapshot")
+	}
+}
+
+func TestConcurrentDirectoryViews(t *testing.T) {
+	if testing.Short() {
+		t.Skip("large directory")
+	}
+	rows := make([]repository.AdvisorCardRow, 3000)
+	for i := range rows {
+		rows[i] = card(fmt.Sprintf("reader-%04d", i), float64(i%51)/10, i+1, "Tarot Reading")
+		rows[i].RatePerMinute = int64(3000 - i)
+	}
+	cat, repo, _ := catalogWith(rows, nil)
+	var wg sync.WaitGroup
+	for i := 0; i < 2000; i++ {
+		wg.Go(func() {
+			order := []string{"price", "rating", ""}[i%3]
+			p, err := cat.Browse(context.Background(), BrowseQuery{Sort: order, Page: i%100 + 1, PageSize: 24})
+			if err != nil || len(p.Items) != 24 || p.Total != len(rows) {
+				t.Errorf("invalid page: %v", err)
+				return
+			}
+			for j := 1; j < len(p.Items); j++ {
+				a, b := p.Items[j-1], p.Items[j]
+				if order == "price" && a.RatePerMinute > b.RatePerMinute || order == "rating" && a.Rating < b.Rating {
+					t.Error("incorrect order")
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	if repo.calls.Load() != 1 {
+		t.Errorf("snapshot built %d times", repo.calls.Load())
+	}
+}
+
+func TestBrowseSummaryCoversAllFilteredPages(t *testing.T) {
+	rows := []repository.AdvisorCardRow{card("ada", 4, 3, "Tarot"), card("bea", 5, 1, "Tarot"), card("cyd", 5, 0, "Tarot"), card("dax", 1, 50, "Astrology")}
+	for i := range rows {
+		rows[i].ReadingsCount = 10
+	}
+	cat, _, _ := catalogWith(rows, map[string]domain.PresenceStatus{"ada": domain.PresenceOnline})
+	p, err := cat.Browse(context.Background(), BrowseQuery{Page: 2, PageSize: 1, Skill: "Tarot"})
+	if err != nil || p.Summary != (DirectorySummary{Online: 1, Readings: 30, AverageRating: 4.25}) {
+		t.Fatalf("filtered summary: %+v %v", p, err)
+	}
+	p, err = cat.Browse(context.Background(), BrowseQuery{Search: "cyd"})
+	if err != nil || p.Total != 1 || p.Summary.AverageRating != 0 {
+		t.Fatalf("unrated: %+v %v", p, err)
+	}
+}
+
+func TestAlternativesPreferSharedSkillsAndExcludeProfile(t *testing.T) {
+	rows := []repository.AdvisorCardRow{card("ada", 4, 3, "Tarot"), card("bea", 5, 1, "Astrology"), card("cyd", 4, 1, "Tarot"), card("dax", 4, 1, "Numerology")}
+	cat, _, _ := catalogWith(rows, map[string]domain.PresenceStatus{"bea": domain.PresenceOnline})
+	items, err := cat.Alternatives(context.Background(), "ada", []string{"tarot"})
+	if err != nil || len(items) != 2 || items[0].Slug != "cyd" || items[1].Slug != "bea" {
+		t.Fatalf("alternatives: %+v %v", items, err)
+	}
+}

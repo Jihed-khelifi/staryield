@@ -61,20 +61,24 @@ type SiteSettings struct {
 
 // SiteDeps are the site service's collaborators.
 type SiteDeps struct {
-	Tx    database.TxManager
-	Repo  repository.SiteRepository
-	Cache cache.Store
-	Bus   cache.Bus
-	Audit repository.AuditRepository
-	Clock clock.Clock
-	Log   *zap.Logger
-	Cfg   SiteSettings
+	Tx       database.TxManager
+	Repo     repository.SiteRepository
+	Articles repository.ArticleRepository
+	Cache    cache.Store
+	Bus      cache.Bus
+	Audit    repository.AuditRepository
+	Clock    clock.Clock
+	Log      *zap.Logger
+	Cfg      SiteSettings
 	// HoldStats serves the free-trial hold figures of the admin card (revisions
 	// 6.0, §26.1); nil leaves them at zero.
 	HoldStats HoldStatsReader
 	// MilestoneSets validates the creator program's milestone set ids; nil
 	// skips the existence check.
-	MilestoneSets MilestoneSetLookup
+	MilestoneSets   MilestoneSetLookup
+	PartnerAdvisors interface {
+		PartnerEligible(context.Context, []uuid.UUID, int) ([]uuid.UUID, error)
+	}
 }
 
 // BannerSettings is the promo bar's own switch.

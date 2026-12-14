@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/lib/seo/site";
-import { ADVISOR_SITEMAP_PATH } from "@/lib/seo/sitemap";
+import { ARTICLE_SITEMAP_PATH, ADVISOR_SITEMAP_PATH } from "@/lib/seo/sitemap";
 
 /**
  * Private and utility paths crawlers should not fetch (every locale: `/*`).
@@ -37,6 +37,6 @@ export const DISALLOWED_PATHS = [
 export function buildRobots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/", disallow: [...DISALLOWED_PATHS] },
-    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}${ADVISOR_SITEMAP_PATH}`],
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}${ADVISOR_SITEMAP_PATH}`, `${SITE_URL}${ARTICLE_SITEMAP_PATH}`],
   };
 }

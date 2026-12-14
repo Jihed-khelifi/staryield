@@ -155,7 +155,7 @@ func (c *ChatService) track(ctx context.Context, name string, s *domain.Session,
 
 // RequestSession starts a live chat request from a client to a psychic
 // (FR-09). requestKey makes retries idempotent.
-func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, psychicSlug, requestKey string) (*SessionView, error) {
+func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, psychicSlug, requestKey string, pauseOnHold bool) (*SessionView, error) {
 	if !ValidIdempotencyKey(requestKey) {
 		return nil, apperror.Validation(map[string]string{"request_key": "A valid request key is required."})
 	}
@@ -169,13 +169,13 @@ func (c *ChatService) RequestSession(ctx context.Context, clientID uuid.UUID, ps
 	if err != nil || !psychic.Listed {
 		return nil, apperror.NotFound("Advisor")
 	}
-	return c.requestFor(ctx, clientID, psychic, requestKey, nil)
+	return c.requestFor(ctx, clientID, psychic, requestKey, nil, pauseOnHold)
 }
 
 // requestFor opens a chat request from a client to a loaded, listed advisor.
 // A non-nil partner makes it a partner reading (creator program): sponsored
 // for its whole life, no wallet involved, no member discount, tied to the booking.
-func (c *ChatService) requestFor(ctx context.Context, clientID uuid.UUID, psychic *domain.Psychic, requestKey string, partner *uuid.UUID) (*SessionView, error) {
+func (c *ChatService) requestFor(ctx context.Context, clientID uuid.UUID, psychic *domain.Psychic, requestKey string, partner *uuid.UUID, pauseOnHold bool) (*SessionView, error) {
 	if psychic.UserID == clientID {
 		return nil, apperror.Forbidden("You cannot start a chat with yourself.")
 	}
@@ -217,7 +217,7 @@ func (c *ChatService) requestFor(ctx context.Context, clientID uuid.UUID, psychi
 	now := c.clock.Now()
 	s := &domain.Session{
 		ID: domain.NewID(), ClientID: clientID, PsychicID: psychic.UserID, Status: domain.SessionRequested,
-		RatePerMinute: rate, ListRatePerMinute: psychic.RatePerMinute, DiscountBps: discount, AdvisorCommissionPercent: psychic.AdvisorCommissionPercent, RequestKey: requestKey, RequestedAt: now,
+		RatePerMinute: rate, ListRatePerMinute: psychic.RatePerMinute, DiscountBps: discount, AdvisorCommissionPercent: psychic.AdvisorCommissionPercent, RequestKey: requestKey, PauseOnHold: pauseOnHold, RequestedAt: now,
 		Sponsored:        sponsored, // revisions 3.0: site settings
 		CreatorBookingID: partner,
 		ExpiresAt:        now.Add(c.cfg.RequestTimeout), CreatedAt: now, UpdatedAt: now,
@@ -1063,11 +1063,28 @@ func (c *ChatService) SweepPresence(ctx context.Context, limit int) error {
 	if err != nil {
 		return err
 	}
-	for i := range sessions {
-		s := &sessions[i]
-		clientIn, psychicIn, err := c.bothPresent(ctx, s)
+	var present map[realtime.SessionMember]bool
+	if reader, ok := c.presence.(realtime.SessionPresenceReader); ok {
+		members := make([]realtime.SessionMember, 0, 2*len(sessions))
+		for _, s := range sessions {
+			members = append(members, realtime.SessionMember{SessionID: s.ID, UserID: s.ClientID}, realtime.SessionMember{SessionID: s.ID, UserID: s.PsychicID})
+		}
+		present, err = reader.SessionsPresent(ctx, members)
 		if err != nil {
 			return err
+		}
+	}
+	for i := range sessions {
+		s := &sessions[i]
+		var clientIn, psychicIn bool
+		if present != nil {
+			clientIn = present[realtime.SessionMember{SessionID: s.ID, UserID: s.ClientID}]
+			psychicIn = present[realtime.SessionMember{SessionID: s.ID, UserID: s.PsychicID}]
+		} else {
+			clientIn, psychicIn, err = c.bothPresent(ctx, s)
+			if err != nil {
+				return err
+			}
 		}
 		switch {
 		case s.Status == domain.SessionAccepted && clientIn && psychicIn:

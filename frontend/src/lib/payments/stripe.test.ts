@@ -44,6 +44,17 @@ describe("getStripe", () => {
 });
 
 describe("stripeAppearance", () => {
+  it.each(["light", "dark"])("resolves %s color pairs before sending them to the payment iframe", (scheme) => {
+    const style = { colorScheme: scheme, getPropertyValue: () => "light-dark(#211f1a, #f9f4ea)" };
+    vi.stubGlobal("getComputedStyle", () => style);
+    vi.stubGlobal("document", { documentElement: {} });
+    try {
+      expect(readPaymentTokens().ink).toBe(scheme === "dark" ? "#f9f4ea" : "#211f1a");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   const a = stripeAppearance(DEFAULT_PAYMENT_TOKENS);
 
   it("maps the design tokens to Stripe's variables", () => {
@@ -84,7 +95,7 @@ describe("readPaymentTokens", () => {
   });
 
   it("reads colours from the element's CSS variables and ignores anything that is not a colour", () => {
-    const style = { getPropertyValue: (name: string) => ({ "--ink": " #111111 ", "--gold": "url(x)", "--danger": "rgb(1, 2, 3)" })[name] ?? "" };
+    const style = { getPropertyValue: (name: string) => ({ "--sy-theme-text": " #111111 ", "--sy-theme-accent": "url(x)", "--danger": "rgb(1, 2, 3)" })[name] ?? "" };
     vi.stubGlobal("getComputedStyle", () => style);
     const tokens = readPaymentTokens({} as Element);
     vi.unstubAllGlobals();

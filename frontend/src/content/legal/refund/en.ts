@@ -8,9 +8,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "STARYIELD · POLICIES",
     "title": "Refund & Cancellation Policy"
   },
@@ -53,11 +53,11 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "If your free minutes run out during a live reading, the reading is put on hold for a short time instead of ending (see [Terms of Use](/terms#free-trials-and-promotional-offers)). Nothing is charged for the hold: you pay only if you add Credits to continue, or later choose to reveal the replies hidden during the hold, and you are shown the price first."
+          "text": "In new chats, a payment hold pauses billing and sending for both people. Earlier messages stay visible. If you replenish your balance in time, your chat resumes at the displayed rate and the next minute is charged. Otherwise the session ends. The following rules about hidden replies apply only to older chats that support them. If your free minutes run out during a live reading, the reading is put on hold for a short time instead of ending (see [Terms of Use](/terms#free-trials-and-promotional-offers)). Nothing is charged for the hold: you pay only if you add Credits to continue, or later choose to reveal the replies hidden during the hold, and you are shown the price first."
         },
         {
           "type": "p",
-          "text": "Offers shown on booking buttons, pages or reminders, such as “free minutes for new members”, describe the offer in force when they were shown and follow the same rules."
+          "text": "Offers shown on booking buttons, pages or reminders, such as “free minutes for new members”, describe the offer in force when they were shown and follow the same rules. Opening the top-up screen or selecting a pack does not complete a purchase. Review the total before confirming payment."
         },
         {
           "type": "h4",

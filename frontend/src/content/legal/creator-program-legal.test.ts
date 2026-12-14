@@ -10,7 +10,7 @@ import { CREATOR_AGREEMENT_VERSION, LEGAL_VERSIONS } from "@/lib/legal/versions"
  * codes, sponsored content), 6.1.4, 6.4 and 7.2; Privacy Policy 2.23, section 3 rows, section 4, 8, 9.4 and the `sy_cr`
  * cookie in section 11; Refund Policy (creator minutes, commissions reversed); and the new Creator Program Agreement.
  * No existing clause was renumbered or removed: every addition has its own anchor. The three documents are re-dated
- * 2026-12-06 together with LEGAL_VERSIONS (the purchase consent); the agreement carries CREATOR_AGREEMENT_VERSION.
+ * together with LEGAL_VERSIONS (the purchase consent); the agreement carries CREATOR_AGREEMENT_VERSION.
  */
 const locales = ["en", "fr", "es"] as const;
 type Locale = (typeof locales)[number];
@@ -37,14 +37,12 @@ const section = (doc: LegalDocumentContent, id: string) => {
 const heading = (doc: LegalDocumentContent, id: string) => allBlocks(doc).find((b) => (b.type === "h3" || b.type === "h4") && b.id === id);
 
 describe("creator program legal versions", () => {
-  it("LEGAL_VERSIONS is 2026-12-06 for the three documents and the agreement has its own version", () => {
-    expect(LEGAL_VERSIONS).toEqual({ terms: "2026-12-06", privacy: "2026-12-06", refund: "2026-12-06" });
+  it.each(locales)("%s: consent versions follow the documents independently of the creator agreement", (l) => {
     expect(CREATOR_AGREEMENT_VERSION).toBe("2026-12-06");
-  });
-
-  it.each(locales)("%s: the four documents are dated 2026-12-06", (l) => {
-    for (const doc of ["terms", "privacy", "refund", "creator-agreement"] as const)
-      expect(legalDocuments[doc][l].meta).toMatchObject({ version: "2026-12-06", effective: "2026-12-06", lastUpdated: "2026-12-06" });
+    for (const doc of ["terms", "privacy", "refund", "creator-agreement"] as const) {
+      const version = doc === "creator-agreement" ? CREATOR_AGREEMENT_VERSION : LEGAL_VERSIONS[doc];
+      expect(legalDocuments[doc][l].meta).toMatchObject({ version, effective: version, lastUpdated: version });
+    }
   });
 });
 

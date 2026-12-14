@@ -18,7 +18,7 @@
   gap: 24px;
   font-size: 15px;
   line-height: 1.5;
-  color: var(--ink);
+  color: var(--sy-theme-text);
 }
 .invoice-head {
   display: flex;
@@ -27,7 +27,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--gold);
+  border-bottom: 1px solid var(--sy-theme-accent);
 }
 .invoice-number {
   font-family: var(--font-display, inherit);

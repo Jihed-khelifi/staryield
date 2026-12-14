@@ -458,7 +458,8 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	// mode: cached in-process and in Redis, invalidated on every instance
 	// through Pub/Sub. Registration and chat requests read it through hooks.
 	creatorRepo := repository.NewCreatorRepository(db) // creator program: also validates the program's milestone set
-	siteSvc := service.NewSiteService(service.SiteDeps{Tx: txm, Repo: repository.NewSiteRepository(db), Cache: kv, MilestoneSets: creatorRepo,
+	siteRepo := repository.NewSiteRepository(db)
+	siteSvc := service.NewSiteService(service.SiteDeps{Tx: txm, Repo: siteRepo, Articles: siteRepo, Cache: kv, PartnerAdvisors: psychics, MilestoneSets: creatorRepo,
 		Bus: cache.NewRedisBus(rdb, prefix), Audit: audit, Clock: clk, Log: log.With(zap.String("component", "site")),
 		HoldStats: chatRepo, // revisions 6.0 (§26.1)
 		Cfg: service.SiteSettings{AllowedHosts: cfg.Links.AllowedHosts, SignupFallbackMinutes: cfg.Billing.SignupFreeMinutes,

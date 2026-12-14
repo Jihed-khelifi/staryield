@@ -52,6 +52,8 @@ export function BookButton({
   describedBy,
   className,
   onAvailable,
+  onChat,
+  onJoined,
   inReading = false,
 }: {
   advisor: BookAdvisor;
@@ -62,6 +64,8 @@ export function BookButton({
   describedBy?: string;
   className?: string;
   /** The server said the advisor is online while the page showed them busy or away. */
+  onChat?: () => void;
+  onJoined?: () => void;
   onAvailable?: () => void;
   /** The viewer is in an open reading with this advisor (`useOpenReading`): the button goes back to it. */
   inReading?: boolean;
@@ -112,6 +116,7 @@ export function BookButton({
   const join = async () => {
     const res = await waitlist.join(slug);
     if (res.ok) {
+      onJoined?.();
       say("success", text("You're on {value0}'s waiting list. We'll let you know when they're online.", { value0: name }));
     } else if (res.error.code === "advisor_available") {
       waitlist.markAvailable(slug, status);
@@ -145,6 +150,7 @@ export function BookButton({
   }, [settled, slug]);
 
   const clicked = () => {
+    if (state.action === "chat") onChat?.();
     track("book_cta_clicked", { slug, status, placement, action: state.action });
     // The visitor's wish to wait survives the sign-up (finished by `resume` above).
     if (state.action === "signup" && status !== "online") rememberBookingIntent(slug);
@@ -152,7 +158,7 @@ export function BookButton({
 
   if (state.action === "none") {
     return (
-      <p role="note" className={cn("font-serif text-[13px] leading-snug text-[var(--muted-ink)]", className)} data-testid="book-note">
+      <p role="note" className={cn("font-serif text-[13px] leading-snug text-[var(--sy-theme-text-muted)]", className)} data-testid="book-note">
         {copy(state.label)}
       </p>
     );
@@ -164,7 +170,10 @@ export function BookButton({
     state.tone === "success" && "border-gold",
     className,
   );
-  const variant = state.tone === "primary" ? "cta" : "glass";
+  const wellness = placement === "directory" || placement === "profile_hero";
+  const variant = wellness
+    ? state.tone === "primary" || state.action === "join_waitlist" ? "primary" : "outlined"
+    : state.tone === "primary" ? "cta" : "glass";
   const busy = SETTLING.has(state.reason ?? "");
   const content = (
     <>

@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	"github.com/Jihed-khelifi/staryield/backend/internal/batch"
 	"github.com/Jihed-khelifi/staryield/backend/internal/database"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
 )
@@ -40,7 +41,36 @@ type UserRepository interface {
 }
 
 // GormUserRepository implements UserRepository.
-type GormUserRepository struct{ db *gorm.DB }
+type GormUserRepository struct {
+	db   *gorm.DB
+	ages batch.Queue[uuid.UUID, uuid.UUID, domain.AgeStatus]
+}
+
+// RealtimeAge reads the current gate directly. A cold burst no longer needs
+// a full user record plus two Redis calls for every participant.
+func (r *GormUserRepository) RealtimeAge(ctx context.Context, id uuid.UUID) (domain.AgeStatus, error) {
+	if database.InTx(ctx) {
+		user, err := r.GetByID(ctx, id)
+		if err != nil {
+			return "", err
+		}
+		return user.AgeStatus(), nil
+	}
+	status, err := r.ages.Do(ctx, id, id, r.loadAges)
+	if err == nil && !status.Valid() {
+		return "", ErrNotFound
+	}
+	return status, err
+}
+func (r *GormUserRepository) loadAges(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]domain.AgeStatus, error) {
+	var users []domain.User
+	err := database.Conn(ctx, r.db).Select("id", "role", "age_restricted_at", "adult_confirmed_at").Where("id IN ?", ids).Find(&users).Error
+	rows := make(map[uuid.UUID]domain.AgeStatus, len(users))
+	for _, u := range users {
+		rows[u.ID] = u.AgeStatus()
+	}
+	return rows, err
+}
 
 // NewUserRepository returns a GORM user repository.
 func NewUserRepository(db *gorm.DB) *GormUserRepository { return &GormUserRepository{db: db} }

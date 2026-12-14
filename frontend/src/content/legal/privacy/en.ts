@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "STARYIELD PRIVACY AGREEMENT",
     "title": "Privacy Policy"
   },
@@ -166,6 +166,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Online activity data. We record how you interact with the Services, for example which pages and features you use, your readings and orders, and whether you open the notifications we send you. Our analytics are first-party: they are stored on our own systems and are not shared with advertising networks."
+        },
+        {
+          "type": "p",
+          "text": "Reader quiz. Your browser uses your choices to suggest readers. We process your birth date to calculate your sun sign. Email registration stores your name and birth date in your profile. Saving progress or leaving to sign in can keep your answers in this tab for 30 minutes. A chat draft with your topic and preferred style can stay on this device for seven days. The reader sees it only if you send it. Where analytics are enabled, we record step names, times and actions with random identifiers and may link them to registration, chat starts and purchases for up to 24 hours after entry. These events exclude your answers and messages."
         },
         {
           "type": "p",
@@ -341,7 +345,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Replies hidden during a hold. If a live reading is put on hold because your free minutes or Credits ran out (see [Terms of Use](/terms#free-trials-and-promotional-offers)), the advisor’s replies written in the meantime are stored like any other message but are hidden from you until you continue the reading or choose to reveal them; we record the hold, how many replies it hid and, if you reveal them, the charge. Hidden replies are included in your data export (see [Section 5](#your-privacy-rights))."
+          "text": "In new chats, a payment hold pauses billing and sending for both people. Earlier messages stay visible. If you replenish your balance in time, your chat resumes at the displayed rate and the next minute is charged. Otherwise the session ends. The following rules about hidden replies apply only to older chats that support them. Replies hidden during a hold. If a live reading is put on hold because your free minutes or Credits ran out (see [Terms of Use](/terms#free-trials-and-promotional-offers)), the advisor’s replies written in the meantime are stored like any other message but are hidden from you until you continue the reading or choose to reveal them; we record the hold, how many replies it hid and, if you reveal them, the charge. Hidden replies are included in your data export (see [Section 5](#your-privacy-rights))."
         },
         {
           "type": "h3",
@@ -795,6 +799,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "When offering and securing Google sign-in: to let you use an account you already have instead of a new password, and to make sure that a sign-in attempt can only be completed by the browser that started it, so that nobody else can complete your sign-in."
+        },
+        {
+          "type": "p",
+          "text": "When you review an advisor, we use your rating to calculate public ratings. Your review may appear on the advisor’s profile with your nickname or first name and profile photo. We may also show recent ratings and comments on the home and reviews pages with the month and year, without your name or photo. Please keep personal details out of comments. Contact support to request removal."
         },
         {
           "type": "p",
@@ -1354,9 +1362,16 @@ const content: LegalDocumentContent = {
               "Essential"
             ],
             [
+              "sy.app.preferences.v1",
+              "Local storage",
+              "Skips the appearance and language prompt after setup in the installed app.",
+              "Until you clear site data",
+              "Essential"
+            ],
+            [
               "sy_theme",
               "Cookie",
-              "Remembers your theme so pages load in your colours",
+              "Stores your theme preference. System mode follows your browser. When signed in, you can save your preference to your profile.",
               "1 year",
               "Essential"
             ],

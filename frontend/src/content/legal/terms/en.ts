@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "STARYIELD SYSTEM AGREEMENT",
     "title": "Terms of Use"
   },
@@ -148,7 +148,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Natal charts, horoscopes, numerology numbers and tarot spreads are produced automatically by our own software from the details you provide. Their accuracy depends on the accuracy of your birth date, time and place; if you do not know your birth time, results such as your rising sign and houses cannot be calculated. Different websites may use different methods (for example different house systems), so their results may differ from ours. Like the rest of the Service, these results are provided for entertainment purposes only (see Section 2.1)."
+          "text": "The reader quiz is free and automated. Its suggestions are for entertainment and do not guarantee a result. Natal charts, horoscopes, numerology numbers and tarot spreads are produced automatically by our own software from the details you provide. Their accuracy depends on the accuracy of your birth date, time and place; if you do not know your birth time, results such as your rising sign and houses cannot be calculated. Different websites may use different methods (for example different house systems), so their results may differ from ours. Like the rest of the Service, these results are provided for entertainment purposes only (see Section 2.1)."
         },
         {
           "type": "h3",
@@ -329,6 +329,10 @@ const content: LegalDocumentContent = {
           "id": "user-reviews-and-testimonials",
           "n": "4.4",
           "title": "User Reviews and Testimonials"
+        },
+        {
+          "type": "p",
+          "text": "When you review an advisor, we use your rating to calculate public ratings. Your review may appear on the advisor’s profile with your nickname or first name and profile photo. We may also show recent ratings and comments on the home and reviews pages with the month and year, without your name or photo. Please keep personal details out of comments. Contact support to request removal."
         },
         {
           "type": "p",
@@ -530,7 +534,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Prices and offers shown on the button. Under the button we show either the advisor’s per-minute rate in Credits or a free offer: the introductory free minutes for new members, your own free minutes, or “Free for a limited time” while free mode is on. These lines summarise the offers described in [Section 6.1.4](#free-trials-and-promotional-offers), which also sets their conditions: introductory free minutes are for new accounts only, one per person, in the amount Staryield sets at the time; free minutes have no cash value; and Staryield may change or withdraw an offer, or end free mode, at any time. When a reading is not free, you pay the advisor’s per-minute rate shown when you start the chat ([Section 6.1.1](#account-balance)); free minutes are always used first."
+          "text": "Prices and offers shown on the button. Under the button we show either the advisor’s per-minute rate in Credits or a free offer: the introductory free minutes for new members, your own free minutes, or “Free for a limited time” while free mode is on. These lines summarise the offers described in [Section 6.1.4](#free-trials-and-promotional-offers), which also sets their conditions: introductory free minutes are for new accounts only, one per person, in the amount Staryield sets at the time; free minutes have no cash value; and Staryield may change or withdraw an offer, or end free mode, at any time. When a reading is not free, you pay the advisor’s per-minute rate shown when you start the chat ([Section 6.1.1](#account-balance)); free minutes are always used first. The advisor directory takes availability into account by default. You can also sort by lowest rate per minute or highest rating. Placement does not guarantee a particular outcome."
         },
         {
           "type": "h3",
@@ -965,7 +969,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Pause when your free minutes or Credits run out (the “hold”). If your free minutes run out during a live reading (or, where we enable it, your Credits run out), the reading does not end at once: it is put on hold for a short time, currently one minute, so that you can add Credits. The time on hold is not charged. While the reading is on hold the advisor may keep writing, but those replies are hidden from you until the hold ends. If you add Credits during the hold, the reading continues, the replies are shown and the next minute is charged at the advisor’s per-minute rate. If a purchase you have started is still being confirmed when the hold ends, we may extend it briefly. If you do not add Credits, the reading ends, nothing is charged, and you can later reveal the hidden replies for the price of one minute at that advisor’s rate. You are always told the price before you pay, and nothing is charged until you confirm. Free minutes never convert into a charge: you pay only if you add Credits to continue or choose to reveal the hidden replies. Staryield sets the length of the hold and may change it, or switch the hold off, at any time."
+          "text": "In new chats, a payment hold pauses billing and sending for both people. Earlier messages stay visible. If you replenish your balance in time, your chat resumes at the displayed rate and the next minute is charged. Otherwise the session ends. The following rules about hidden replies apply only to older chats that support them. Pause when your free minutes or Credits run out (the “hold”). If your free minutes run out during a live reading (or, where we enable it, your Credits run out), the reading does not end at once: it is put on hold for a short time, currently one minute, so that you can add Credits. The time on hold is not charged. While the reading is on hold the advisor may keep writing, but those replies are hidden from you until the hold ends. If you add Credits during the hold, the reading continues, the replies are shown and the next minute is charged at the advisor’s per-minute rate. If a purchase you have started is still being confirmed when the hold ends, we may extend it briefly. If you do not add Credits, the reading ends, nothing is charged, and you can later reveal the hidden replies for the price of one minute at that advisor’s rate. You are always told the price before you pay, and nothing is charged until you confirm. Free minutes never convert into a charge: you pay only if you add Credits to continue or choose to reveal the hidden replies. Staryield sets the length of the hold and may change it, or switch the hold off, at any time."
         },
         {
           "type": "p",
@@ -1061,7 +1065,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Readings on hold. When a client’s free minutes or Credits run out during a live reading and the reading is put on hold (see [Section 6.1.4](#free-trials-and-promotional-offers)), you earn nothing for the time on hold. If the client continues the reading, the next minute is billed normally and you earn your agreed share of it as usual. If the client later reveals your hidden replies, you earn your agreed share of one minute at your list rate for that reading. If the client does neither, you earn nothing for that time."
+          "text": "In new chats, a payment hold pauses billing and sending for both people. Earlier messages stay visible. If you replenish your balance in time, your chat resumes at the displayed rate and the next minute is charged. Otherwise the session ends. The following rules about hidden replies apply only to older chats that support them. Readings on hold. When a client’s free minutes or Credits run out during a live reading and the reading is put on hold (see [Section 6.1.4](#free-trials-and-promotional-offers)), you earn nothing for the time on hold. If the client continues the reading, the next minute is billed normally and you earn your agreed share of it as usual. If the client later reveals your hidden replies, you earn your agreed share of one minute at your list rate for that reading. If the client does neither, you earn nothing for that time."
         },
         {
           "type": "p",

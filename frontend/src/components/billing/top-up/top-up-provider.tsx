@@ -128,7 +128,7 @@ type TopUpLinkProps = Omit<React.ComponentProps<typeof Link>, "href"> & TopUpAdv
  * href stays for middle-click, "open in new tab" and no-JS; modified clicks and
  * a missing provider simply follow it.
  */
-export function TopUpLink({ advisorName, ratePerMinute, href, onClick, ...rest }: TopUpLinkProps) {
+export function TopUpLink({ advisorName, advisorSlug, advisorImage, ratePerMinute, href, onClick, ...rest }: TopUpLinkProps) {
   const { locale } = useI18n();
   const ctx = React.useContext(TopUpContext);
   return (
@@ -139,7 +139,7 @@ export function TopUpLink({ advisorName, ratePerMinute, href, onClick, ...rest }
         onClick?.(event);
         if (!ctx || event.defaultPrevented || rest.target === "_blank" || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        ctx.open({ advisorName, ratePerMinute });
+        ctx.open({ advisorName, advisorSlug, advisorImage, ratePerMinute });
       }}
     />
   );
@@ -154,12 +154,14 @@ export function TopUpAdvisorScope({ advisor }: { advisor: TopUpAdvisor | undefin
   const ctx = React.useContext(TopUpContext);
   const setScopeAdvisor = ctx?.setScopeAdvisor;
   const name = advisor?.advisorName;
+  const slug = advisor?.advisorSlug;
+  const image = advisor?.advisorImage;
   const rate = advisor?.ratePerMinute;
   React.useEffect(() => {
     if (!setScopeAdvisor) return;
-    setScopeAdvisor(name && rate ? { advisorName: name, ratePerMinute: rate } : undefined);
+    setScopeAdvisor(name && rate ? { advisorName: name, advisorSlug: slug, advisorImage: image, ratePerMinute: rate } : undefined);
     return () => setScopeAdvisor(undefined);
-  }, [setScopeAdvisor, name, rate]);
+  }, [setScopeAdvisor, name, rate, slug, image]);
   return null;
 }
 

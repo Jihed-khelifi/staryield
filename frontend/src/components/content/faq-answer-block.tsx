@@ -36,16 +36,16 @@ export function FaqAnswerBlock({
           <div className="relative shrink-0 size-[34.07px]" data-name="Instance / Star">
             <img alt="" className="absolute block inset-0 max-w-none size-full" height="34.07" src={icon} width="34.07" />
           </div>
-          <h2 className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[20px] text-black tracking-[0.6px]">
+          <h2 className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[20px] text-theme-text tracking-[0.6px]">
             {text(heading)}
           </h2>
         </div>
-        <p className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-black w-[min-content]">
+        <p className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-theme-text w-[min-content]">
           {text(description)}
         </p>
       </section>
       <section
-        className="[word-break:break-word] content-stretch flex flex-col gap-[16px] items-start relative shrink-0 text-black text-left w-[705px] figma-section"
+        className="[word-break:break-word] content-stretch flex flex-col gap-[16px] items-start relative shrink-0 text-theme-text text-left w-[705px] figma-section"
         data-name="Section / Right Column"
       >
         {entries.map((item, index) => (

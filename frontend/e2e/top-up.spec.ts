@@ -216,24 +216,25 @@ test.describe("credit top-up on desktop", () => {
     await expect(balancePill(page)).toBeFocused();
   });
 
-  test("the pack grid follows the breakpoints: 3 columns, 2 on tablets, 1 on phones, a sheet below 768 px", async ({ page }) => {
+  test("V3 refill packs form one column in a compact dialog or phone sheet", async ({ page }) => {
     await newClient(page, "grid");
     await buyStandardPack(page, (packs) => packs[0]);
     await page.goto("/en/credits");
     await expect(dialog(page)).toBeVisible();
     const columns = () =>
       page.locator(".top-up-pack-grid").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
-    for (const [width, expected] of [[1440, 3], [1024, 2], [820, 2], [390, 1]] as const) {
+    for (const [width, expected] of [[1440, 1], [1024, 1], [820, 1], [390, 1]] as const) {
       await page.setViewportSize({ width, height: 900 });
       expect(await columns(), `${width}px`).toBe(expected);
       const box = (await dialog(page).boundingBox())!;
       if (width >= 768) {
-        expect(box.width).toBeLessThanOrEqual(1100);
-        expect(box.width).toBeGreaterThanOrEqual(Math.min(960, width - 48) - 1);
+        expect(box.width).toBeLessThanOrEqual(480);
+        expect(box.width).toBeGreaterThanOrEqual(Math.min(480, width - 48) - 1);
       } else {
-        // A full-screen sheet.
+        // A bottom sheet leaves the top safe area visible.
         expect(box.width).toBeGreaterThanOrEqual(width - 1);
-        expect(box.height).toBeGreaterThanOrEqual(900 - 1);
+        await expect.poll(async () => { const rect = (await dialog(page).boundingBox())!; return rect.y + rect.height; }).toBeCloseTo(900, 0);
+        expect(box.y).toBeGreaterThanOrEqual(13);
       }
       await expectNoHorizontalScroll(page);
     }

@@ -24,7 +24,7 @@ const buttonVariants = cva(
            the aged-paper overlay, Castellar label, square corners. */
         gold: "paper-overlay rounded-none bg-primary font-display tracking-wide text-primary-foreground uppercase shadow-glow hover:bg-amber",
         /* Revisions 2.0 "Button / Primary": amber + aged paper, CTA glow. */
-        cta: "paper-overlay rounded-lg border-ink/20 bg-amber font-semibold text-ink shadow-glow hover:brightness-[0.97]",
+        cta: "paper-overlay rounded-lg border-ink/20 bg-amber font-semibold text-theme-on-accent shadow-glow hover:brightness-[0.97]",
         /* Revisions 2.0 glass secondary ("get your astrological calculation",
            "Join Waiting List"). */
         glass: "glass rounded-lg font-semibold text-ink hover:bg-cream/50 aria-expanded:bg-cream/50",

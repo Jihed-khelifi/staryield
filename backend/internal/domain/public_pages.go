@@ -22,6 +22,10 @@ type PublicPage struct {
 // Legal pages and account screens are deliberately absent.
 var PublicPages = []PublicPage{
 	{Key: "home", Label: "Landing page", Path: "/", Short: "home"},
+	{Key: "start", Label: "Getting started", Path: "/start", Short: "start"},
+	{Key: "tools", Label: "Free tools", Path: "/tools", Short: "tools"},
+	{Key: "articles", Label: "Articles", Path: "/articles", Short: "articles"},
+	{Key: "tarot_reading", Label: "Free tarot reading", Path: "/tarot-reading", Short: "draw"},
 	{Key: "psychics", Label: "Psychics", Path: "/psychics", Short: "psychics"},
 	{Key: "natal_chart", Label: "Natal chart calculator", Path: "/calculators/natal-chart", Short: "natal"},
 	{Key: "astrology", Label: "Astrology calculator", Path: "/calculators/astrology", Short: "astro"},

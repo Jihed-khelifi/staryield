@@ -904,6 +904,15 @@ type PsychicFilter struct {
 	Featured *bool
 }
 
+// AdvisorOptions skips service, account detail and live presence lookups.
+func (s *AdminService) AdvisorOptions(ctx context.Context) ([]repository.AdvisorOption, error) {
+	out, err := s.psychics.Options(ctx)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	return out, nil
+}
+
 // Psychics lists all advisors including unlisted and banned ones.
 func (s *AdminService) Psychics(ctx context.Context, f PsychicFilter) ([]AdminPsychicView, error) {
 	list, err := s.psychics.List(ctx, true)

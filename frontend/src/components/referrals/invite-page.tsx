@@ -68,7 +68,7 @@ function InviteContent({ data }: { data: MyReferrals }) {
       {!program.enabled ? <ProgramNotice /> : null}
 
       <section aria-labelledby="invite-stats-title" className="flex flex-col gap-3">
-        <h2 id="invite-stats-title" className="text-xl font-semibold text-[#17150f]">
+        <h2 id="invite-stats-title" className="text-xl font-semibold text-theme-text">
           {text("Your invites")}
         </h2>
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="referral-stats">
@@ -78,14 +78,14 @@ function InviteContent({ data }: { data: MyReferrals }) {
           <Stat label={text("Rewards left")} display={rewardsLeft(stats, program, locale, text)} testId="stat-remaining" />
         </dl>
         {stats.pending_minutes > 0 ? (
-          <p className="text-[13px] text-[var(--muted-ink)]">
+          <p className="text-[13px] text-[var(--sy-theme-text-muted)]">
             {stats.pending_minutes === 1
               ? text("1 more minute is on its way to your wallet.")
               : text("{value0} more minutes are on their way to your wallet.", { value0: new Intl.NumberFormat(locale).format(stats.pending_minutes) })}
           </p>
         ) : null}
         {stats.remaining_rewards === 0 ? (
-          <p className="text-[13px] text-[var(--muted-ink)]" data-testid="referral-cap-reached">
+          <p className="text-[13px] text-[var(--sy-theme-text-muted)]" data-testid="referral-cap-reached">
             {text("You reached the maximum number of rewarded friends. Thank you for spreading the word!")}
           </p>
         ) : null}
@@ -101,8 +101,8 @@ function Stat({ label, value, display, detail, testId }: { label: string; value?
   const { locale } = useI18n();
   return (
     <div className="flex flex-col gap-1 rounded-[12px] border border-[rgb(170_142_98/0.35)] bg-[rgb(251_246_233/0.35)] p-4 md:rounded-[4px]" data-testid={testId}>
-      <dt className="text-[11px] font-medium tracking-[0.8px] text-[#74571a] uppercase">{label}</dt>
-      <dd className="font-display text-2xl text-[#17150f]">
+      <dt className="text-[11px] font-medium tracking-[0.8px] text-theme-accent-strong uppercase">{label}</dt>
+      <dd className="font-display text-2xl text-theme-text">
         {display ?? new Intl.NumberFormat(locale).format(value ?? 0)}
         {detail ? <span className="sr-only">{` (${detail})`}</span> : null}
       </dd>
@@ -119,10 +119,10 @@ function ProgramNotice() {
       data-testid="referral-program-notice"
       data-state="paused"
     >
-      <PauseCircle aria-hidden className="mt-0.5 size-5 shrink-0 text-[#8a6a1f]" strokeWidth={1.6} />
+      <PauseCircle aria-hidden className="mt-0.5 size-5 shrink-0 text-theme-accent-strong" strokeWidth={1.6} />
       <div className="flex flex-col gap-0.5">
-        <h2 className="text-base font-semibold text-[#17150f]">{text("Invitations are paused")}</h2>
-        <p className="text-[13px] leading-[1.5] text-[var(--muted-ink)] md:text-sm">
+        <h2 className="text-base font-semibold text-theme-text">{text("Invitations are paused")}</h2>
+        <p className="text-[13px] leading-[1.5] text-[var(--sy-theme-text-muted)] md:text-sm">
           {text("New sign-ups with your link don't earn rewards right now. Minutes you already earned are kept.")}
         </p>
       </div>
@@ -146,21 +146,21 @@ function Steps({ minutes }: { minutes: number }) {
   ];
   return (
     <section aria-labelledby="invite-steps-title" className="flex flex-col gap-3">
-      <h2 id="invite-steps-title" className="text-xl font-semibold text-[#17150f]">
+      <h2 id="invite-steps-title" className="text-xl font-semibold text-theme-text">
         {text("How it works")}
       </h2>
       <ol className="grid gap-3 md:grid-cols-3">
         {steps.map((step, i) => (
           <li key={step.title} className="flex gap-3 rounded-[12px] bg-[rgb(251_246_233/0.35)] p-4 md:flex-col md:rounded-[4px]">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold text-[#8a6a1f]" aria-hidden>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold text-theme-accent-strong" aria-hidden>
               <step.icon className="size-4" strokeWidth={1.6} />
             </span>
             <div className="flex flex-col gap-1">
-              <h3 className="text-[15px] font-semibold text-[#17150f]">
+              <h3 className="text-[15px] font-semibold text-theme-text">
                 <span className="sr-only">{text("Step {value0}:", { value0: i + 1 })} </span>
                 {step.title}
               </h3>
-              <p className="text-[13px] leading-[1.5] text-[var(--muted-ink)]">{step.body}</p>
+              <p className="text-[13px] leading-[1.5] text-[var(--sy-theme-text-muted)]">{step.body}</p>
             </div>
           </li>
         ))}
@@ -221,7 +221,7 @@ function Rules({ data }: { data: MyReferrals }) {
   ];
   return (
     <section aria-labelledby="invite-rules-title" className="flex flex-col gap-2">
-      <h2 id="invite-rules-title" className="text-xl font-semibold text-[#17150f]">
+      <h2 id="invite-rules-title" className="text-xl font-semibold text-theme-text">
         {text("Questions and rules")}
       </h2>
       <Accordion type="multiple" className="flex flex-col" data-testid="referral-faq">
@@ -229,13 +229,13 @@ function Rules({ data }: { data: MyReferrals }) {
           <AccordionItem key={i} value={`invite-faq-${i}`}>
             <AccordionTrigger>{item.q}</AccordionTrigger>
             <AccordionContent className="pb-4">
-              <p className="text-sm leading-[1.6] text-[var(--muted-ink)]">{item.a}</p>
+              <p className="text-sm leading-[1.6] text-[var(--sy-theme-text-muted)]">{item.a}</p>
             </AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>
-      <p className="mt-1 flex items-center gap-2 text-[13px] text-[var(--muted-ink)]">
-        <CircleCheck aria-hidden className="size-4 text-[#8a6a1f]" strokeWidth={1.6} />
+      <p className="mt-1 flex items-center gap-2 text-[13px] text-[var(--sy-theme-text-muted)]">
+        <CircleCheck aria-hidden className="size-4 text-theme-accent-strong" strokeWidth={1.6} />
         <span>
           {text("Invites are subject to our")}{" "}
           <Link href={`/${locale}/terms`} className="underline underline-offset-2">

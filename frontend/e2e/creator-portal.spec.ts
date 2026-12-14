@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { advisor, API_URL, expectNoHorizontalScroll, signIn } from "./helpers";
+import { advisor, API_URL, expectNoHorizontalScroll, setAvailability, signedInPage, signIn } from "./helpers";
 
 // Creator partner program, portal side (docs/creator-program.md §5, §6, §7). Real stack: the API with the creators
 // backend. The specs need accounts the seed does not create (an invited creator, an active creator), so the lead's
@@ -208,13 +208,36 @@ test.describe("creator code", () => {
 });
 
 test.describe("advisor side", () => {
-  test.skip(!env("E2E_PARTNER_CLIENT_NAME"), "needs E2E_PARTNER_CLIENT_NAME");
+  test.skip(!creator.email && !env("E2E_PARTNER_CLIENT_NAME"), "needs an active creator or an existing partner conversation");
 
-  test("the advisor sees the partner badge on a partner creator's conversation", async ({ page }) => {
+  test("the advisor sees the partner badge on a partner creator's conversation", async ({ page, browser }) => {
     const ramone = advisor("ramone");
     await signIn(page, ramone.email, ramone.password);
-    await page.goto("/en/chatroom");
-    await page.getByText(env("E2E_PARTNER_CLIENT_NAME")).first().click();
-    await expect(page.getByTestId("chat-header").getByTestId("partner-badge")).toBeVisible();
+    const badge = page.getByTestId("chat-header").getByTestId("partner-badge");
+    const existing = env("E2E_PARTNER_CLIENT_NAME");
+    if (existing) {
+      await page.goto("/en/chatroom");
+      await page.getByText(existing).first().click();
+      await expect(badge).toBeVisible();
+      return;
+    }
+    // With a fresh development seed there is no conversation yet. Exercise a real
+    // request and cancel before accepting so the creator spends no minutes.
+    const client = await signedInPage(browser, creator.email, creator.password);
+    try {
+      await page.goto("/en/profile");
+      await setAvailability(page, "online");
+      await client.page.goto(`/en/chatroom?reader=${ramone.slug}`);
+      await client.page.getByRole("button", { name: /Start live chat/ }).click();
+      await page.getByTestId("incoming-request-banner").getByRole("link", { name: "Open chat" }).click();
+      await expect(badge).toBeVisible();
+      await expectNoHorizontalScroll(page);
+    } finally {
+      const cancel = client.page.getByRole("button", { name: "Cancel request" });
+      if (await cancel.isVisible()) await cancel.click();
+      await client.context.close();
+      await page.goto("/en/profile");
+      await setAvailability(page, "offline");
+    }
   });
 });

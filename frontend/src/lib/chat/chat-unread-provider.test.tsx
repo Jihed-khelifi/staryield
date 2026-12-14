@@ -91,6 +91,15 @@ describe("ChatUnreadProvider", () => {
     await waitFor(() => expect(value()).toBe("4/2"));
   });
 
+  it("keeps the newer socket count when a previous snapshot arrives late", async () => {
+    const pending = Promise.withResolvers<{ count: number; conversations: number }>();
+    h.unreadCount.mockReturnValueOnce(pending.promise);
+    render(ui());
+    act(() => h.handlers["chat.unread"]({ count: 1, conversations: 1 }));
+    await act(async () => pending.resolve({ count: 7, conversations: 3 }));
+    expect(value()).toBe("1/1");
+  });
+
   it("swallows failures and keeps the last count", async () => {
     render(ui());
     await waitFor(() => expect(value()).toBe("3/2"));

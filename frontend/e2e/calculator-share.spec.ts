@@ -9,7 +9,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 import { expectNoA11yViolations } from "./a11y";
-import { quietReportPrompt } from "./helpers";
+import { newClient, quietReportPrompt } from "./helpers";
 
 test.beforeEach(({ page }) => quietReportPrompt(page));
 
@@ -118,4 +118,23 @@ test.describe("share a calculator result as a 9:16 image", () => {
     await expect(page.getByTestId("tarot-headline")).toBeVisible();
     await expect(page.getByTestId("share-result-button")).toHaveCount(0);
   });
+});
+
+test("the saved chart exports a sign card and a public link without birth details @responsive", async ({ page, context, baseURL }) => {
+  if (!baseURL) throw new Error("A site URL is required");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+  await newClient(page, "chartshare");
+  await page.goto("/en/profile/chart");
+  const image = await downloadShareImage(page, "natal-chart");
+  expect(image).toMatchObject({ width: 1080, height: 1920 });
+  const preview = page.getByTestId("share-preview");
+  await expect(preview).toHaveAttribute("alt", /Sun in Pisces/);
+  await expect(preview).not.toHaveAttribute("alt", /1990|Top-up Tester/);
+  await page.getByTestId("share-copy").click();
+  await expect(page.getByTestId("share-feedback")).toHaveText("Link copied.");
+  const url = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+  expect(url.pathname).toBe("/en/calculators/natal-chart");
+  expect(url.hash).toBe("");
+  expect([...url.searchParams.keys()].filter((key) => key !== "ref")).toEqual([]);
+  await expectNoA11yViolations(page, ['[data-testid="share-dialog"]']);
 });

@@ -5,7 +5,7 @@ import copyEs from "@/i18n/dictionaries/copy-es.json";
 import copyFr from "@/i18n/dictionaries/copy-fr.json";
 import { FAMILY_COPY } from "@/components/seo/copy";
 import { buildRobots, DISALLOWED_PATHS } from "@/lib/seo/robots";
-import { ADVISOR_SITEMAP_PATH, buildAdvisorSitemap, buildSitemap, sitemapEntries } from "@/lib/seo/sitemap";
+import { ARTICLE_SITEMAP_PATH, ADVISOR_SITEMAP_PATH, buildAdvisorSitemap, buildSitemap, sitemapEntries } from "@/lib/seo/sitemap";
 import { screenJsonLd } from "@/lib/seo/screen-json-ld";
 import { createTranslateCopy } from "@/i18n/translate-copy";
 import { FAQ_PAGE_ENTRIES } from "@/content/faq";
@@ -68,8 +68,8 @@ describe("sitemap", () => {
 
   it("lists every indexable page in the three locales with absolute URLs and alternates", () => {
     const entries = sitemapEntries();
-    // Home, the static pages, 4 calculators, 3 hubs, 12 numbers, 22 cards and 78 pairs.
-    expect(entries).toHaveLength(1 + Object.keys(PAGE_SEO).length + 3 + 12 + 22 + 78);
+    // Home, the static pages, 4 calculators, 3 hubs, 12 numbers, 22 birth cards, 78 tarot cards and 78 pairs.
+    expect(entries).toHaveLength(1 + Object.keys(PAGE_SEO).length + 3 + 12 + 22 + 78 + 78 + 12);
     expect(sitemap).toHaveLength(entries.length * 3);
     expect(new Set(sitemap.map((entry) => entry.url)).size).toBe(sitemap.length);
     for (const entry of sitemap) {
@@ -101,7 +101,7 @@ describe("sitemap", () => {
 describe("robots.txt", () => {
   it("allows public pages, blocks private and utility paths, and points to the sitemap", () => {
     const robots = buildRobots();
-    expect(robots.sitemap).toEqual(["https://staryield.net/sitemap.xml", `https://staryield.net${ADVISOR_SITEMAP_PATH}`]);
+    expect(robots.sitemap).toEqual(["https://staryield.net/sitemap.xml", `https://staryield.net${ADVISOR_SITEMAP_PATH}`, `https://staryield.net${ARTICLE_SITEMAP_PATH}`]);
     const rules = Array.isArray(robots.rules) ? robots.rules[0] : robots.rules;
     expect(rules.userAgent).toBe("*");
     expect(rules.allow).toBe("/");
@@ -239,7 +239,7 @@ describe("structured data of the existing pages", () => {
       expect(item.acceptedAnswer.text.length).toBeGreaterThan(80);
       expect(item.acceptedAnswer.text).not.toMatch(/\]\(|^For help with this question/);
     }
-    const reset = faq.mainEntity.find((item) => /reset staryield Website account/.test(item.name))!;
+    const reset = faq.mainEntity.find((item) => /reset Staryield website account/.test(item.name))!;
     expect(reset.acceptedAnswer.text).toContain("reset link");
   });
 

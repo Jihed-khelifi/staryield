@@ -60,7 +60,7 @@ export function InlineText({ text, locale }: { text: string; locale: Locale }) {
           <a
             key={index}
             href={href}
-            className="font-semibold text-[#6b4f1d] underline decoration-[#c29a3d] underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]"
+            className="font-semibold text-theme-accent-strong underline decoration-[#c29a3d] underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]"
           >
             {part.label}
           </a>

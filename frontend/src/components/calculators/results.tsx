@@ -74,7 +74,7 @@ export function ResultDate({
         </div>
       ) : null}
       {sample ? (
-        <p className="text-xs text-[var(--muted-ink)]">{text("Sample date from the design. Change the birth date to calculate your own result.")}</p>
+        <p className="text-xs text-[var(--sy-theme-text-muted)]">{text("Sample date from the design. Change the birth date to calculate your own result.")}</p>
       ) : null}
     </section>
   );
@@ -82,7 +82,7 @@ export function ResultDate({
 
 export function Lock({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--muted-ink)]">
+    <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--sy-theme-text-muted)]">
       <LockKeyhole aria-hidden className="size-3 shrink-0" />
       {children}
     </p>
@@ -153,18 +153,18 @@ export function NatalResultView({
         <div id="chart-title">
           <StarHeading size="lg">{text("Your birth chart")}</StarHeading>
         </div>
-        <p className="mt-4 max-w-3xl font-display text-[20px] leading-snug tracking-[0.6px] text-[#17150f] uppercase md:text-[26px]" data-testid="big-three">
+        <p className="mt-4 max-w-3xl font-display text-[20px] leading-snug tracking-[0.6px] text-theme-text uppercase md:text-[26px]" data-testid="big-three">
           {natalHeadline(chart, text)}
         </p>
         {sunCusp ? (
-          <p className="mt-2 max-w-2xl text-sm text-[var(--muted-ink)]" data-testid="sun-uncertain">
+          <p className="mt-2 max-w-2xl text-sm text-[var(--sy-theme-text-muted)]" data-testid="sun-uncertain">
             {text("You were born on a cusp: the Sun moved from {value0} into {value1} that day.", { value0: text(sunCusp[0]), value1: text(sunCusp[1]) })}{" "}
             {text("Your Sun sign needs your birth time and place.")}
             {addBirthData("add-birth-time-cusp")}
           </p>
         ) : null}
         {chart.moon_sign_uncertain ? (
-          <p className="mt-2 max-w-2xl text-sm text-[var(--muted-ink)]" data-testid="moon-uncertain">
+          <p className="mt-2 max-w-2xl text-sm text-[var(--sy-theme-text-muted)]" data-testid="moon-uncertain">
             {text("The Moon changed signs on your birth date, so your Moon sign needs your birth time and place.")}
           </p>
         ) : null}
@@ -216,7 +216,7 @@ export function NatalResultView({
             </div>
           </>
         ) : null}
-        <div className="mt-10 grid max-w-3xl gap-2 text-xs text-[var(--muted-ink)]">
+        <div className="mt-10 grid max-w-3xl gap-2 text-xs text-[var(--sy-theme-text-muted)]">
           <p>
             {chart.time_known && system
               ? text("Houses: {value0}.", { value0: text(HOUSE_SYSTEM_NAMES[system] ?? system) })
@@ -271,8 +271,8 @@ export function AdvisorCta({
       style={paper ? undefined : ({ "--calc-texture": 0.62 } as React.CSSProperties)}
       data-testid="advisor-cta"
     >
-      <h2 className={cn("max-w-[1000px] font-display text-[19px] leading-[1.5] tracking-[0.48px] uppercase md:text-[24px]", !paper && "text-black")}>{title}</h2>
-      <p className={cn("max-w-[800px] text-base leading-normal", paper ? "font-light" : "text-black")}>{body}</p>
+      <h2 className={cn("max-w-[1000px] font-display text-[19px] leading-[1.5] tracking-[0.48px] uppercase md:text-[24px]", !paper && "text-theme-text")}>{title}</h2>
+      <p className={cn("max-w-[800px] text-base leading-normal", paper ? "font-light" : "text-theme-text")}>{body}</p>
       <AdvisorStrip heading="Choose an advisor" headingLevel={3} placement={placement} className="max-w-[640px] text-left" />
       <div className={cn("flex flex-wrap items-center justify-center gap-4", paper ? "pt-3" : "pt-2")}>
         <Link href={href} className="calc-cta-link" data-testid="advisor-cta-link">
@@ -351,7 +351,7 @@ export function SunSignResultView({
         <h2 className="max-w-[1000px] font-display text-[19px] leading-[1.5] tracking-[0.48px] text-ink uppercase md:text-[24px]">
           {text("Want to discover your planetary coordinates?")}
         </h2>
-        <p className="max-w-[800px] text-base leading-normal text-[var(--muted-ink)]">
+        <p className="max-w-[800px] text-base leading-normal text-[var(--sy-theme-text-muted)]">
           {text("Your Moon sign, planets, houses and aspects come from the same birth details. See the full chart for free, with no account needed.")}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
@@ -387,7 +387,7 @@ export function LifePathResultView({ result }: { result: LifePathResult }) {
           {NUMBER_CARDS.map((card) => (
             <li key={card.key} className="flex flex-col items-center gap-4 rounded-xl border border-warm-gray bg-cream p-6 md:min-h-[260px]" data-number={card.key}>
               <h3 className="font-display text-base tracking-[1.6px] uppercase">{text(card.label)}</h3>
-              <p className="font-display text-[60px] leading-none text-[#8a6a1f] md:text-[72px]">
+              <p className="font-display text-[60px] leading-none text-theme-accent-strong md:text-[72px]">
                 <span aria-hidden="true">{romanNumeral(numbers[card.key])}</span>
                 <span className="sr-only" data-testid={`number-${card.key}`}>
                   {numbers[card.key]}
@@ -397,7 +397,7 @@ export function LifePathResultView({ result }: { result: LifePathResult }) {
             </li>
           ))}
         </ul>
-        <p className="text-xs text-[var(--muted-ink)]">
+        <p className="text-xs text-[var(--sy-theme-text-muted)]">
           {text("Personal cycles for {value0}, your local date.", {
             value0: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${result.cycles.asOf}T12:00:00Z`)),
           })}

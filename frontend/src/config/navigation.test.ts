@@ -5,8 +5,8 @@ import { PUBLIC_NAV_AFTER_TOOLS, PUBLIC_NAV_BEFORE_TOOLS, TOOLS_GROUPS, TOOLS_PR
 import { isActiveHref, isActivePath, targetHref } from "@/components/layout/header/nav-href";
 
 describe("navigation config", () => {
-  it("keeps the theme toggle off: dark mode is out of scope", () => {
-    expect(FEATURES.themeToggle).toBe(false);
+  it("exposes the V3 theme controls", () => {
+    expect(FEATURES.themeToggle).toBe(true);
   });
 
   it("resolves targets: a path, the advisors by session, and pages that do not exist yet", () => {

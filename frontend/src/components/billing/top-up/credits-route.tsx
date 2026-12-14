@@ -6,17 +6,16 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/i18n-provider";
 import { useSession } from "@/lib/auth/session-provider";
 import { loginUrl, safeNext } from "@/lib/navigation";
-import { Account } from "@/components/account/account";
 
 import { CreditTopUp } from "./credit-top-up";
 
 /**
  * `/credits` (§24.7): the deep link. The same `CreditTopUp` as the in-place
- * dialog, over the account overview; closing it goes to `?next=` (a same-locale
+ * dialog on a dedicated background; closing it goes to `?next=` (a same-locale
  * path) or the profile. Signed-out visitors are sent to the login first.
  */
 export function CreditsRoute() {
-  const { locale } = useI18n();
+  const { locale, text } = useI18n();
   const router = useRouter();
   const { status } = useSession();
 
@@ -25,9 +24,9 @@ export function CreditsRoute() {
   }, [status, locale, router]);
 
   return (
-    <>
-      <Account view="overview" />
-      <CreditTopUp onClose={() => router.push(safeNext(window.location.search, locale) ?? `/${locale}/profile`)} />
-    </>
+    <main className="min-h-dvh wellness-bg">
+      <h1 className="sr-only">{text("Top up credits")}</h1>
+      <CreditTopUp onClose={() => router.replace(safeNext(window.location.search, locale) ?? `/${locale}/profile`)} />
+    </main>
   );
 }

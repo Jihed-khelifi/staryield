@@ -8,9 +8,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "STARYIELD · POLITIQUES",
     "title": "Politique de remboursement et d’annulation"
   },
@@ -53,11 +53,11 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Si vos minutes offertes sont épuisées pendant une consultation en direct, la consultation est mise en attente pendant une courte durée au lieu de se terminer (voir les [Conditions d’utilisation](/terms#free-trials-and-promotional-offers)). La mise en attente n’est pas facturée : vous ne payez que si vous ajoutez des Crédits pour continuer, ou si vous choisissez ensuite de révéler les réponses masquées pendant la mise en attente, et le prix vous est indiqué au préalable."
+          "text": "Dans les nouveaux chats, la mise en attente pour paiement suspend la facturation et les envois des deux côtés. Les messages précédents restent visibles. Si vous rechargez à temps, la discussion reprend au tarif affiché et la minute suivante est facturée. Sinon, la consultation se termine. Les règles suivantes relatives aux réponses masquées concernent uniquement les anciennes discussions compatibles. Si vos minutes offertes sont épuisées pendant une consultation en direct, la consultation est mise en attente pendant une courte durée au lieu de se terminer (voir les [Conditions d’utilisation](/terms#free-trials-and-promotional-offers)). La mise en attente n’est pas facturée : vous ne payez que si vous ajoutez des Crédits pour continuer, ou si vous choisissez ensuite de révéler les réponses masquées pendant la mise en attente, et le prix vous est indiqué au préalable."
         },
         {
           "type": "p",
-          "text": "Les offres affichées sur les boutons de réservation, les pages ou les rappels, comme « minutes gratuites pour les nouveaux membres », décrivent l’offre en vigueur au moment de leur affichage et suivent les mêmes règles."
+          "text": "Les offres affichées sur les boutons de réservation, les pages ou les rappels, comme « minutes gratuites pour les nouveaux membres », décrivent l’offre en vigueur au moment de leur affichage et suivent les mêmes règles. Ouvrir la page de recharge ou sélectionner un pack ne finalise pas un achat. Vérifiez le montant total avant de confirmer le paiement."
         },
         {
           "type": "h4",

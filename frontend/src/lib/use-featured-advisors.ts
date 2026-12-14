@@ -30,8 +30,8 @@ export type FeaturedAdvisors = AsyncState<FeaturedList> & {
  * re-sort the cards at once and refetch the selection, at most every 5 s,
  * since another advisor may now belong among the first.
  */
-export function useFeaturedAdvisors(count: number): FeaturedAdvisors {
-  const featured = useAsync((signal) => psychicsApi.featured(count, signal), [count]);
+export function useFeaturedAdvisors(count: number, reviews = false): FeaturedAdvisors {
+  const featured = useAsync((signal) => psychicsApi.featured(count, signal, reviews), [count, reviews]);
   const { reload, setData } = featured;
 
   useEffect(() => {

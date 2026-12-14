@@ -261,9 +261,9 @@ test.describe("client overview and chart tab", { tag: "@responsive" }, () => {
     await expect(overview.getByTestId("compatibility-label")).toBeVisible();
     await expect(overview.getByTestId("lucky-number")).toHaveText(/^\d+$/);
     await expect(overview.getByText("Mood", { exact: true })).toBeVisible();
-    await expect(overview.getByTestId("focus-text")).toContainText("“");
+    await expect(overview.getByTestId("focus-text")).toHaveText(/^What to focus on today · \S.+/);
     await expect(overview.getByTestId("cosmic-events").locator("li").first()).toBeVisible();
-    await expect(overview.getByText("Upcoming Cosmic Events")).toBeVisible();
+    await expect(overview.getByRole("heading", { name: "Your sky this week" })).toBeVisible();
     await expect(overview.getByRole("heading", { name: "Your horoscope" }).first()).toBeVisible();
     await settle(page);
     await expectNoA11yViolations(page, ['[data-testid="client-overview"]']);

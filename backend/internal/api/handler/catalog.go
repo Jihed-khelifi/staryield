@@ -44,6 +44,15 @@ func (h *Handler) Psychic(c echo.Context) error {
 	if err != nil {
 		return err
 	}
+	if c.QueryParam("related") == "1" {
+		// A recommendation outage must not prevent booking the requested advisor.
+		if related, err := h.svc.Catalog.Alternatives(c.Request().Context(), out.Slug, out.Skills); err == nil {
+			return ok(c, struct {
+				*service.PsychicView
+				Related []service.AdvisorCard `json:"related"`
+			}{out, related})
+		}
+	}
 	return ok(c, out)
 }
 

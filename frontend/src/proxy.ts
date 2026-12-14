@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { defaultLocale, locales } from "@/i18n/config"
 import { isRefundAlias } from "@/lib/legal/refund-aliases" // revisions 5.1
+import { parseLifePathSlug } from "@/content/seo/life-path/data"
 import { canonicalPairPath } from "@/content/seo/compatibility/data" // growth: seo
 
 const LOCALE_COOKIE = "STARYIELD_LOCALE"
@@ -39,6 +40,19 @@ export function proxy(request: NextRequest) {
     const target = request.nextUrl.clone()
     target.pathname = `/${explicit ?? getLocale(request)}/refund-policy`
     return NextResponse.redirect(target, 308)
+  }
+
+  // Keep the published life-path canonicals, including when following a short link.
+  const prefix = locales.find((lang) => segments[0] === lang)
+  const [family, slug, extra] = prefix ? segments.slice(1) : segments
+  if (family === "numerology" && slug?.startsWith("life-path-") && !extra) {
+    const key = slug.slice("life-path-".length)
+    if (key === "calculator" || parseLifePathSlug(key) !== null) {
+      const route = key === "calculator" ? "calculators/path-of-life" : `life-path-number/${key}`
+      const target = request.nextUrl.clone()
+      target.pathname = `/${prefix ?? getLocale(request)}/${route}`
+      return NextResponse.redirect(target, 308)
+    }
   }
 
   // growth (seo): a reversed sign pairing (/compatibility/leo-and-aries, with or without a locale)

@@ -171,7 +171,7 @@ export function ContactForm() {
                         }}
                       >
                         <FormControl>
-                          <SelectTrigger aria-labelledby={`${consentId}-topic`} onBlur={field.onBlur} ref={field.ref} className="bg-white">
+                          <SelectTrigger aria-labelledby={`${consentId}-topic`} onBlur={field.onBlur} ref={field.ref} className="bg-theme-surface">
                             <SelectValue />
                           </SelectTrigger>
                         </FormControl>
@@ -188,7 +188,7 @@ export function ContactForm() {
                   )}
                 />
                 <FieldRow control={form.control} name="subject" label={text("Subject")} maxLength={120}>
-                  {(field) => <Input {...field} placeholder={text("Enter your subject")} maxLength={160} className="bg-white" />}
+                  {(field) => <Input {...field} placeholder={text("Enter your subject")} maxLength={160} className="bg-theme-surface" />}
                 </FieldRow>
                 <FieldRow control={form.control} name="email" label={text("Email")}>
                   {(field) => (
@@ -199,7 +199,7 @@ export function ContactForm() {
                       inputMode="email"
                       placeholder={text("example@email.com")}
                       maxLength={254}
-                      className="bg-white"
+                      className="bg-theme-surface"
                     />
                   )}
                 </FieldRow>
@@ -215,7 +215,7 @@ export function ContactForm() {
                       {...field}
                       placeholder={text("Describe your issue in detail…")}
                       rows={6}
-                      className="min-h-36 resize-y bg-white"
+                      className="min-h-36 resize-y bg-theme-surface"
                     />
                   )}
                 </FieldRow>

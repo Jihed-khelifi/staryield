@@ -1,3 +1,4 @@
+import { zodiacPage } from "@/content/seo/compatibility/zodiac";
 import { describe, expect, it } from "vitest";
 
 import { locales, type Locale } from "@/i18n/config";
@@ -356,6 +357,27 @@ describe("sign pairs", () => {
   });
 });
 
+describe("zodiac meaning pages", () => {
+  it("links every localized sign to all twelve canonical pairings", () => {
+    for (const locale of locales) {
+      for (const sign of SIGNS) {
+        const page = zodiacPage(locale, sign);
+        expect(page.route).toBe("/zodiac/" + sign.toLowerCase());
+        expect(indexable.has(page.route)).toBe(true);
+        const links = pageLinks(page);
+        expect(new Set(links.filter((url) => url.startsWith("/compatibility/"))).size).toBe(12);
+        for (const href of links) expect(indexable.has(href), href).toBe(true);
+      }
+    }
+  });
+
+  it("accepts only known short pair aliases", () => {
+    expect(canonicalPairPath("/fr/compatibility/aries-leo")).toBe("/fr/compatibility/aries-and-leo");
+    expect(canonicalPairPath("/compatibility/leo-aries")).toBe("/compatibility/aries-and-leo");
+    expect(canonicalPairPath("/compatibility/leo-unknown")).toBeNull();
+  });
+});
+
 describe("entertainment-only wording", () => {
   /** What a card-scheme reviewer would read as a claim that conflicts with "for entertainment purposes only". */
   const CLAIMS = /certif|verifi|vetted|accura|guarant|garanti|healing|guéri|sanaci|curaci|life-changing|scientifically/i;
@@ -368,6 +390,7 @@ describe("entertainment-only wording", () => {
         compatibilityHubPage(locale),
         ...LIFE_PATH_NUMBERS.map((n) => lifePathPage(locale, n)),
         ...TAROT_SLUGS.map((slug) => tarotPage(locale, slug)!),
+        ...SIGNS.map((sign) => zodiacPage(locale, sign)),
         ...PAIR_SLUGS.map((slug) => compatibilityPage(locale, slug)!),
       ];
       for (const page of pages) expect(pageText(page).join(" ").match(CLAIMS), `${locale} ${page.route}`).toBeNull();

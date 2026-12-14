@@ -30,10 +30,10 @@ const items = [
 describe("creator header", () => {
   it("is the shared header frame with the partner tag, the portal's own links and its account block", () => {
     renderWithI18n(
-      <CreatorHeader items={items} account={<><CreatorPayoutPill label="next payout · 1 jan" amount="$274.00" hold={{ label: "on hold", href: "/en/creators/payouts" }} /><HeaderAvatar initials="lr" label="Lena R." /></>} />,
+      <CreatorHeader items={items} account={<><CreatorPayoutPill label="Next payout · 1 Jan" amount="$274.00" hold={{ label: "On hold", href: "/en/creators/payouts" }} /><HeaderAvatar initials="lr" label="Lena R." /></>} />,
     );
     expect(screen.getByTestId("site-header").getAttribute("data-width")).toBe("portal");
-    expect(screen.getByText("partner")).toBeTruthy();
+    expect(screen.getByText("Partner")).toBeTruthy();
     const nav = screen.getByRole("navigation", { name: "Menu" });
     expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Dashboard", "Links", "Earnings", "Payouts & tax"]);
     // The current section (a page below Earnings) is marked.
@@ -44,7 +44,7 @@ describe("creator header", () => {
     expect(screen.queryByTestId("header-signup-compact")).toBeNull();
     expect(screen.queryByTestId("mobile-menu-trigger")).toBeNull();
     expect(screen.getByTestId("creator-payout-pill").textContent).toContain("$274.00");
-    expect(screen.getByRole("link", { name: "on hold" }).getAttribute("href")).toBe("/en/creators/payouts");
+    expect(screen.getByRole("link", { name: "On hold" }).getAttribute("href")).toBe("/en/creators/payouts");
     expect(screen.getByRole("img", { name: "Lena R." }).textContent).toBe("LR");
   });
 

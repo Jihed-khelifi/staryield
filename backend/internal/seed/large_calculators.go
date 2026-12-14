@@ -195,6 +195,12 @@ func SeedCalculatorVisitors(ctx context.Context, db *gorm.DB, o CalculatorSeedOp
 		return res, fmt.Errorf("calculator visits: %w", r.Error)
 	}
 	res.Visits = r.RowsAffected
+	// The roll-up is the first consumer of both bulk inserts. Without
+	// statistics PostgreSQL can plan the join for an empty fixture and
+	// rescan the visit groups for each of the 200,000 visitors.
+	if err := analyzeCalculatorTables(ctx, db); err != nil {
+		return res, err
+	}
 	// last_seen_at covers the last visit (the roll-up writes both together,
 	// and the reports rely on it).
 	if err := db.WithContext(ctx).Exec(`UPDATE web_visitors w SET last_seen_at = LEAST(?::timestamptz, GREATEST(w.last_seen_at, m.d::timestamp AT TIME ZONE 'UTC' + interval '1 day' - interval '1 second'))
@@ -202,7 +208,7 @@ func SeedCalculatorVisitors(ctx context.Context, db *gorm.DB, o CalculatorSeedOp
 		WHERE w.anonymous_id = m.anonymous_id AND w.last_seen_at < m.d::timestamp AT TIME ZONE 'UTC' + interval '1 day' - interval '1 second'`, now, prefix+"%").Error; err != nil {
 		return res, fmt.Errorf("web visitors last seen: %w", err)
 	}
-	return res, analyzeCalculatorTables(ctx, db)
+	return res, nil
 }
 
 // analyzeCalculatorTables refreshes the planner's statistics after a bulk

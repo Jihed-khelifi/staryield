@@ -12,12 +12,6 @@ import type { SettingsFormValues } from "./settings-model";
 import { SettingsCard, SettingsField } from "./settings-ui";
 import { searchTimeZones, zoneLabel, type ZoneOption } from "./time-zones";
 
-const THEME_LABELS: Record<(typeof THEMES)[number], string> = {
-  "Warm Beige": "Warm Beige (Default)",
-  "Light Cream": "Light Cream",
-};
-
-
 /**
  * Appearance: colour theme (applied app-wide once saved), the language used
  * for the site and our e-mails, and the time zone (defaults to the
@@ -38,7 +32,7 @@ export function AppearanceCard() {
               <SelectContent>
                 {THEMES.map((theme) => (
                   <SelectItem key={theme} value={theme}>
-                    {text(THEME_LABELS[theme])}
+                    {text(theme)}
                   </SelectItem>
                 ))}
               </SelectContent>

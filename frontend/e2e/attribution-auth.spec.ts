@@ -72,10 +72,10 @@ test.describe("sign in and sign out", () => {
     await page.waitForURL(/\/en\/login\?next=/);
   });
 
-  test("settings and account sidebar offer sign out", async ({ page }) => {
+  test("the settings tab offers sign out", async ({ page }) => {
     await signIn(page, CLIENT.email, CLIENT.password);
     await page.goto("/en/profile/settings");
-    await expect(page.locator(".account-sidebar").getByRole("button", { name: "Sign out" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "My Space" }).getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");
     await page.getByTestId("settings-sign-out").click();
     await page.waitForURL(/\/en$/);
   });

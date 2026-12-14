@@ -1,9 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* Figma Version 3 theme tokens (--sy-theme-*), light mode only for now. */
+/* Figma Version 3 theme tokens for both colour schemes. */
+@import "./fonts.css";
 @import "./theme-tokens.css";
 @import "./advisor.css";
+@import "./directory.css";
 /* account settings, billing UI and app-wide themes (FE-SETTINGS) */
 @import "./settings.css";
 /* revisions 5.0: credit top-up dialog (Figma 1352:2362). */
@@ -18,90 +20,69 @@
 /* revisions 6.0 (§26.1): free-trial hold (banner, locked bubbles, top-up notice). */
 @import "./trial-hold.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark {
+  &:where([data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-system-theme] *) { @slot; }
+  }
+}
 
 /* ---------------------------------------------------------------------------
    Staryield design system — sourced from the Figma "Color & Texture System",
    "Typography System" and "Corner Radius System" frames.
    --------------------------------------------------------------------------- */
 :root {
-  /* Palette (Figma variables + Color & Texture frame) */
-  --ink: #15100b;
-  --deep-black: #000000;
-  --cream: #e0d5c3;
-  --cream-light: #f4f0ea;
-  --warm-gray: #c1bba9;
-  --sage: #978f6e;
-  --gold: #aa8e62;
-  --amber: #c29a3d;
-  --gold-cta: #d9a036;
-  /* Lighter end of the Wellness Center "Gradient background" (revisions 2.0). */
-  --cream-soft: #f2e9db;
-  /* Form feedback on cream: both pass WCAG AA for text (success 5.0:1,
-     danger 5.7:1 on #e0d5c3). */
-  --success: #4a5d23;
-  --danger: #991b1b;
-
-  /* Effect styles (revisions 2.0). "CTA button glow" = DROP_SHADOW #C29A3D6B,
-     offset (0, 4), radius 15, spread 0. */
-  --shadow-cta-glow: 0 4px 15px 0 rgb(194 154 61 / 0.42);
-  /* Glass buttons ("get your astrological calculation", "Join Waiting
-     List"): translucent cream over a blurred backdrop, ink hairline. */
-  --glass-bg: rgb(224 213 195 / 0.2);
-  --glass-border: var(--deep-black);
-  /* Input sample text: Source Serif 4 Regular, #000000 at 16 % opacity. */
-  --placeholder: rgb(0 0 0 / 0.16);
-
-  /* Hairline used on every card / column / divider in the design */
-  --hairline: rgb(170 142 98 / 0.2);
-
-  /* shadcn semantic tokens mapped onto the Staryield palette */
-  --background: var(--warm-gray);
-  --foreground: var(--ink);
-  --card: var(--cream);
-  --card-foreground: var(--ink);
-  --popover: var(--cream);
-  --popover-foreground: var(--ink);
-  --primary: var(--gold-cta);
-  --primary-foreground: var(--ink);
-  --secondary: var(--sage);
-  --secondary-foreground: var(--ink);
-  --muted: var(--sage);
-  --muted-foreground: rgb(21 16 11 / 0.65);
-  --accent: var(--gold);
-  --accent-foreground: var(--cream-light);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: var(--cream-light);
-  --border: var(--hairline);
-  --input: var(--hairline);
-  --ring: var(--amber);
+  --shadow-cta-glow: 0 4px 15px rgb(194 154 61 / 42%);
+  --deep-black: var(--sy-theme-text);
+  --placeholder: var(--sy-theme-text-muted);
+  --success: var(--sy-theme-success-text);
+  --danger: var(--sy-theme-danger-text);
+  --background: var(--sy-theme-surface);
+  --foreground: var(--sy-theme-text);
+  --card: var(--sy-theme-surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--sy-color-amber);
+  --primary-foreground: var(--sy-theme-on-accent);
+  --secondary: var(--sy-theme-surface-2);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: var(--sy-theme-text-muted);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--sy-theme-danger-text);
+  --destructive-foreground: var(--sy-theme-surface);
+  --border: var(--sy-theme-border);
+  --input: var(--border);
+  --ring: var(--sy-theme-accent-strong);
 
   /* Corner Radius System: SMALL 4px · MEDIUM 8px · LARGE 16px */
   --radius: 8px;
 
-  --sidebar: var(--cream);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--gold-cta);
-  --sidebar-primary-foreground: var(--ink);
-  --sidebar-accent: var(--sage);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--hairline);
-  --sidebar-ring: var(--amber);
+  --sidebar: var(--sy-theme-bg);
+  --sidebar-foreground: var(--sy-theme-text);
+  --sidebar-primary: var(--sy-color-amber);
+  --sidebar-primary-foreground: var(--sy-theme-text);
+  --sidebar-accent: var(--sy-theme-text-faint);
+  --sidebar-accent-foreground: var(--sy-theme-text);
+  --sidebar-border: var(--sy-theme-border);
+  --sidebar-ring: var(--sy-color-amber);
 }
 
 @theme inline {
   /* Brand colors, available as bg-cream, text-ink, border-gold, … */
-  --color-ink: var(--ink);
+  --color-ink: var(--sy-theme-text);
   --color-deep-black: var(--deep-black);
-  --color-cream: var(--cream);
-  --color-cream-light: var(--cream-light);
-  --color-warm-gray: var(--warm-gray);
-  --color-sage: var(--sage);
-  --color-gold: var(--gold);
-  --color-amber: var(--amber);
-  --color-gold-cta: var(--gold-cta);
-  --color-hairline: var(--hairline);
-  --color-cream-soft: var(--cream-soft);
+  --color-cream: var(--sy-theme-bg);
+  --color-cream-light: var(--sy-theme-surface);
+  --color-warm-gray: var(--sy-theme-border);
+  --color-sage: var(--sy-theme-text-faint);
+  --color-gold: var(--sy-theme-accent);
+  --color-amber: var(--sy-color-amber);
+  --color-gold-cta: var(--sy-color-amber);
+  --color-hairline: var(--sy-theme-border);
+  --color-cream-soft: var(--sy-theme-surface-2);
   --color-success: var(--success);
   --color-danger: var(--danger);
 
@@ -202,8 +183,8 @@
 
 /* Glass secondary buttons: translucent cream over a blurred backdrop. */
 @utility glass {
-  background-color: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background-color: var(--sy-theme-x-accent-a14);
+  border: 1px solid var(--sy-theme-border);
   -webkit-backdrop-filter: blur(8px) saturate(1.2);
   backdrop-filter: blur(8px) saturate(1.2);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
@@ -213,21 +194,24 @@
   }
 }
 
-/* Wellness Center "Gradient background": cream → #F2E9DB at 164.8°, with
-   the 20 % dot pattern (≈3.5 px light dots on a 24 px grid, sampled from
-   the Figma render). Pure CSS, so no image request is needed. */
 @utility wellness-bg {
-  background-color: var(--cream);
+  background-color: var(--sy-theme-bg);
   background-image:
-    radial-gradient(circle, rgb(255 255 255 / 0.22) 1.6px, transparent 2px),
-    linear-gradient(164.8deg, var(--cream) 11.1%, var(--cream-soft) 101.78%);
-  background-size:
-    24px 24px,
-    100% 100%;
-  background-position:
-    12px 4px,
-    0 0;
-  background-attachment: local, scroll;
+    linear-gradient(var(--sy-theme-cover-surface), var(--sy-theme-surface)),
+    linear-gradient(var(--sy-theme-cover-bg), var(--sy-theme-cover-bg)),
+    radial-gradient(ellipse 85% 36rem at 50% 0, #f2cf8661, #f2cf8614 60%, transparent),
+    linear-gradient(#ede3d2, #e2d4bd);
+  @media (min-width: 1024px) {
+    background-image:
+      linear-gradient(var(--sy-theme-cover-surface), var(--sy-theme-surface)),
+      linear-gradient(var(--sy-theme-cover-bg), var(--sy-theme-cover-bg)),
+      radial-gradient(ellipse 520px 430px at 12% 4%, #eace994d, transparent),
+      radial-gradient(ellipse 560px 530px at 88% 22%, #e5d3b138, transparent),
+      radial-gradient(ellipse 620px 264px at 45% -8%, #eace9921, transparent),
+      radial-gradient(ellipse 520px 510px at 6% 69%, #d3ccae39, transparent),
+      radial-gradient(ellipse 700px 430px at 70% 106%, #eace992f, transparent),
+      linear-gradient(143deg, #efe6d6 14%, #e0d1b8 86%);
+  }
 }
 
 /* Advisor cards: the aged-paper texture in overlay mode at 24 % opacity. */
@@ -250,9 +234,7 @@
   }
 }
 
-/* Input sample text everywhere (Figma: Source Serif 4 Regular, #000 @ 16 %).
-   Every field keeps a visible label, so the faint sample text is never the
-   only description of a control. */
+/* Keep examples legible in both appearances. */
 ::placeholder {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -262,8 +244,6 @@
 
 /* Shared Figma screen regions. */
 :root {
-  --background: var(--cream);
-  --gold-cta: var(--amber);
   --radius-lg: 16px;
 }
 a,
@@ -278,7 +258,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 3px;
 }
 button,
@@ -286,9 +266,12 @@ select,
 input[type="checkbox"] {
   cursor: pointer;
 }
-.public-frame,
+.public-frame {
+  background: var(--sy-theme-surface);
+  min-height: 100dvh;
+}
 .dashboard-page {
-  background: var(--cream);
+  @apply wellness-bg;
   min-height: 100dvh;
 }
 .public-frame > main {
@@ -297,13 +280,13 @@ input[type="checkbox"] {
 .site-header {
   width: 100%;
   height: 80px;
-  padding: 0 80px;
+  padding-inline: max(24px, calc((100% - 1280px) / 2));
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--gold);
+  border-bottom: 1px solid var(--sy-theme-accent);
   flex-shrink: 0;
-  background: var(--cream);
+  background: transparent;
 }
 .brand {
   display: inline-flex;
@@ -350,13 +333,14 @@ input[type="checkbox"] {
   content: "";
   position: absolute;
   height: 2px;
-  width: 16px;
-  background: var(--amber);
-  left: calc(50% - 8px);
+  width: 100%;
+  background: var(--sy-color-amber);
+  left: 0;
   bottom: -12px;
 }
 .dashboard-page .desktop-nav {
-  text-transform: uppercase;
+  font: 500 15px var(--font-source-serif), Georgia, serif;
+  align-items: center;
 }
 /* Version 3 announcement bar (Figma 1405:6130): serif 13 px on the theme background. */
 .promo-bar {
@@ -372,20 +356,24 @@ input[type="checkbox"] {
   background-color: var(--sy-theme-bg);
 }
 .balance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--sy-theme-surface);
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 99px;
-  padding: 8px 16px;
+  padding: 6px 6px 6px 14px;
   white-space: nowrap;
 }
 .gold-button {
-  background-color: var(--amber);
+  background-color: var(--sy-color-amber);
   background-image: url("https://assets.staryield.net/assets/figma/fb9ee.jpg");
   background-size: cover;
   background-blend-mode: overlay;
-  color: var(--ink);
-  border: 1px solid var(--gold);
+  color: var(--sy-theme-on-accent);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 6px;
   font-family: var(--font-display);
   text-transform: uppercase;
@@ -451,10 +439,10 @@ input[type="checkbox"] {
   text-transform: uppercase;
   font-size: 11px;
   font-weight: 600;
-  /* a11y: bright gold (--amber) on cream is 1.8:1, and the identity manual
+  /* a11y: bright gold (--sy-color-amber) on cream is 1.8:1, and the identity manual
      keeps gold tones off small copy; the darker gold of the same hue reads
      4.8:1 (same token as the advisor pages). */
-  color: var(--advisor-gold-text, #6b5630);
+  color: var(--sy-theme-accent-strong, #6b5630);
   letter-spacing: 2px;
 }
 .field {
@@ -467,11 +455,11 @@ input[type="checkbox"] {
 .field select,
 .field textarea {
   width: 100%;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 8px;
-  background: var(--cream);
+  background: var(--sy-theme-bg);
   padding: 8px 12px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   min-width: 0;
   font: inherit;
 }
@@ -507,8 +495,9 @@ input[type="checkbox"] {
 .radiant-panel {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  background-color: var(--sage);
+  /* The oversized decorative rays must not create a nested scroll area on focus. */
+  overflow: clip;
+  background-color: light-dark(#978f6e, var(--sy-theme-band));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -541,7 +530,7 @@ input[type="checkbox"] {
   font-size: 48px;
   line-height: 70px;
   letter-spacing: 2.4px;
-  color: #000;
+  color: var(--sy-theme-text);
 }
 .radiant-brand {
   display: flex;
@@ -555,30 +544,36 @@ input[type="checkbox"] {
   position: relative;
   width: 544px;
   max-width: 100%;
-  background-color: var(--cream);
+  background-color: var(--sy-theme-surface);
   border-radius: 20px;
   overflow: hidden;
 }
 .auth-card-body {
   padding: 40px 48px 20px;
 }
-.auth-input {
-  background: rgba(193, 187, 169, 0.3);
-  border: 0;
-  height: 39px;
+.auth-input,
+.auth-date-parts input {
+  background: var(--sy-input-soft);
+  color: var(--sy-theme-text);
+  border: 1px solid var(--sy-theme-border);
+  height: 48px;
+  border-radius: 8px;
   font-family: var(--font-serif);
   font-size: 18px;
-  letter-spacing: 1px;
+  scroll-margin-block: 5rem;
   box-shadow: none;
 }
 .auth-input::placeholder {
   color: var(--placeholder);
 }
 .auth-continue {
-  height: 38px;
+  min-height: 48px;
+  height: auto;
+  white-space: normal;
   border-radius: 0;
-  border-block: 1px solid var(--ink);
-  font-size: 24px;
+  padding: 10px 16px;
+  font-size: clamp(18px, 4vw, 22px);
+  line-height: 1.3;
 }
 .auth-legal {
   display: block;
@@ -608,7 +603,7 @@ input[type="checkbox"] {
 }
 .auth-input:focus-visible,
 .auth-date-parts input:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 40%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sy-theme-accent) 40%, transparent);
 }
 [data-slot="field"][data-valid]:not([data-invalid]) .auth-input,
 [data-slot="field"][data-valid]:not([data-invalid]) .auth-date-parts input {
@@ -627,7 +622,7 @@ input[type="checkbox"] {
   gap: 6px 16px;
   margin-top: 10px;
   font-size: 12px;
-  color: rgb(0 0 0 / 0.55);
+  color: var(--sy-theme-text-muted);
 }
 .auth-password-checks li {
   display: flex;
@@ -641,14 +636,6 @@ input[type="checkbox"] {
 .auth-card-birth {
   width: 600px;
 }
-.auth-date-parts input {
-  height: 39px;
-  border: 0;
-  border-radius: 6px;
-  background: rgba(193, 187, 169, 0.3);
-  font-family: var(--font-serif);
-  font-size: 18px;
-}
 .auth-date-parts input::placeholder {
   color: var(--placeholder);
 }
@@ -656,15 +643,15 @@ input[type="checkbox"] {
   width: 624px;
   max-width: 100%;
   position: relative;
-  border: 1.5px solid var(--cream);
+  border: 1.5px solid var(--sy-theme-bg);
   border-radius: 24px;
   padding: 48px;
-  background-color: var(--cream);
+  background-color: var(--sy-theme-bg);
 }
 .result-date {
   text-align: center;
   padding: 64px 24px;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--sy-theme-border);
 }
 .result-art {
   text-align: center;
@@ -673,13 +660,13 @@ input[type="checkbox"] {
 }
 .result-insight {
   padding: 48px max(24px, 8vw);
-  background-color: var(--sage);
-  color: var(--cream-light);
+  background-color: var(--sy-theme-text-faint);
+  color: var(--sy-theme-surface);
 }
 .result-cta {
   padding: 100px 24px;
   text-align: center;
-  background-color: var(--cream);
+  background-color: var(--sy-theme-bg);
 }
 .number-tiles {
   display: grid;
@@ -689,7 +676,7 @@ input[type="checkbox"] {
   max-width: 1280px;
 }
 .number-tile {
-  border: 1px solid var(--warm-gray);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 12px;
   padding: 24px;
 }
@@ -699,65 +686,6 @@ input[type="checkbox"] {
   margin: 48px auto 0;
 }
 
-.psychics-browse {
-  padding: 44px 32px 64px;
-}
-/* Revisions 2.0: the browse page and every Wellness Center account view
-   (overview, chart, analytics, settings) sit on the gradient + dot pattern. */
-.dashboard-page:has(> .psychics-browse),
-.dashboard-page:has(> .account-wrap) {
-  background-color: var(--cream);
-  background-image:
-    radial-gradient(circle, rgb(255 255 255 / 0.22) 1.6px, transparent 2px),
-    linear-gradient(164.8deg, var(--cream) 11.1%, var(--cream-soft) 101.78%);
-  background-size:
-    24px 24px,
-    100% 100%;
-  background-position:
-    12px 4px,
-    0 0;
-}
-.advisor-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 320px);
-  justify-content: center;
-  gap: 24px;
-  margin-top: 44px;
-}
-/* Figma 174:805: no fill — the aged-paper texture in overlay mode
-   (`texture-24` on the element) over the page gradient. The design's 498px is
-   a minimum: the card grows to hold the book button under the profile bar
-   (cards of a row stretch to one height, the bar and the button stay at the
-   bottom), so nothing is ever cut off by `overflow: hidden`. */
-.advisor-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 498px;
-  border: 1px solid var(--gold);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px #00000008;
-}
-.advisor-card-image {
-  width: 100%;
-  height: 220px;
-  object-fit: cover;
-  object-position: 50% 25%;
-}
-.advisor-card-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 35px 16px 0 17px;
-}
-.advisor-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.advisor-card-copy h2 {
-  color: #15100b;
-}
 /* The advisor status dot (directory cards on desktop, the booking bar and the
    advisor strip): gold, amber with a glow when online, hollow when offline,
    so the status is not told by colour alone. */
@@ -767,162 +695,33 @@ input[type="checkbox"] {
   width: 8px;
   height: 8px;
   border-radius: 4px;
-  background: var(--gold);
+  background: var(--sy-theme-accent);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 }
 .status-dot.online {
-  background: var(--amber);
+  background: var(--sy-color-amber);
   box-shadow: 0 0 0 3px rgb(194 154 61 / 0.28);
 }
 .status-dot.offline {
   background: transparent;
-  border: 1.5px solid var(--gold);
+  border: 1.5px solid var(--sy-theme-accent);
   box-shadow: none;
 }
-.advisor-status-dot {
-  display: none;
-}
-.advisor-skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.advisor-skills li {
-  font-size: 11px;
-  font-weight: 300;
-  color: var(--ink);
-}
-.advisor-card-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 16px;
-  font-size: 11px;
-}
-.advisor-card-star {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin: 0 4px 2px 0;
-  vertical-align: middle;
-}
-.advisor-card-meta strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-.advisor-card-headline {
-  display: -webkit-box;
-  margin-top: 14px;
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-@media (min-width: 768px) {
-  /* Desktop card (Figma 408:1525): a status dot before the name, skill
-     chips, and the gold profile bar pinned near the bottom. */
-  .advisor-card-copy h2 {
-    font-size: 28px;
-  }
-  .advisor-card-head .status-pill {
-    display: none;
-  }
-  .advisor-status-dot {
-    display: inline-block;
-    margin: 0 8px 4px 0;
-    vertical-align: middle;
-  }
-  .advisor-skills li {
-    padding: 1px 8px;
-    border-radius: 4px;
-    background: rgb(151 143 110 / 0.3);
-    line-height: 13px;
-  }
-}
-@media (max-width: 767px) {
-  /* Mobile (Figma 867:16529): one line of skills, "·"-separated. */
-  .advisor-skills {
-    display: block;
-    margin-top: 8px;
-    overflow: hidden;
-    color: var(--sage);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .advisor-skills li {
-    display: inline;
-    color: inherit;
-  }
-  .advisor-skills li + li::before {
-    content: " · ";
-    white-space: pre;
-  }
-  .advisor-card-reviews {
-    font-weight: 600;
-  }
-}
-.advisor-profile-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 29px;
-  margin: auto -16px 0 -17px;
-  text-transform: uppercase;
-  letter-spacing: 0.65px;
-  font-family: var(--font-display);
-  font-size: 13px;
-  color: var(--ink);
-  background: var(--amber)
-    url("https://assets.staryield.net/assets/figma/fb9ee.jpg") center/cover;
-  background-blend-mode: overlay;
-  border-top: 0.5px solid rgb(0 0 0 / 0.15);
-  box-shadow: var(--shadow-cta-glow);
-}
-/* The book button under the profile bar (desktop: the card's last element). */
-.advisor-card-book {
-  margin: 12px 0 20px;
-}
 .status-pill {
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 99px;
   font-size: 12px;
   padding: 5px 12px;
   white-space: nowrap;
 }
 .status-pill.online {
-  background: var(--amber);
+  background: var(--sy-color-amber);
   border-color: transparent;
-}
-.psychic-profile {
-  margin: 0 auto;
-  padding: 64px 80px;
-  max-width: 1440px;
-}
-.profile-hero {
-  display: grid;
-  grid-template-columns: 480px minmax(0, 1fr);
-  gap: 48px;
-}
-.profile-hero > div:first-child {
-  height: 520px;
 }
 .stat-tile {
   padding: 16px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 12px;
-}
-.profile-details {
-  margin-top: 48px;
-  padding-top: 48px;
-  border-top: 1px solid var(--gold);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 480px;
-  gap: 64px;
 }
 /* Reflow Figma auto-layout regions while keeping illustrations in their own coordinate system. */
 .figma-content
@@ -959,20 +758,6 @@ html:not([lang="en"]) .figma-content > .figma-section {
   }
   .desktop-nav {
     gap: 20px;
-  }
-  .profile-hero {
-    grid-template-columns: minmax(300px, 0.8fr) 1fr;
-    gap: 32px;
-  }
-  .profile-details {
-    grid-template-columns: 1.2fr 1fr;
-    gap: 32px;
-  }
-  .psychic-profile {
-    padding-inline: 32px;
-  }
-  .advisor-grid {
-    grid-template-columns: repeat(3, minmax(0, 320px));
   }
   .figma-content [data-name="Section / Hero"] {
     gap: 32px;
@@ -1013,61 +798,16 @@ html:not([lang="en"]) .figma-content > .figma-section {
   .site-footer {
     padding: 40px 20px 32px;
   }
-  /* Revisions 2.0 mobile tab bar (Figma 867:16324): a floating pill, the
-     active tab is a cream capsule showing icon + label. */
-  .mobile-navigation {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    position: fixed;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    left: 12px;
-    right: 12px;
-    z-index: 30;
-    height: 56px;
-    padding: 0 8px;
-    border: 1px solid rgb(194 154 61 / 0.35);
-    border-radius: 28px;
-    background: rgb(250 245 233 / 0.94);
-    box-shadow: 0 8px 24px rgb(23 21 15 / 0.12);
-    backdrop-filter: blur(8px);
-  }
-  .mobile-navigation a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-width: 64px;
-    height: 44px;
-    border-radius: 22px;
-    font-size: 12px;
-    padding: 0 12px;
-    color: #5e5a4b;
-  }
-  .mobile-navigation .active {
-    flex-direction: row;
-    gap: 8px;
-    color: var(--ink);
-    font-weight: 600;
-    background: #f3e9d2;
-    font-size: 13px;
-  }
-  .mobile-navigation .active svg {
-    color: var(--ink);
-  }
-  .dashboard-page {
-    padding-bottom: 88px;
-    background-color: #f3ecda;
-  }
   .radiant-panel {
     min-height: calc(100dvh - 68px);
     padding: 56px 0 0;
   }
   .auth-panel {
     min-height: 100dvh;
+    padding-top: max(56px, env(safe-area-inset-top));
+    padding-bottom: var(--kb-inset, 0px);
   }
-  .auth-panel ~ footer {
+  .public-frame:has(.auth-panel) > footer {
     display: none;
   }
   .public-frame:has(.auth-panel) > .site-header,
@@ -1087,43 +827,34 @@ html:not([lang="en"]) .figma-content > .figma-section {
     font-size: 31.74px;
     line-height: 49px;
     letter-spacing: 1.587px;
-    color: #3b3b3b;
+    color: var(--sy-theme-text);
+  }
+  .auth-continue {
+    scroll-margin-block: 16px;
   }
   .auth-card {
     border-radius: 24px 24px 0 0;
     width: 100%;
     flex: 1;
-    padding-top: 90px;
-    background-color: #f5efdf;
+    padding-top: clamp(0px, 3svh, 24px);
   }
   .auth-card-body {
-    padding: 24px 35px 46px;
+    padding: 24px clamp(16px, 6vw, 35px) 32px;
   }
   .auth-card-body h1 {
     font-size: 30px;
   }
-  .auth-input {
-    height: 55px;
-    border-radius: 18px;
+  .auth-input,
+  .auth-date-parts input {
+    height: 52px;
+    border-radius: 12px;
     font-size: 16px;
-    background: #fffdf7;
-    letter-spacing: 0;
-  }
-  .auth-continue {
-    height: 46px;
-    font-size: 30px;
   }
   .auth-legal {
-    padding: 40px 0 70px;
+    padding: 28px 12px max(32px, env(safe-area-inset-bottom));
   }
   .auth-card-birth {
     width: 100%;
-  }
-  .auth-date-parts input {
-    height: 55px;
-    border-radius: 18px;
-    font-size: 16px;
-    background: #fffdf7;
   }
   .auth-password-checks {
     grid-template-columns: minmax(0, 1fr);
@@ -1161,87 +892,6 @@ html:not([lang="en"]) .figma-content > .figma-section {
     transform-origin: top left;
   }
 
-  .psychics-browse {
-    padding: 28px 16px 24px;
-  }
-  .advisor-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-top: 22px;
-  }
-  /* revisions 6.0 (§26.2): the text column is `minmax(0, 1fr)` and may shrink
-     (min-width: 0), so the one-line skills list cannot push the card wider
-     than the screen, whatever the text size. */
-  .advisor-card {
-    display: grid;
-    grid-template-columns: 33% minmax(0, 1fr);
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    min-height: 188px;
-    border-radius: 12px;
-    background: #faf6ea;
-  }
-  .advisor-card-image {
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    object-position: 50% 30%;
-  }
-  .advisor-card-copy {
-    min-width: 0;
-    padding: 16px 14px;
-    overflow-wrap: anywhere;
-  }
-  .advisor-card-copy h2 {
-    font-size: 25px;
-  }
-  .advisor-card-copy .status-pill {
-    flex: none;
-    font-size: 10px;
-    padding: 5px 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .advisor-profile-link {
-    margin: 20px 0 0;
-    padding: 0;
-    height: auto;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    letter-spacing: normal;
-    font-family: var(--font-serif);
-    font-size: 11px;
-  }
-  /* Phones: the card's own padding ends it. */
-  .advisor-card-book {
-    margin-bottom: 0;
-  }
-  .psychic-profile {
-    padding: 26px 16px;
-  }
-  .profile-hero {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .profile-hero > div:first-child {
-    height: 380px;
-  }
-  .profile-hero h1 {
-    font-family: var(--font-serif);
-    font-size: 38px;
-  }
-  .profile-hero .stat-tile {
-    padding: 12px 8px;
-  }
-  .profile-details {
-    grid-template-columns: 1fr;
-    gap: 36px;
-    margin-top: 32px;
-    padding-top: 32px;
-  }
   .figma-content > .figma-section {
     flex-direction: column;
     padding: 48px 24px;
@@ -1320,45 +970,9 @@ html {
   }
 }
 .account-wrap {
-  padding: 9px 32px 24px;
-}
-.affirmation {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--sage);
-  border-radius: 3px;
-  padding: 16px 20px;
-  color: var(--cream-light);
-  font-size: 13px;
-  margin-bottom: 9px;
-}
-.affirmation strong {
-  font-size: 14px;
-}
-.account-body {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  border: 1px solid var(--gold);
-  min-height: 760px;
-}
-.account-sidebar {
-  background: var(--warm-gray);
-  border-right: 1px solid var(--gold);
-}
-.account-sidebar > a {
-  display: block;
-  padding: 10px 16px;
-  border-top: 1px solid var(--gold);
-  font-size: 16px;
-}
-.account-sidebar > a.active {
-  background: var(--sage);
-  color: var(--cream-light);
-  font-weight: 600;
+  padding: clamp(16px, 4vw, 48px);
 }
 .account-main {
-  padding: 24px 28px;
   min-width: 0;
 }
 .overview-top {
@@ -1372,7 +986,7 @@ html {
   gap: 16px;
 }
 .overview-stats .stat-tile {
-  background: var(--warm-gray);
+  background: var(--sy-theme-border);
   min-width: 150px;
   border-radius: 3px;
   padding: 16px;
@@ -1385,7 +999,7 @@ html {
   grid-template-columns: 180px 1fr;
   padding: 56px 0 32px;
   margin-block: 32px;
-  border-block: 1px solid var(--sage);
+  border-block: 1px solid var(--sy-theme-text-faint);
 }
 .cosmic-events {
   display: grid;
@@ -1397,8 +1011,8 @@ html {
   align-items: center;
   gap: 16px;
   padding: 16px;
-  border: 1px solid var(--gold);
-  background: var(--warm-gray);
+  border: 1px solid var(--sy-theme-accent);
+  background: var(--sy-theme-border);
   border-radius: 4px;
 }
 .event-icon {
@@ -1407,15 +1021,15 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--sage);
+  background: var(--sy-theme-text-faint);
   border-radius: 50%;
-  color: var(--cream-light);
+  color: var(--sy-theme-surface);
   flex-shrink: 0;
 }
 .focus-card {
   padding: 20px;
-  background: var(--sage);
-  color: var(--cream-light);
+  background: var(--sy-theme-text-faint);
+  color: var(--sy-theme-surface);
   border-radius: 4px;
 }
 .settings-fields {
@@ -1423,8 +1037,8 @@ html {
   grid-template-columns: 1fr 1fr;
   gap: 24px 20px;
   padding: 24px 16px;
-  background: var(--warm-gray);
-  border: 1px solid var(--gold);
+  background: var(--sy-theme-border);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 4px;
 }
 .settings-preferences {
@@ -1435,8 +1049,8 @@ html {
 }
 .preference-card {
   padding: 20px;
-  border: 1px solid var(--gold);
-  background: var(--warm-gray);
+  border: 1px solid var(--sy-theme-accent);
+  background: var(--sy-theme-border);
   border-radius: 4px;
 }
 .notification-row {
@@ -1444,7 +1058,7 @@ html {
   justify-content: space-between;
   align-items: center;
   padding-block: 12px;
-  border-bottom: 1px solid var(--gold);
+  border-bottom: 1px solid var(--sy-theme-accent);
   font-size: 14px;
 }
 .notification-row:last-child {
@@ -1454,7 +1068,7 @@ html {
   appearance: none;
   width: 44px;
   height: 23px;
-  background: var(--sage);
+  background: var(--sy-theme-text-faint);
   border-radius: 99px;
   position: relative;
   transition: background 0.2s;
@@ -1466,12 +1080,12 @@ html {
   left: 3px;
   width: 17px;
   height: 17px;
-  background: var(--ink);
+  background: var(--sy-theme-text);
   border-radius: 50%;
   transition: transform 0.2s;
 }
 .notification-switch:checked {
-  background: var(--amber);
+  background: var(--sy-color-amber);
 }
 .notification-switch:checked::after {
   transform: translateX(21px);
@@ -1515,20 +1129,20 @@ html {
   margin: 48px auto 0;
   max-width: 800px;
   padding: 60px;
-  background-color: var(--cream);
-  border: 1px solid var(--gold);
+  background-color: var(--sy-theme-bg);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 8px;
   box-shadow: 0 16px 24px #00000008;
 }
 .contact-card input:not([type="checkbox"]),
 .contact-card textarea {
-  background: white;
+  background: var(--sy-theme-surface);
 }
 .attachment-dropzone {
   display: block;
   position: relative;
-  background: #fff8;
-  border: 1px dashed var(--gold);
+  background: color-mix(in srgb, var(--sy-theme-surface) 65%, transparent);
+  border: 1px dashed var(--sy-theme-accent);
   border-radius: 8px;
   padding: 32px 16px;
   text-align: center;
@@ -1536,7 +1150,7 @@ html {
   cursor: pointer;
 }
 .attachment-dropzone:focus-within {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
 }
 /* Modal backdrops ("Overlay / Top Up / With Backdrop"): the page behind a
    dialog is blurred, not just dimmed. Browsers without backdrop-filter get a
@@ -1580,29 +1194,6 @@ html {
   }
 }
 @media (max-width: 767px) {
-  .account-wrap {
-    padding: 0;
-  }
-  .affirmation {
-    padding: 16px;
-    border-radius: 0;
-    margin: 0;
-  }
-  .affirmation strong {
-    text-transform: uppercase;
-    font-size: 12px;
-  }
-  .account-body {
-    display: block;
-    border: 0;
-    min-height: 0;
-  }
-  .account-sidebar {
-    display: none;
-  }
-  .account-main {
-    padding: 26px 16px;
-  }
   .overview-top {
     flex-direction: column;
     gap: 26px;
@@ -1631,14 +1222,14 @@ html {
     top: 5px;
     width: 27px;
     height: 27px;
-    color: var(--amber);
+    color: var(--sy-color-amber);
   }
   .horoscope {
     display: block;
-    background: #faf6ea;
+    background: var(--sy-theme-surface);
     margin: 24px 0;
     padding: 24px 20px;
-    border: 1px solid var(--gold);
+    border: 1px solid var(--sy-theme-accent);
     border-radius: 14px;
     box-shadow: 0 16px 24px #0001;
   }
@@ -1671,15 +1262,11 @@ html {
   .focus-card p {
     font-size: 20px;
   }
-  .account-settings,
-  .account-chart {
-    padding: 0 16px 28px;
-  }
   .profile-tabs {
     display: block;
     padding: 20px 0;
     margin-bottom: 24px;
-    border-bottom: 1px solid var(--gold);
+    border-bottom: 1px solid var(--sy-theme-accent);
   }
   .profile-tabs > h1 {
     font-size: 19px;
@@ -1694,7 +1281,7 @@ html {
   .profile-tabs nav .active {
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: var(--amber);
+    text-decoration-color: var(--sy-color-amber);
     text-underline-offset: 8px;
   }
   .settings-fields {
@@ -1702,7 +1289,7 @@ html {
     gap: 22px;
     padding: 20px;
     border-radius: 12px;
-    background: #faf6ea;
+    background: var(--sy-theme-surface);
   }
   .settings-preferences {
     grid-template-columns: 1fr;
@@ -1710,7 +1297,7 @@ html {
   }
   .preference-card {
     border-radius: 12px;
-    background: #faf6ea;
+    background: var(--sy-theme-surface);
   }
   .account-chart-grid {
     display: flex;
@@ -1789,9 +1376,6 @@ html {
   transform: scale(calc(100cqw / 1404.082px));
   transform-origin: top left;
 }
-/* Themes are app-wide now: html[data-theme] (settings.css). The old
-   dashboard-only .theme-light class is intentionally inert. */
-
 @media (max-width: 767px) {
   .account-affirmation-secondary {
     display: none;
@@ -1906,19 +1490,19 @@ html {
   .chat-reader-portrait {
     width: 42px;
     height: 42px;
-    border: 1px solid var(--cream-light);
+    border: 1px solid var(--sy-theme-surface);
     border-radius: 6px;
     object-fit: cover;
   }
   .chat-reader-status {
-    color: var(--cream-light);
+    color: var(--sy-theme-surface);
     font-family: var(--font-serif);
     font-size: 9px;
     font-weight: 600;
   }
   .chat-session-notice {
     display: block;
-    background: #ffffff55;
+    background: var(--sy-theme-surface-2);
     margin: 12px 12px 0;
     padding: 6px 10px;
     border-radius: 99px;
@@ -1932,7 +1516,7 @@ html {
   .message-bubble {
     max-width: 85%;
     width: 286px;
-    background: #fbf6e9;
+    background: var(--sy-theme-surface);
     border-radius: 12px;
     padding: 10px 12px;
     gap: 5px;
@@ -1943,102 +1527,7 @@ html {
   .message-bubble > time {
     font-size: 8px;
   }
-  .advisor-card-copy {
-    padding: 14px;
-  }
-  /* Figma 867:16529: name 23 px serif on one line (ellipsis), the status pill
-     beside it. The row wraps (pill below) only when text is enlarged so much
-     that the name would be cut to nothing. */
-  .advisor-card-head {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-  }
-  .advisor-card-copy h2 {
-    position: relative; /* contains its visually hidden status text */
-    flex: 1 1 6ch; /* ellipsizes beside the pill; the pill only drops below when 6 characters no longer fit */
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-    font-size: 23px;
-    line-height: 1.2;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .advisor-card-copy h2 + span {
-    color: white;
-  }
-  /* "Free live chat" (free mode): sized for the card, wraps instead of
-     overflowing. */
-  .advisor-card-copy .advisor-free-badge {
-    max-width: 100%;
-    margin-top: 6px;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 10px;
-    line-height: 1.3;
-    white-space: normal;
-  }
-  .advisor-card-headline {
-    margin-top: 9px;
-    font-size: 11px;
-  }
-  .advisor-skills {
-    max-width: 100%;
-    font-size: 10px;
-  }
-  .advisor-skills li {
-    font-size: inherit;
-  }
-  /* Rating · reviews and credits/min share a row; the price drops to a second
-     row when they do not fit. */
-  .advisor-card-meta {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2px 10px;
-    margin-top: 9px;
-    font-size: 10px;
-  }
-  .advisor-card-meta > * {
-    min-width: 0;
-    max-width: 100%;
-  }
-  .advisor-card-meta strong {
-    font-size: 11px;
-  }
-  .advisor-profile-link {
-    position: relative;
-    margin-top: 9px;
-    min-height: 32px;
-    height: auto;
-    padding: 6px 8px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 2px 6px;
-    border-radius: 8px;
-    background: rgb(151 143 110 / 0.14);
-    font-size: 10px;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  /* Offline cards are dimmed as in the design, with opaque tones (not
-     opacity) so the text keeps its contrast. */
-  .advisor-card[data-status="offline"] {
-    background: #efe9da;
-  }
-  .advisor-card[data-status="offline"] .advisor-card-image {
-    filter: grayscale(0.45) brightness(0.96);
-  }
-  .advisor-card[data-status="offline"] h2 {
-    color: #5f564a;
-  }
-  .advisor-card[data-status="offline"] .status-pill {
-    background: rgb(255 255 255 / 0.6);
-    border-color: rgb(170 142 98 / 0.5);
-    color: #5a5440;
-  }
+
 }
 
 .planet-overlay {
@@ -2057,7 +1546,7 @@ html {
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
   border-radius: 12px;
   padding: 24px;
   display: flex;
@@ -2091,9 +1580,7 @@ html {
   .zodiac-wheel-viewport > div {
     transform: scale(calc(100cqw / 800px));
   }
-  .advisor-card-copy .status-pill:not(.online) {
-    color: var(--ink);
-  }
+
 }
 
 /* Tablet public pages share the stacked layout until desktop columns fit. */
@@ -2171,7 +1658,7 @@ html {
   max-width: 100%;
   height: 38px;
   margin: 24px auto 0;
-  border-color: var(--ink);
+  border-color: var(--sy-theme-text);
   border-radius: 8px;
   font-size: 20px;
   letter-spacing: 1.5px;
@@ -2218,7 +1705,7 @@ html {
 .tarot-stack-card:focus-visible [data-name^="Card / The"],
 .tarot-stack-card:focus-visible [data-name^="Component / Tarot Card /"],
 .tarot-stack-card[data-name^="Card / The"]:focus-visible {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--sy-color-amber);
   outline-offset: 5px;
 }
 .tarot-stack-card [data-name^="Image /"] {
@@ -2347,11 +1834,11 @@ html {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: var(--radius-md);
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
   padding: 12px 14px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   font-size: 14px;
   line-height: 1.45;
   box-shadow: 0 8px 24px rgb(21 16 11 / 0.12);
@@ -2361,10 +1848,10 @@ html {
   flex: 1;
 }
 .toast-error {
-  border-color: #7a2e1d;
+  border-color: var(--sy-theme-danger-text);
 }
 .toast-success {
-  border-color: var(--amber);
+  border-color: var(--sy-color-amber);
 }
 .toast-action {
   font-weight: 600;
@@ -2385,20 +1872,20 @@ html {
   }
 }
 .chat-connection-banner {
-  background: var(--warm-gray);
+  background: var(--sy-theme-border);
   padding: 8px 16px;
   font-family: var(--font-ui);
   font-size: 12px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   text-align: center;
 }
 .chat-session-card {
   margin: 0 16px 16px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: var(--radius-md);
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
   padding: 16px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   font-size: 14px;
 }
 .chat-session-card .gold-button {
@@ -2413,12 +1900,12 @@ html {
   background: rgb(224 213 195 / 0.6);
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   text-align: center;
 }
 .chat-system-message time {
   /* a11y: an opaque tone instead of 60 % opacity (4.29:1 on the pill); 6:1 here. */
-  color: #4e473f;
+  color: var(--sy-theme-text-muted);
   opacity: 1;
 }
 .place-options {
@@ -2429,9 +1916,9 @@ html {
   z-index: 20;
   max-height: 240px;
   overflow-y: auto;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: var(--radius-md);
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
 }
 .place-options button {
   width: 100%;
@@ -2487,7 +1974,7 @@ html {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
 }
 .notification-bell:hover,
 .notification-bell[aria-expanded="true"] {
@@ -2500,10 +1987,10 @@ html {
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
-  border: 2px solid var(--cream);
+  border: 2px solid var(--sy-theme-bg);
   border-radius: 999px;
-  background: var(--amber);
-  color: var(--ink);
+  background: var(--sy-color-amber);
+  color: var(--sy-theme-text);
   font-family: var(--font-ui);
   font-size: 10px;
   font-weight: 700;
@@ -2513,10 +2000,10 @@ html {
 .notification-popover {
   width: min(380px, calc(100vw - 24px));
   overflow: hidden;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: var(--radius-lg);
-  background: var(--cream-light);
-  color: var(--ink);
+  background: var(--sy-theme-surface);
+  color: var(--sy-theme-text);
   box-shadow: 0 16px 40px rgb(21 16 11 / 0.18);
 }
 .notification-panel {
@@ -2531,7 +2018,7 @@ html {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--sy-theme-border);
 }
 .notification-mark-all {
   display: inline-flex;
@@ -2562,7 +2049,7 @@ html {
   align-items: flex-start;
   gap: 12px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--sy-theme-border);
   text-align: left;
 }
 .notification-item:hover,
@@ -2580,8 +2067,8 @@ html {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: var(--sage);
-  color: var(--cream-light);
+  background: var(--sy-theme-text-faint);
+  color: var(--sy-theme-surface);
 }
 .notification-title {
   font-size: 14px;
@@ -2604,7 +2091,7 @@ html {
   margin-top: 6px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--amber);
+  background: var(--sy-color-amber);
 }
 @media (max-width: 767px) {
   .header-actions {
@@ -2629,7 +2116,7 @@ html {
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-block: 1px solid var(--gold);
+  border-block: 1px solid var(--sy-theme-accent);
   font-size: 16px;
   text-align: left;
 }
@@ -2644,14 +2131,14 @@ html {
   gap: 16px;
   margin-top: 28px;
   padding: 20px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 4px;
-  background: var(--warm-gray);
+  background: var(--sy-theme-border);
 }
 @media (max-width: 767px) {
   .settings-session {
     border-radius: 12px;
-    background: #faf6ea;
+    background: var(--sy-theme-surface);
   }
   .account-analytics {
     padding: 0 16px 28px;
@@ -2686,11 +2173,11 @@ html {
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
-  color: var(--ink);
+  color: var(--sy-theme-text);
 }
 .composer-tool:hover:not(:disabled),
 .composer-tool[data-state="open"] {
-  background: var(--warm-gray);
+  background: var(--sy-theme-border);
 }
 .composer-tool:disabled {
   opacity: 0.45;
@@ -2703,9 +2190,9 @@ html {
   resize: none;
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--cream);
+  background: var(--sy-theme-bg);
   padding: 10px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   font-family: var(--font-serif);
   font-size: 14px;
   line-height: 20px;
@@ -2770,7 +2257,7 @@ html {
   font-family: var(--font-ui);
   font-size: 12px;
   line-height: 1.4;
-  color: var(--ink);
+  color: var(--sy-theme-text);
 }
 .composer-counter {
   flex-shrink: 0;
@@ -2780,7 +2267,7 @@ html {
   opacity: 0.7;
 }
 .composer-counter-limit {
-  color: #7a2e1d;
+  color: var(--sy-theme-danger-text);
   font-weight: 700;
   opacity: 1;
 }
@@ -2788,9 +2275,9 @@ html {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: var(--radius-md);
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
   padding: 6px;
 }
 /* The whole conversation is the drop target (§22.4): the overlay covers the column. */
@@ -2801,7 +2288,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed var(--amber);
+  border: 2px dashed var(--sy-color-amber);
   border-radius: var(--radius-md);
   background: rgb(244 240 234 / 0.92);
   font-family: var(--font-ui);
@@ -2815,18 +2302,18 @@ html {
 /* Emoji picker ------------------------------------------------------------- */
 .emoji-picker {
   width: min(320px, calc(100vw - 16px));
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: var(--radius-lg);
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
   padding: 8px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   box-shadow: 0 16px 32px rgb(21 16 11 / 0.18);
 }
 .emoji-tabs {
   display: flex;
   gap: 2px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--sy-theme-border);
   padding-bottom: 6px;
 }
 .emoji-tab {
@@ -2841,7 +2328,7 @@ html {
 }
 .emoji-tab[aria-selected="true"] {
   background: rgb(194 154 61 / 0.25);
-  box-shadow: inset 0 -2px 0 var(--amber);
+  box-shadow: inset 0 -2px 0 var(--sy-color-amber);
 }
 .emoji-heading {
   margin: 8px 4px 4px;
@@ -2889,11 +2376,11 @@ html {
 .message-link {
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--gold);
+  text-decoration-color: var(--sy-theme-accent);
   text-underline-offset: 2px;
 }
 .message-link:hover {
-  text-decoration-color: var(--ink);
+  text-decoration-color: var(--sy-theme-text);
 }
 .message-bubble-image {
   padding: 6px;
@@ -2969,7 +2456,7 @@ html {
 }
 .lightbox-caption {
   max-width: min(100%, 720px);
-  color: var(--cream-light);
+  color: var(--sy-theme-surface);
   font-size: 14px;
   text-align: center;
   white-space: pre-wrap;
@@ -2986,7 +2473,7 @@ html {
   justify-content: center;
   border-radius: 999px;
   background: rgb(244 240 234 / 0.15);
-  color: var(--cream-light);
+  color: var(--sy-theme-surface);
 }
 .lightbox-close:hover {
   background: rgb(244 240 234 / 0.3);
@@ -2999,11 +2486,11 @@ html {
   height: 8px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--warm-gray);
+  background: var(--sy-theme-border);
   box-shadow: inset 0 0 0 1px rgb(21 16 11 / 0.35);
 }
 .presence-dot[data-online] {
-  background: #4f7a3a;
+  background: var(--sy-theme-online);
   box-shadow: none;
 }
 .presence-dot-avatar {
@@ -3012,7 +2499,7 @@ html {
   bottom: -2px;
   width: 11px;
   height: 11px;
-  border: 2px solid var(--cream);
+  border: 2px solid var(--sy-theme-bg);
 }
 .client-facts {
   display: grid;
@@ -3058,16 +2545,16 @@ html {
   cursor: pointer;
   border-radius: 6px;
   padding: 2px;
-  color: var(--gold);
+  color: var(--sy-theme-accent);
 }
 .star-option[data-active] {
-  color: var(--amber);
+  color: var(--sy-color-amber);
 }
 .star-option[data-active] svg {
-  fill: var(--amber);
+  fill: var(--sy-color-amber);
 }
 .star-option:has(input:focus-visible) {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 2px;
 }
 .star-rating:disabled .star-option {
@@ -3077,7 +2564,7 @@ html {
 .review-form,
 .review-thanks {
   margin-top: 12px;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--sy-theme-border);
   padding-top: 12px;
 }
 .review-dialog {
@@ -3094,9 +2581,9 @@ html {
   overflow-y: auto;
   transform: translate(-50%, -50%);
   border-radius: 12px;
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
   padding: 24px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   box-shadow: 0 12px 32px #15100b30;
 }
 .review-dialog .review-form,
@@ -3108,7 +2595,7 @@ html {
 .psychic-reviews {
   margin-top: 48px;
   padding-top: 48px;
-  border-top: 1px solid var(--gold);
+  border-top: 1px solid var(--sy-theme-accent);
 }
 .review-list {
   display: grid;
@@ -3119,7 +2606,7 @@ html {
 .review-item {
   display: flex;
   gap: 14px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: var(--radius-lg);
   background: #c1bba91c;
   padding: 20px;
@@ -3133,8 +2620,8 @@ html {
   justify-content: center;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--sage);
-  color: var(--cream-light);
+  background: var(--sy-theme-text-faint);
+  color: var(--sy-theme-surface);
   font-weight: 600;
 }
 @media (max-width: 1023px) {
@@ -3192,7 +2679,7 @@ html {
   cursor: pointer;
 }
 .range-pill:has(input:focus-visible) {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 2px;
 }
 .analytics-grid {
@@ -3212,12 +2699,12 @@ html {
 .analytics-kpi {
   min-width: 0;
   border-radius: 3px;
-  background: var(--warm-gray);
+  background: var(--sy-theme-border);
   overflow-wrap: anywhere;
 }
 .analytics-card {
   min-width: 0;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 4px;
   background: rgb(193 187 169 / 0.35);
   padding: 20px;
@@ -3238,7 +2725,7 @@ html {
 }
 .analytics-table th,
 .analytics-table td {
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--sy-theme-border);
   padding: 8px 6px;
   text-align: left;
 }
@@ -3256,13 +2743,13 @@ html {
   height: 8px;
   overflow: hidden;
   border-radius: 99px;
-  background: #d6cfbd;
+  background: var(--sy-theme-border);
 }
 .analytics-bar > span {
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: #a77b1f;
+  background: var(--sy-theme-accent);
 }
 .score-layout {
   display: flex;
@@ -3292,7 +2779,7 @@ html {
 }
 .score-grade {
   display: inline-block;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 99px;
   padding: 4px 12px;
   font-family: var(--font-display);
@@ -3301,13 +2788,13 @@ html {
 }
 .score-grade-excellent {
   border-color: transparent;
-  background: var(--amber);
+  background: var(--sy-color-amber);
 }
 .score-grade-good {
   background: rgb(194 154 61 / 0.35);
 }
 .score-grade-needs_attention {
-  border-color: #7a2e1d;
+  border-color: var(--sy-theme-danger-text);
 }
 .score-components {
   display: grid;
@@ -3353,7 +2840,7 @@ html {
   background: #8a6519;
 }
 .heatmap-cell:hover {
-  box-shadow: 0 0 0 2px var(--ink);
+  box-shadow: 0 0 0 2px var(--sy-theme-text);
 }
 .heatmap-legend {
   display: flex;
@@ -3365,7 +2852,7 @@ html {
 .heatmap-swatch {
   width: 14px;
   height: 14px;
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  box-shadow: inset 0 0 0 1px var(--sy-theme-border);
 }
 .heatmap-swatch:hover {
   box-shadow: none;
@@ -3392,13 +2879,13 @@ html {
   padding: 0;
 }
 .withdrawal-form .status-pill:has(input:focus-visible) {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 2px;
 }
 .withdrawal-item {
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 4px;
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
   padding: 12px 14px;
   font-size: 14px;
   overflow-wrap: anywhere;
@@ -3412,7 +2899,7 @@ html {
 @media (max-width: 767px) {
   .analytics-card {
     border-radius: 12px;
-    background: #faf6ea;
+    background: var(--sy-theme-surface);
     padding: 16px;
   }
   .analytics-kpis {
@@ -3592,9 +3079,7 @@ html {
     flex-shrink: 1;
     min-width: 0;
   }
-  .profile-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
+
 }
 /* Very small phones: keep the decorative tarot fan inside the viewport. */
 @media (max-width: 419px) {
@@ -3678,7 +3163,7 @@ html {
     padding: 8px 8px 8px 14px;
     border: 1px solid rgb(194 154 61 / 0.45);
     border-radius: 16px;
-    background: rgb(250 245 233 / 0.97);
+    background: var(--sy-theme-surface);
     box-shadow: 0 8px 24px rgb(23 21 15 / 0.14);
     backdrop-filter: blur(8px);
   }
@@ -3703,4 +3188,127 @@ html {
   100% {
     transform: translateX(300%);
   }
+}
+
+@media (max-width: 1023px) {
+  .dashboard-page .desktop-nav { display: none; }
+  .dashboard-page:has(> .mobile-navigation) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .dashboard-page .site-header { min-height: 64px; height: auto; padding: 10px 14px; gap: 8px; }
+  .site-header .brand { min-width: 0; }
+  .site-header .brand span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .site-header .header-actions { gap: 6px; }
+  .site-header .balance-pill { padding: 6px 6px 6px 10px; }
+  .site-header .balance-pill-unit { display: none; }
+  .site-header .brand { font-size: 14px; gap: 5px; }
+  .site-header .sun-logo { width: 22px; height: 22px; }
+  .mobile-navigation {
+    position: fixed;
+    z-index: 30;
+    inset: auto 0 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--sy-theme-border);
+    background: var(--sy-theme-surface);
+  }
+  .mobile-navigation a {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-height: 52px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    color: var(--sy-theme-text-muted);
+  }
+  .mobile-navigation a[aria-current] {
+    color: var(--sy-theme-accent-strong);
+    font-weight: 600;
+    position: relative;
+  }
+  .mobile-navigation a[aria-current]::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    width: 4px;
+    height: 4px;
+    background: var(--sy-theme-accent);
+    border-radius: 100%;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .dashboard-page .site-header { padding-inline: 24px; }
+  .dashboard-page .desktop-nav { gap: 15px; }
+  .site-header .header-actions { gap: 8px; }
+}
+
+.sy-card {
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid var(--sy-theme-border);
+  background: var(--sy-theme-surface);
+  color: var(--sy-theme-text);
+  padding: clamp(16px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+.sy-kicker {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--sy-theme-text-muted);
+}
+html[data-keyboard="open"] .mobile-navigation { display: none; }
+html[data-keyboard="open"] :is(input, textarea, [contenteditable="true"]) {
+  scroll-margin-block: 72px calc(var(--kb-inset, 0px) + 80px);
+}
+@media (pointer: coarse) {
+  :is(input, select, textarea):focus { font-size: max(16px, 1em); }
+}
+
+/* One visible chat destination per signed-in navigation, sharing the unread store. */
+.dashboard-page:has(> .mobile-navigation) .header-chat-fallback { display: none; }
+.desktop-nav .chat-shortcut { display: inline-flex; align-items: center; gap: 6px; background: none; }
+.desktop-nav .chat-shortcut-badge { position: static; border: 0; }
+.mobile-navigation .chat-shortcut { position: relative; }
+.mobile-navigation .chat-shortcut-badge { left: 52%; right: auto; top: 0; }
+@media (min-width: 1024px) {
+  .site-header .header-chat-fallback { display: none; }
+  .account-wrap[data-role="client"] { padding: 40px; }
+}
+.personal-band {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+.personal-greeting { margin-top: 8px; font-size: clamp(28px, 3vw, 40px); line-height: 1.12; }
+.personal-greeting em { color: var(--sy-theme-accent-strong); }
+.personal-band .status-pill { background: var(--sy-theme-surface); font-size: 14px; }
+.account-tabs { gap: 8px 32px; margin-bottom: 36px; }
+.account-wrap[data-role="client"] .sy-card { border-radius: 6px; border-color: var(--sy-theme-accent); }
+.today-grid, .today-primary, .today-secondary { display: grid; align-items: start; gap: 24px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.today-grid h2 { font-weight: 400; }
+.today-grid h2.sy-kicker { text-transform: uppercase; }
+.today-grid .today-advisors h2 { font: 400 22px/1.2 var(--font-serif); }
+.today-grid .free-minutes { background: color-mix(in srgb, var(--sy-color-amber) 18%, var(--sy-theme-surface)); }
+.free-minutes progress { display: block; width: 100%; height: 7px; border-radius: 8px; overflow: hidden; background: var(--sy-theme-surface); accent-color: var(--sy-color-amber); }
+.free-minutes progress::-webkit-progress-bar { background: var(--sy-theme-surface); }
+.free-minutes progress::-webkit-progress-value { background: var(--sy-color-amber); }
+@media (max-width: 1023px) {
+  .account-wrap[data-role="client"] { padding: 20px; }
+  .secondary-band, .account-wrap[data-role="client"] .account-tabs { display: none; }
+  .today-primary, .today-secondary { display: contents; }
+  .today-grid { gap: 20px; }
+  .today-grid > * > * { min-width: 0; }
+  .today-grid .free-minutes { order: -3; }
+  .today-grid [aria-labelledby="horoscope-title"] { order: -2; }
+  .today-grid .today-advisors { order: -1; }
+}
+@media (min-width: 1024px) {
+  .personal-band { grid-template-columns: minmax(0, 1fr) 35%; align-items: center; margin-bottom: 28px; }
+  .today-grid { grid-template-columns: minmax(0, 1fr) 33%; gap: 32px; }
 }

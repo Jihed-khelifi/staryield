@@ -138,6 +138,7 @@ func (h *Handler) Thread(c echo.Context) error {
 }
 
 type startSessionRequest struct {
+	PauseOnHold bool   `json:"pause_on_hold"`
 	PsychicSlug string `json:"psychic_slug"`
 	RequestKey  string `json:"request_key"`
 }
@@ -151,7 +152,7 @@ func (h *Handler) StartSession(c echo.Context) error {
 	if req.PsychicSlug == "" {
 		return apperror.Validation(map[string]string{"psychic_slug": "Choose an advisor."})
 	}
-	out, err := h.svc.Chat.RequestSession(c.Request().Context(), principal(c).UserID, req.PsychicSlug, req.RequestKey)
+	out, err := h.svc.Chat.RequestSession(c.Request().Context(), principal(c).UserID, req.PsychicSlug, req.RequestKey, req.PauseOnHold)
 	if err != nil {
 		return err
 	}

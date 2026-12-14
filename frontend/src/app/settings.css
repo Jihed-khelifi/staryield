@@ -1,58 +1,13 @@
-/* ---------------------------------------------------------------------------
-   Account settings, revisions 2.0 (FE-SETTINGS):
-     settings page ............ Figma 384:1498 (desktop), 867:17015 (mobile)
-     e-mail link pages ........ logo page (auth card) pattern
-   Themes: html[data-theme] is rendered on the server from the sy_theme
-   cookie. Where a Figma colour fails WCAG AA for its text size it is
-   darkened minimally (labels #737373 → #595959, amber text #C29A3D →
-   #7A5C1C, white CTA text → ink).
-   --------------------------------------------------------------------------- */
-/* The global --font-display/--font-serif are declared on :root, where the
-   next/font variables (set on <body>) do not exist yet; resolve them here. */
-body {
-  --settings-display: "Castellar", var(--font-cinzel), serif;
-  --settings-serif: var(--font-source-serif), Georgia, serif;
-}
 :root {
-  --settings-card: var(--cream);
-  --settings-field: #f4eee4;
-  --settings-line: #aa9063;
-  --settings-text: #1f1f1f;
-  --settings-muted: #595959;
-  --settings-gold-text: #7a5c1c;
-  --settings-danger-text: #5e5a4b;
+  --sy-display: "Castellar", var(--font-cinzel), serif;
+  --sy-serif: var(--font-source-serif), Georgia, serif;
 }
-
-/* Light Cream: the same palette, lifted one step (backgrounds only; text
-   and brand colours keep their contrast). */
-:root[data-theme="light-cream"] {
-  --cream: #f4efe6;
-  --cream-light: #fcfaf6;
-  --cream-soft: #fbf8f2;
-  --warm-gray: #e2dccf;
-  --settings-field: #fdfbf7;
-}
-
-/* Wellness Center background on the settings page (gradient + dots). */
-.dashboard-page:has(.account-settings-page) {
-  background-color: var(--cream);
-  background-image:
-    radial-gradient(circle, rgb(255 255 255 / 0.22) 1.6px, transparent 2px),
-    linear-gradient(164.8deg, var(--cream) 11.1%, var(--cream-soft) 101.78%);
-  background-size:
-    24px 24px,
-    100% 100%;
-  background-position:
-    12px 4px,
-    0 0;
-}
-
 .account-settings-page {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  color: var(--settings-text);
-  font-family: var(--settings-serif);
+  color: var(--sy-theme-text);
+  font-family: var(--sy-serif);
 }
 
 /* Header ------------------------------------------------------------------ */
@@ -74,15 +29,15 @@ body {
   display: none;
 }
 .settings-title {
-  font-family: var(--settings-display);
+  font-family: var(--sy-display);
   font-size: 32px;
   font-weight: 400;
   line-height: normal;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 .settings-subtitle {
   font-size: 14px;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
 }
 .settings-header-actions {
   display: flex;
@@ -97,17 +52,17 @@ body {
   height: auto;
   min-height: 34px;
   padding: 8px 16px;
-  border: 1px solid var(--settings-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  font-family: var(--settings-display);
+  font-family: var(--sy-display);
   font-size: 14px;
   font-weight: 400;
   line-height: normal;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
   white-space: normal;
 }
 .settings-back {
-  background: var(--cream);
+  background: var(--sy-theme-bg);
 }
 .settings-back:hover,
 .settings-button:hover {
@@ -117,14 +72,12 @@ body {
   background: transparent;
 }
 .settings-save {
-  background-color: var(--amber);
-  background-image: url("https://assets.staryield.net/assets/figma/fb9ee.jpg");
-  background-size: cover;
-  background-blend-mode: overlay;
+  background-color: var(--sy-color-amber);
+  color: var(--sy-theme-on-accent);
   box-shadow: var(--shadow-cta-glow);
 }
 .settings-save:hover {
-  background-color: var(--amber);
+  background-color: var(--sy-color-amber);
   filter: brightness(0.97);
 }
 .settings-root-error {
@@ -165,8 +118,8 @@ body {
   gap: 20px;
   min-width: 0;
   padding: 24px;
-  background: var(--settings-card);
-  border: 1px solid var(--settings-line);
+  background: var(--sy-theme-surface);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 4px;
   scroll-margin-top: 24px;
 }
@@ -184,7 +137,7 @@ body {
   flex-shrink: 0;
   width: 24px;
   height: 24px;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 span.settings-card-icon img {
   display: block;
@@ -199,15 +152,15 @@ span.settings-card-icon[data-icon="gear"] img {
   height: 22px;
 }
 .settings-card-title {
-  font-family: var(--settings-display);
+  font-family: var(--sy-display);
   font-size: 20px;
   font-weight: 400;
   line-height: normal;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
   overflow-wrap: anywhere;
 }
 .settings-subheading {
-  font-family: var(--settings-display);
+  font-family: var(--sy-display);
   font-size: 18px;
   font-weight: 400;
   line-height: normal;
@@ -228,26 +181,26 @@ span.settings-card-icon[data-icon="gear"] img {
   font-size: 13px;
   font-weight: 400;
   line-height: normal;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
 }
 .settings-input {
   width: 100%;
   min-width: 0;
   height: 40px;
   padding: 0 12px;
-  border: 1px solid var(--settings-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: var(--settings-field);
-  font-family: var(--settings-serif);
+  background: var(--sy-theme-surface-2);
+  font-family: var(--sy-serif);
   font-size: 14px;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
   outline: none;
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
 }
 .settings-input:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 1px;
 }
 .settings-input:disabled {
@@ -265,8 +218,8 @@ textarea.settings-textarea {
 }
 .settings-select {
   height: 40px;
-  background: var(--settings-field);
-  border-color: var(--settings-line);
+  background: var(--sy-theme-surface-2);
+  border-color: var(--sy-theme-border);
 }
 .settings-input-date::-webkit-calendar-picker-indicator,
 .settings-input-time::-webkit-calendar-picker-indicator {
@@ -292,7 +245,7 @@ textarea.settings-textarea {
   font-size: 13px;
   text-decoration: underline;
   text-underline-offset: 3px;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 .settings-inline-action:hover {
   background: rgb(151 143 110 / 0.18);
@@ -300,7 +253,7 @@ textarea.settings-textarea {
 .settings-description {
   font-size: 12px;
   line-height: 1.4;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
 }
 .settings-pending {
   display: flex;
@@ -308,7 +261,7 @@ textarea.settings-textarea {
   gap: 6px;
   font-size: 12px;
   line-height: 1.4;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 .settings-birth {
   display: grid;
@@ -324,11 +277,11 @@ textarea.settings-textarea {
 .settings-muted-text {
   font-size: 14px;
   line-height: 1.4;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
 }
 .settings-empty {
   font-size: 13px;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
 }
 .settings-note {
   padding: 10px 12px;
@@ -355,9 +308,9 @@ textarea.settings-textarea {
   gap: 12px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--settings-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: var(--settings-field);
+  background: var(--sy-theme-surface-2);
   font-size: 14px;
 }
 .settings-row-button {
@@ -367,7 +320,7 @@ textarea.settings-textarea {
   transition: background-color 0.15s;
 }
 .settings-row-button:hover {
-  background: color-mix(in srgb, var(--settings-field), #978f6e 14%);
+  background: color-mix(in srgb, var(--sy-theme-surface-2), var(--sy-theme-text-faint) 14%);
 }
 .settings-row-main {
   display: flex;
@@ -378,21 +331,21 @@ textarea.settings-textarea {
 .settings-row-icon {
   display: inline-flex;
   flex-shrink: 0;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 .settings-row-button[data-tone="danger"] .settings-row-icon,
 .settings-row-button[data-tone="danger"] .settings-row-label {
-  color: var(--settings-danger-text);
+  color: var(--sy-theme-danger-text);
 }
 .settings-row-label {
   font-size: 14px;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
   overflow-wrap: anywhere;
 }
 .settings-row-hint {
   flex-shrink: 0;
   font-size: 12px;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
   white-space: nowrap;
 }
 .settings-row-hint[data-tone="danger"] {
@@ -411,10 +364,10 @@ textarea.settings-textarea {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #f59e0b;
+  background: var(--sy-color-amber);
 }
 .settings-dot[data-tone="current"] {
-  background: #22c55e;
+  background: var(--sy-theme-success);
 }
 .settings-device-meta,
 .settings-method-side,
@@ -437,7 +390,7 @@ textarea.settings-textarea {
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
   white-space: nowrap;
 }
 .settings-link-button:disabled {
@@ -450,11 +403,11 @@ textarea.settings-textarea {
   font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 .settings-text-action:hover {
   background: transparent;
-  color: var(--settings-gold-text);
+  color: var(--sy-theme-accent-strong);
 }
 .settings-inline-actions {
   display: flex;
@@ -492,7 +445,7 @@ textarea.settings-textarea {
 }
 .settings-switch-label {
   font-size: 14px;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 
 /* Billing ----------------------------------------------------------------- */
@@ -504,7 +457,7 @@ textarea.settings-textarea {
 .settings-price {
   flex-shrink: 0;
   font-weight: 600;
-  color: var(--settings-gold-text);
+  color: var(--sy-theme-accent-strong);
 }
 .settings-membership-status {
   font-size: 13px;
@@ -520,10 +473,10 @@ textarea.settings-textarea {
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 .settings-status:is([data-status="active"], [data-status="ready"], [data-status="succeeded"]) {
-  background: rgb(74 93 35 / 0.16);
+  background: var(--sy-theme-surface);
   color: var(--success);
 }
 .settings-status:is([data-status="failed"], [data-status="past_due"], [data-status="disputed"]) {
@@ -539,9 +492,9 @@ textarea.settings-textarea {
   justify-content: space-between;
   gap: 12px;
   padding: 12px;
-  border: 1px solid var(--settings-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: var(--settings-field);
+  background: var(--sy-theme-surface-2);
 }
 .settings-terms {
   display: grid;
@@ -570,7 +523,7 @@ textarea.settings-textarea {
 
 /* Dialogs ----------------------------------------------------------------- */
 .settings-dialog {
-  font-family: var(--settings-serif);
+  font-family: var(--sy-serif);
 }
 .settings-dialog-form {
   display: flex;
@@ -578,7 +531,7 @@ textarea.settings-textarea {
   gap: 16px;
 }
 .settings-dialog-subtitle {
-  font-family: var(--settings-display);
+  font-family: var(--sy-display);
   font-size: 16px;
   font-weight: 400;
 }
@@ -589,12 +542,11 @@ textarea.settings-textarea {
 }
 .settings-danger-button {
   border: 1px solid var(--danger);
-  background: var(--danger);
-  color: #fff;
+  background: var(--sy-theme-danger-text);
+  color: var(--sy-theme-surface);
 }
 .settings-danger-button:hover {
-  background: #7f1515;
-  color: #fff;
+  filter: brightness(0.92);
 }
 .settings-blockers {
   display: grid;
@@ -611,7 +563,7 @@ textarea.settings-textarea {
   gap: 6px;
   padding-left: 18px;
   list-style: disc;
-  color: var(--settings-text);
+  color: var(--sy-theme-text);
 }
 .settings-consents {
   display: grid;
@@ -623,9 +575,9 @@ textarea.settings-textarea {
   justify-content: space-between;
   gap: 16px;
   padding: 12px;
-  border: 1px solid var(--settings-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: var(--settings-field);
+  background: var(--sy-theme-surface-2);
 }
 .settings-consent-label {
   font-weight: 600;
@@ -634,7 +586,7 @@ textarea.settings-textarea {
 .settings-consent-description {
   font-size: 13px;
   line-height: 1.4;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
 }
 .settings-consent-check {
   display: grid;
@@ -655,7 +607,7 @@ textarea.settings-textarea {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
   text-align: center;
 }
 .settings-footer-links {
@@ -663,7 +615,7 @@ textarea.settings-textarea {
   gap: 16px;
 }
 .settings-footer-links a {
-  color: var(--settings-gold-text);
+  color: var(--sy-theme-accent-strong);
   text-decoration: underline;
 }
 
@@ -674,15 +626,11 @@ textarea.settings-textarea {
 
 /* Mobile (Figma 867:17015) ------------------------------------------------ */
 @media (max-width: 767px) {
-  .dashboard-page:has(.account-settings-page) {
-    background-color: var(--cream);
-    background-image: url("https://assets.staryield.net/assets/figma/fb9ee.jpg");
-    background-size: cover;
-    background-position: center top;
-    background-blend-mode: overlay;
+  html[data-keyboard="open"] .settings-save-bar {
+    bottom: var(--kb-inset, 0px);
   }
   .account-main.account-settings {
-    padding: 14px 16px 96px;
+    padding-bottom: 96px;
   }
   .account-settings-page {
     gap: 20px;
@@ -696,14 +644,14 @@ textarea.settings-textarea {
     font-weight: 600;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    color: var(--settings-gold-text);
+    color: var(--sy-theme-accent-strong);
   }
   .settings-title {
-    font-family: var(--settings-serif);
+    font-family: var(--sy-serif);
     font-size: 30px;
     font-weight: 500;
     line-height: 1.08;
-    color: #17150f;
+    color: var(--sy-theme-text);
   }
   .settings-title-desktop {
     display: none;
@@ -715,7 +663,7 @@ textarea.settings-textarea {
     font-size: 13px;
     font-weight: 300;
     line-height: 1.5;
-    color: var(--settings-danger-text);
+    color: var(--sy-theme-text-muted);
   }
   .settings-header-actions {
     display: none;
@@ -770,8 +718,8 @@ textarea.settings-textarea {
     justify-content: space-between;
     gap: 12px;
     padding: 10px 16px;
-    border-top: 1px solid var(--gold);
-    background: #faf5e9;
+    border-top: 1px solid var(--sy-theme-accent);
+    background: var(--sy-theme-surface);
     box-shadow: 0 -6px 16px rgb(21 16 11 / 0.08);
   }
 }
@@ -796,24 +744,24 @@ textarea.settings-textarea {
   letter-spacing: 0.77px;
   line-height: normal;
   text-transform: uppercase;
-  color: var(--settings-danger-text);
+  color: var(--sy-theme-text-muted);
 }
 .payment-input {
   width: 100%;
   min-width: 0;
   height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--settings-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 6px;
-  background: #fbf6e9;
-  font-family: var(--settings-serif);
+  background: var(--sy-input-soft);
+  font-family: var(--sy-serif);
   font-size: 15px;
-  color: #17150f;
+  color: var(--sy-theme-text);
   letter-spacing: 0.5px;
   outline: none;
 }
 .payment-input:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 1px;
 }
 .payment-input[aria-invalid="true"] {
@@ -909,7 +857,7 @@ textarea.settings-textarea {
   aspect-ratio: 150 / 34;
 }
 .payment-stripe-mark:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 2px;
 }
 .payment-test-badge {
@@ -917,9 +865,9 @@ textarea.settings-textarea {
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--sy-theme-accent);
   border-radius: 999px;
-  background: var(--cream-light);
+  background: var(--sy-theme-surface);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -946,7 +894,7 @@ textarea.settings-textarea {
 }
 .settings-status[data-status="refund_approved"],
 .settings-status[data-status="refund_credited"] {
-  background: rgb(74 93 35 / 0.16);
+  background: var(--sy-theme-surface);
   color: var(--success);
 }
 .settings-status[data-status="refund_denied"] {
@@ -960,9 +908,9 @@ textarea.settings-textarea {
   display: grid;
   gap: 8px;
   padding: 12px;
-  border: 1px solid var(--settings-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: var(--settings-field);
+  background: var(--sy-theme-surface-2);
 }
 .settings-refund-quote dl {
   display: grid;
@@ -983,7 +931,7 @@ textarea.settings-textarea {
 .settings-refund-hint {
   font-size: 12px;
   line-height: 1.4;
-  color: var(--settings-muted);
+  color: var(--sy-theme-text-muted);
 }
 .settings-refund-note {
   padding: 8px 10px;

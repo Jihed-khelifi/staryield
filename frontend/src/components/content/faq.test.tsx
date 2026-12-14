@@ -25,7 +25,7 @@ describe("FAQ page", () => {
   it("keeps the website, advisor, astrologer, billing and live-reading categories", () => {
     const { container } = renderWithI18n(<Faq />);
     const text = container.textContent ?? "";
-    for (const heading of ["STARYIELD Website Functional", "Chatting with Advisors", "STARYIELD Astrologers", "STARYIELD Billing", "Live readings"]) expect(text).toContain(heading);
+    for (const heading of ["Staryield website Functional", "Chatting with Advisors", "STARYIELD Astrologers", "STARYIELD Billing", "Live readings"]) expect(text).toContain(heading);
   });
 
   it("offers help for the account, credits and readings, and no audit or assurance wording", () => {
@@ -71,7 +71,7 @@ describe("FAQ page", () => {
 
   it("links the answers to the pages they mention", () => {
     const { container } = renderWithI18n(<Faq />);
-    const reset = [...container.querySelectorAll("details.faq-item")].find((item) => item.querySelector("summary")?.textContent?.includes("reset staryield Website account"));
+    const reset = [...container.querySelectorAll("details.faq-item")].find((item) => item.querySelector("summary")?.textContent?.includes("reset Staryield website account"));
     expect(reset?.querySelector("p a")?.getAttribute("href")).toBe("/en/login");
     expect(reset?.textContent).toContain("reset link");
     const refund = container.querySelector('details.faq-item a[href="/en/refund-policy"]');

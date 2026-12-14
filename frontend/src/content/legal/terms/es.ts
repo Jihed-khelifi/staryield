@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "ACUERDO DEL SISTEMA STARYIELD",
     "title": "Términos de uso"
   },
@@ -148,7 +148,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Las cartas natales, los horóscopos, los números de numerología y las tiradas de tarot se generan automáticamente con nuestro propio software a partir de los datos que usted proporciona. Su exactitud depende de la exactitud de su fecha, hora y lugar de nacimiento; si no conoce su hora de nacimiento, no se pueden calcular resultados como su ascendente y sus casas. Otros sitios web pueden utilizar métodos diferentes (por ejemplo, otros sistemas de casas), por lo que sus resultados pueden diferir de los nuestros. Como el resto del Servicio, estos resultados se ofrecen únicamente con fines de entretenimiento (véase la Sección 2.1)."
+          "text": "El cuestionario es gratuito y automático. Sus sugerencias son para entretenimiento y no garantizan resultados. Las cartas natales, los horóscopos, los números de numerología y las tiradas de tarot se generan automáticamente con nuestro propio software a partir de los datos que usted proporciona. Su exactitud depende de la exactitud de su fecha, hora y lugar de nacimiento; si no conoce su hora de nacimiento, no se pueden calcular resultados como su ascendente y sus casas. Otros sitios web pueden utilizar métodos diferentes (por ejemplo, otros sistemas de casas), por lo que sus resultados pueden diferir de los nuestros. Como el resto del Servicio, estos resultados se ofrecen únicamente con fines de entretenimiento (véase la Sección 2.1)."
         },
         {
           "type": "h3",
@@ -329,6 +329,10 @@ const content: LegalDocumentContent = {
           "id": "user-reviews-and-testimonials",
           "n": "4.4",
           "title": "Reseñas y testimonios de usuarios"
+        },
+        {
+          "type": "p",
+          "text": "Cuando valora a un asesor, su puntuación se utiliza para calcular las medias públicas. Su reseña puede aparecer en el perfil del asesor con su apodo o nombre y su foto. También podemos mostrar las puntuaciones y comentarios recientes en las páginas de inicio y de reseñas con el mes y el año, sin su nombre ni su foto. Evite incluir información personal en los comentarios. Contacte con soporte para solicitar la retirada de su reseña."
         },
         {
           "type": "p",
@@ -530,7 +534,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Precios y ofertas que se muestran en el botón. Bajo el botón mostramos la tarifa por minuto del asesor en Créditos o una oferta gratuita: los minutos gratuitos de bienvenida para nuevos miembros, sus propios minutos gratuitos o «Gratis por tiempo limitado» mientras el modo gratuito está activo. Estas líneas resumen las ofertas descritas en la [Sección 6.1.4](#free-trials-and-promotional-offers), que también fija sus condiciones: los minutos gratuitos de bienvenida son solo para cuentas nuevas, una vez por persona, en la cantidad que Staryield fije en ese momento; los minutos gratuitos no tienen valor en efectivo; y Staryield puede modificar o retirar una oferta, o poner fin al modo gratuito, en cualquier momento. Cuando una consulta no es gratuita, usted paga la tarifa por minuto del asesor que se muestra al iniciar el chat ([Sección 6.1.1](#account-balance)); los minutos gratuitos siempre se usan primero."
+          "text": "Precios y ofertas que se muestran en el botón. Bajo el botón mostramos la tarifa por minuto del asesor en Créditos o una oferta gratuita: los minutos gratuitos de bienvenida para nuevos miembros, sus propios minutos gratuitos o «Gratis por tiempo limitado» mientras el modo gratuito está activo. Estas líneas resumen las ofertas descritas en la [Sección 6.1.4](#free-trials-and-promotional-offers), que también fija sus condiciones: los minutos gratuitos de bienvenida son solo para cuentas nuevas, una vez por persona, en la cantidad que Staryield fije en ese momento; los minutos gratuitos no tienen valor en efectivo; y Staryield puede modificar o retirar una oferta, o poner fin al modo gratuito, en cualquier momento. Cuando una consulta no es gratuita, usted paga la tarifa por minuto del asesor que se muestra al iniciar el chat ([Sección 6.1.1](#account-balance)); los minutos gratuitos siempre se usan primero. Por defecto, el directorio de asesores tiene en cuenta su disponibilidad. También puede ordenar los perfiles por la tarifa por minuto más baja o por la valoración más alta. La posición en la lista no garantiza ningún resultado."
         },
         {
           "type": "h3",
@@ -965,7 +969,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Pausa cuando se agotan sus minutos gratuitos o sus Créditos (la «espera»). Si sus minutos gratuitos se agotan durante una consulta en vivo (o, cuando lo activamos, se agotan sus Créditos), la consulta no termina de inmediato: se pone en espera durante un breve tiempo, actualmente un minuto, para que pueda añadir Créditos. El tiempo en espera no se cobra. Mientras la consulta está en espera, el asesor puede seguir escribiendo, pero esas respuestas permanecen ocultas para usted hasta que termine la espera. Si añade Créditos durante la espera, la consulta continúa, se muestran las respuestas y el minuto siguiente se cobra a la tarifa por minuto del asesor. Si una compra que ha iniciado aún se está confirmando cuando termina la espera, podemos prolongarla brevemente. Si no añade Créditos, la consulta termina, no se cobra nada y más adelante puede revelar las respuestas ocultas por el precio de un minuto a la tarifa de ese asesor. Siempre se le indica el precio antes de pagar y no se cobra nada hasta que lo confirme. Los minutos gratuitos nunca se convierten en un cargo: solo paga si añade Créditos para continuar o decide revelar las respuestas ocultas. Staryield fija la duración de la espera y puede modificarla, o desactivarla, en cualquier momento."
+          "text": "En los nuevos chats, la espera de pago pausa la facturación y el envío para ambos participantes. Los mensajes anteriores siguen visibles. Si recarga a tiempo, la consulta se reanuda a la tarifa indicada y se cobra el minuto siguiente. En caso contrario, la consulta termina. Las reglas siguientes sobre respuestas ocultas solo se aplican a chats anteriores compatibles. Pausa cuando se agotan sus minutos gratuitos o sus Créditos (la «espera»). Si sus minutos gratuitos se agotan durante una consulta en vivo (o, cuando lo activamos, se agotan sus Créditos), la consulta no termina de inmediato: se pone en espera durante un breve tiempo, actualmente un minuto, para que pueda añadir Créditos. El tiempo en espera no se cobra. Mientras la consulta está en espera, el asesor puede seguir escribiendo, pero esas respuestas permanecen ocultas para usted hasta que termine la espera. Si añade Créditos durante la espera, la consulta continúa, se muestran las respuestas y el minuto siguiente se cobra a la tarifa por minuto del asesor. Si una compra que ha iniciado aún se está confirmando cuando termina la espera, podemos prolongarla brevemente. Si no añade Créditos, la consulta termina, no se cobra nada y más adelante puede revelar las respuestas ocultas por el precio de un minuto a la tarifa de ese asesor. Siempre se le indica el precio antes de pagar y no se cobra nada hasta que lo confirme. Los minutos gratuitos nunca se convierten en un cargo: solo paga si añade Créditos para continuar o decide revelar las respuestas ocultas. Staryield fija la duración de la espera y puede modificarla, o desactivarla, en cualquier momento."
         },
         {
           "type": "p",
@@ -1061,7 +1065,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Consultas en espera. Cuando se agotan los minutos gratuitos o los Créditos de un cliente durante una consulta en vivo y la consulta se pone en espera (véase la [Sección 6.1.4](#free-trials-and-promotional-offers)), no gana nada por el tiempo en espera. Si el cliente continúa la consulta, el minuto siguiente se factura con normalidad y usted recibe su parte acordada como siempre. Si el cliente revela después sus respuestas ocultas, usted recibe su parte acordada de un minuto a su tarifa de lista para esa consulta. Si el cliente no hace ninguna de las dos cosas, no gana nada por ese tiempo."
+          "text": "En los nuevos chats, la espera de pago pausa la facturación y el envío para ambos participantes. Los mensajes anteriores siguen visibles. Si recarga a tiempo, la consulta se reanuda a la tarifa indicada y se cobra el minuto siguiente. En caso contrario, la consulta termina. Las reglas siguientes sobre respuestas ocultas solo se aplican a chats anteriores compatibles. Consultas en espera. Cuando se agotan los minutos gratuitos o los Créditos de un cliente durante una consulta en vivo y la consulta se pone en espera (véase la [Sección 6.1.4](#free-trials-and-promotional-offers)), no gana nada por el tiempo en espera. Si el cliente continúa la consulta, el minuto siguiente se factura con normalidad y usted recibe su parte acordada como siempre. Si el cliente revela después sus respuestas ocultas, usted recibe su parte acordada de un minuto a su tarifa de lista para esa consulta. Si el cliente no hace ninguna de las dos cosas, no gana nada por ese tiempo."
         },
         {
           "type": "p",

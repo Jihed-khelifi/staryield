@@ -83,7 +83,7 @@ describe("drawStoryCard", () => {
     const { ctx } = fakeContext();
     const layout = drawStoryCard(ctx, path, [], fonts);
     expect(layout.cardsDrawn).toBe(0);
-    expect(layout.texts).toEqual(expect.arrayContaining(["MY LIFE PATH", "7", "THE SEEKER", "VII  life path", "III  personal year", "IX  personal month", "✦ staryield.net/life-path"]));
+    expect(layout.texts).toEqual(expect.arrayContaining(["MY LIFE PATH", "7", "THE SEEKER", "VII  Life path", "III  Personal year", "IX  Personal month", "✦ staryield.net/life-path"]));
   });
 
   it("keeps a very long question and closing inside the frame", () => {

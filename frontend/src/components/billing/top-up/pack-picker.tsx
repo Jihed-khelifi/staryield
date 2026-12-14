@@ -36,7 +36,7 @@ function PackCard({ pack, range, selected, onSelect }: { pack: PricingPack; rang
     >
       <span className="top-up-pack-state">
         <Indicator aria-hidden size={16} />
-        {selected ? text("Selected") : text("Select pack")}
+        <span className="sr-only">{selected ? text("Selected") : text("Select pack")}</span>
       </span>
       <span id={`${id}-eyebrow`} className="top-up-pack-eyebrow">
         {packEyebrow(pack, text)}
@@ -53,7 +53,7 @@ function PackCard({ pack, range, selected, onSelect }: { pack: PricingPack; rang
       <span id={`${id}-minutes`} className="top-up-pack-minutes">
         {minutesRange(pack.credits, range, locale, text)}
       </span>
-      <span id={`${id}-note`} className="top-up-pack-note">
+      <span id={`${id}-note`} className="top-up-pack-note sr-only">
         {intro ? text("Your one-time new-client offer.") : text("One-time purchase")}
       </span>
     </button>
@@ -65,7 +65,7 @@ const KEY_STEP: Record<string, number | "first" | "last"> = { ArrowRight: 1, Arr
 
 /**
  * The packs the account can buy now: the eligible Welcome Pack across the top,
- * then the standard packs in 3 columns (2 on tablets, 1 on phones). A radio
+ * then the standard packs in a single list. A radio
  * group: arrow keys move the choice (and the focus) at once, Tab leaves it, the
  * focus ring is visible. Choosing never charges.
  */

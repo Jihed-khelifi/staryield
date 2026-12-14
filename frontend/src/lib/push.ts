@@ -62,7 +62,7 @@ function isIOSDevice(): boolean {
   return navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1;
 }
 
-function isStandalone(): boolean {
+export function isStandalone(): boolean {
   if (typeof window === "undefined") return false;
   try {
     if ((navigator as Navigator & { standalone?: boolean }).standalone === true) return true;

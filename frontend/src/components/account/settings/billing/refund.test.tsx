@@ -149,7 +149,7 @@ describe("request a refund", () => {
     expect(summary.textContent).toContain("Starter · $40.00");
     expect(within(summary).getByText("Credits used").nextSibling?.textContent).toBe("65");
     expect(within(summary).getByText("Credits remaining").nextSibling?.textContent).toBe("250");
-    expect(within(summary).getByText("Refundable estimate").nextSibling?.textContent).toBe("up to $32.00");
+    expect(within(summary).getByText("Refundable estimate").nextSibling?.textContent).toBe("Up to $32.00");
     expect(within(summary).getByText("Refund window ends").nextSibling?.textContent).toBe("Nov 19, 2026");
     expect(await axeViolations()).toEqual([]);
   });

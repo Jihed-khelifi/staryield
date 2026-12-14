@@ -1,649 +1,167 @@
 "use client";
-import { TarotStackCard } from "@/components/ui/tarot-stack-card";
 import { useI18n } from "@/i18n/i18n-provider";
-/* Figma 461:1616 — reusable responsive content regions. */
-/* eslint-disable @next/next/no-img-element */
-import { ContentLink } from "@/components/content/content-link";
-import { PSYCHICS_SECTION_ID } from "@/lib/psychics-link";
-import { useScrollToPsychics } from "@/components/content/use-scroll-to-psychics";
-import { FeaturedAdvisors } from "@/components/content/featured-advisors";
+import { Check, Compass, MessageCircle, Orbit } from "lucide-react";
+import { usePsychicsHref, PSYCHICS_SECTION_ID } from "@/lib/psychics-link";
+import { useScrollToPsychics } from "./use-scroll-to-psychics";
+import { useFeaturedAdvisors } from "@/lib/use-featured-advisors";
+import { FEATURED_COUNT, FeaturedSelection } from "./featured-advisors";
 import { TrustpilotReviewCollector } from "@/components/reviews/trustpilot-review-collector";
-const assetPathPrefix = "https://assets.staryield.net/assets/figma";
-const imgMediaHome = `${assetPathPrefix}/fb9ee.jpg`;
-const imgCardTheMoon = `${assetPathPrefix}/c829e.png`;
-const imgCardTheSun = `${assetPathPrefix}/9e1aa.png`;
-const imgCardTheStar = `${assetPathPrefix}/5696a.png`;
-const imgDividerHorizontal1 = `${assetPathPrefix}/31cc8.svg`;
-const imgContainerCheck = `${assetPathPrefix}/9faa9.svg`;
-const imgContainerCheck1 = `${assetPathPrefix}/4cf6a.svg`;
-export default function ScreenDesktopHome() {
-  const { text } = useI18n();
+import { Action, Clients, Stats, TarotFan } from "./marketing";
+import { BirthSentence } from "./birth-sentence";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
+
+export default function Home() {
+  const { text, locale } = useI18n();
   useScrollToPsychics();
+  const href = usePsychicsHref();
+  const featured = useFeaturedAdvisors(FEATURED_COUNT, true);
+  const online = featured.data?.items.filter((a) => a.status === "online") ?? [];
+  const steps = [
+    [
+      text("Share Your Details"),
+      text(
+        "Create your account and add your date of birth and, if you like, your birth time and place for your natal chart.",
+      ),
+    ],
+    [
+      text("Choose an Advisor"),
+      text(
+        "Browse our advisors, read their profiles and the ratings left by other clients, and pick the one who feels right.",
+      ),
+    ],
+    [text("Start a Chat"), text("Connect through a private 1-on-1 chat for a reading in real time.")],
+    [
+      text("Keep Exploring"),
+      text("Use our free calculators to revisit your natal chart and your numbers whenever you like."),
+    ],
+  ];
   return (
-    <div
-      className="figma-content flex w-full flex-col items-center bg-cream"
-      data-node-id="461:1616"
-      data-name="Screen / Desktop / Home"
-    >
-      <section
-        className="bg-[var(--cream)] content-stretch flex items-center justify-between overflow-clip px-6 md:px-10 lg:px-20 py-14 lg:py-[120px] relative shrink-0 w-full figma-section"
-        data-node-id="461:1638"
-        data-name="Section / Hero"
-      >
-        <div
-          className="content-stretch flex flex-[1_0_0] flex-col gap-[32px] items-start min-w-px relative"
-          data-node-id="461:1640"
-          data-name="Container / Hero Left Block"
-        >
-          <div
-            className="content-stretch flex gap-[8px] items-center relative shrink-0"
-            data-node-id="461:1641"
-            data-name="Control / Private Live Readings"
-          >
-            <div
-              className="bg-[var(--amber)] relative rounded-[4px] shrink-0 size-[8px]"
-              data-node-id="461:1642"
-              data-name="Layout / 7"
-            />
-            <p
-              className="[word-break:break-word] font-serif font-semibold leading-[normal] relative shrink-0 text-[14px] text-[color:var(--amber)] uppercase whitespace-nowrap"
-              data-node-id="461:1643"
-            >
-              {text("Private Live Readings ")}
-            </p>
-          </div>
-          <h1
-            className="[word-break:break-word] font-display leading-[0] min-w-full not-italic relative shrink-0 text-[56px] text-black w-[min-content]"
-            data-node-id="461:1644"
-          >
-            <span className="leading-[1.15] mb-0">
+    <div className="marketing figma-content" data-node-id="1564:34342">
+      <section className="mk-section mk-hero figma-section">
+        <div className="mk-inner">
+          <div>
+            <p className="mk-label">✦ {text("Private Live Readings")}</p>
+            <h1>
               {text("Grounded wisdom.")}
-            </span>
-            <span className="leading-[1.15]">
+              <br />
               {text("Personalized guidance.")}
-            </span>
-          </h1>
-          <p
-            className="[word-break:break-word] font-serif font-normal leading-[0] relative shrink-0 text-[18px] text-black tracking-[0.9px] w-[580px]"
-            data-node-id="461:1645"
-          >
-            <span className="font-serif font-semibold leading-[normal]">
-              {text("STARYIELD ")}
-            </span>
-            <span className="leading-[normal]">
+            </h1>
+            <p>
+              <strong>{text("STARYIELD")}</strong>{" "}
               {text(
-                ` is a space for spiritual self-discovery, with personalized tools and live readings from intuitive advisors. Whether you are curious, reflecting or simply looking for a fresh perspective, you can chat privately with an advisor. Readings are offered for entertainment purposes only.`,
+                "is a space for spiritual self-discovery, with personalized tools and live readings from intuitive advisors. Whether you are curious, reflecting or simply looking for a fresh perspective, you can chat privately with an advisor. Readings are offered for entertainment purposes only.",
               )}
-            </span>
-          </p>
-          <div
-            className="content-stretch cursor-pointer flex gap-[16px] items-start relative shrink-0"
-            data-node-id="461:1646"
-            data-name="Control / Explore Advisors"
-          >
-            <ContentLink
-              className="content-stretch flex items-center justify-center px-[24px] py-[14px] relative rounded-[8px] shrink-0 shadow-glow"
-              data-node-id="461:1647"
-              data-name="Button / Primary / Explore Advisors"
-              label="Explore Advisors"
-            >
-              <div
-                aria-hidden
-                className="absolute inset-0 pointer-events-none rounded-[8px]"
-              >
-                <div className="absolute bg-[#c29a3d] inset-0 rounded-[8px]" />
-                <img
-                  alt=""
-                  className="absolute max-w-none mix-blend-overlay object-cover rounded-[8px] size-full"
-                  src={imgMediaHome}
-                />
-              </div>
-              <p
-                className="[word-break:break-word] font-serif font-black leading-[normal] relative shrink-0 text-[16px] text-left text-ink whitespace-nowrap"
-                data-node-id="461:1648"
-              >
-                {text("Explore Advisors ")}
-              </p>
-            </ContentLink>
-            <ContentLink
-              className="glass content-stretch flex items-center justify-center px-[24px] py-[14px] relative rounded-[8px] shrink-0 hover:bg-cream/50"
-              data-node-id="461:1649"
-              data-name="Button / Secondary / get your astrological calculation"
-              label="get your astrological calculation"
-            >
-              <p
-                className="[word-break:break-word] font-serif font-normal leading-[normal] relative shrink-0 text-[16px] text-black text-left whitespace-nowrap"
-                data-node-id="461:1650"
-              >
-                {text("get your astrological calculation ")}
-              </p>
-            </ContentLink>
+            </p>
+            <div className="mk-actions">
+              <Button asChild variant="primary" size="l">
+                <Link href={href}>{text("Explore Advisors")}</Link>
+              </Button>
+              <Action href="#your-stars" outlined>
+                {text("Get my free chart")}
+              </Action>
+            </div>
           </div>
-        </div>
-        <div
-          className="h-[416px] relative shrink-0 w-[500px]"
-          data-node-id="548:1786"
-          data-name="Card / Tarot Fan"
-        >
-          <TarotStackCard
-            label={text("The Moon")}
-            className="absolute flex h-[375.552px] items-center justify-center left-[258px] top-[83px] w-[284.289px]"
-            data-node-id="539:1858"
-          >
-            <div className="flex-none rotate-15">
-              <div
-                className="border-[1.5px] border-[var(--gold)] border-solid h-[333.911px] relative rounded-[12px] shadow-[-4px_8px_16px_0px_rgba(0,0,0,0.25)] w-[204.846px]"
-                data-name="Card / The Moon"
-              >
-                <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[12px]">
-                  <img
-                    alt=""
-                    className="absolute h-[99.66%] left-0 max-w-none top-[0.33%] w-full"
-                    src={imgCardTheMoon}
-                  />
-                </div>
-              </div>
+          <TarotFan />
+          {online.length > 0 && (
+            <div className="mk-online">
+              <span>
+                {online.map(
+                  (a) =>
+                    a.image_url && (
+                      <Image key={a.slug} alt="" unoptimized src={a.image_url} height={42} width={42} />
+                    ),
+                )}
+              </span>
+              <span>
+                <strong>{new Intl.ListFormat(locale).format(online.map((a) => a.name))}</strong>
+                <br />
+                {text("Online now")}
+              </span>
             </div>
-          </TarotStackCard>
-          <TarotStackCard
-            label={text("The Sun")}
-            className="absolute flex h-[371.904px] items-center justify-center left-[-45px] top-[87px] w-[286.428px]"
-            data-node-id="539:1859"
-          >
-            <div className="flex-none rotate-[-15.77deg]">
-              <div
-                className="border-[1.5px] border-[var(--gold)] border-solid h-[328.607px] relative rounded-[12px] shadow-[4px_8px_16px_0px_rgba(0,0,0,0.25)] w-[204.846px]"
-                data-name="Card / The Sun"
-              >
-                <img
-                  alt=""
-                  className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[12px] size-full"
-                  src={imgCardTheSun}
-                />
-              </div>
-            </div>
-          </TarotStackCard>
-          <TarotStackCard
-            label={text("The Star")}
-            className="absolute border-2 border-[var(--gold)] border-solid h-[371px] left-[137.05px] right-[140.95px] rounded-[12px] shadow-[0px_12px_24px_0px_rgba(0,0,0,0.35)] top-[12px]"
-            data-node-id="539:1860"
-            data-name="Card / The Star"
-          >
-            <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[12px]">
-              <img
-                alt=""
-                className="absolute h-[104.33%] left-[-3.49%] max-w-none top-[-2.18%] w-[102.63%]"
-                src={imgCardTheStar}
-              />
-            </div>
-          </TarotStackCard>
+          )}
         </div>
       </section>
-      <section
-        className="bg-[var(--sage)] border border-[#978f6e] border-solid content-stretch flex flex-col gap-[48px] items-center px-6 md:px-10 lg:px-20 py-14 lg:py-[100px] relative shrink-0 w-full figma-section"
-        id={PSYCHICS_SECTION_ID}
-        data-node-id="461:1669"
-        data-name="Section / Our Psychics"
-      >
-        <div
-          className="content-stretch flex flex-col gap-[16px] items-center relative shrink-0 w-full"
-          data-node-id="461:1670"
-          data-name="Layout / Our Psychics"
-        >
-          <div
-            className="bg-[var(--sage)] border border-[#e0d5c3] border-solid content-stretch flex items-start px-[12px] py-[6px] relative rounded-[99px] shrink-0"
-            data-node-id="461:1671"
-            data-name="Section / Badge"
-          >
-            <p
-              className="[word-break:break-word] font-serif font-semibold leading-[normal] relative shrink-0 text-[#e0d5c3] text-[12px] uppercase whitespace-nowrap"
-              data-node-id="461:1672"
-            >
-              {text("Our Advisors ")}
-            </p>
-          </div>
-          <h2
-            id="psychics-heading"
-            tabIndex={-1}
-            className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[32px] text-center text-white tracking-[1.6px] whitespace-nowrap outline-none focus-visible:underline"
-            data-node-id="461:1673"
-          >
-            {text("Psychic readings built around your journey ")}
+      <section className="mk-section mk-sage figma-section" id={PSYCHICS_SECTION_ID}>
+        <div className="mk-inner">
+          <p className="mk-label">{text("Our Advisors")}</p>
+          <h2 id="psychics-heading" tabIndex={-1}>
+            {text("Psychic readings built around your journey")}
           </h2>
-          <p
-            className="[word-break:break-word] font-serif font-normal leading-[normal] relative shrink-0 text-[16px] text-center text-white w-[620px]"
-            data-node-id="461:1674"
-          >
+          <p className="mk-intro">
             {text(
-              `Meet our advisors and choose one for a private, real-time 1-on-1 chat reading. Readings are offered for entertainment purposes only.`,
+              "Meet our advisors and choose one for a private, real-time 1-on-1 chat reading. Readings are offered for entertainment purposes only.",
             )}
           </p>
+          <FeaturedSelection featured={featured} />
         </div>
-        <FeaturedAdvisors />
       </section>
-      <section
-        className="content-stretch flex gap-10 lg:gap-20 items-center px-6 md:px-10 lg:px-20 py-14 lg:py-[120px] relative shrink-0 w-full figma-section"
-        data-node-id="461:1739"
-        data-name="Section / Overview"
-      >
-        <div aria-hidden className="absolute inset-0 pointer-events-none">
-          <div className="absolute bg-[var(--cream)] inset-0" />
-          <img
-            alt=""
-            className="absolute max-w-none mix-blend-overlay object-cover size-full"
-            src={imgMediaHome}
-          />
-        </div>
-        <div
-          className="bg-[var(--warm-gray)] content-stretch flex flex-col gap-[20px] h-[276px] items-start p-[32px] relative rounded-[20px] shrink-0 w-[500px]"
-          data-node-id="461:1740"
-          data-name="Media / Overview"
-        >
-          <p
-            className="[word-break:break-word] font-serif font-medium leading-[normal] relative shrink-0 text-[18px] text-black whitespace-nowrap"
-            data-node-id="461:1741"
-          >
-            {text("Your Reading Path ")}
-          </p>
-          <div
-            className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full"
-            data-node-id="461:1742"
-            data-name="Content Group / 1"
-          >
-            <div
-              className="content-stretch flex gap-[12px] items-center relative shrink-0 w-full"
-              data-node-id="461:1743"
-              data-name="Control / 1"
-            >
-              <div
-                className="bg-[var(--sage)] content-stretch flex items-center justify-center relative rounded-[12px] shrink-0 size-[24px]"
-                data-node-id="461:1744"
-                data-name="Control / 1"
-              >
-                <p
-                  className="[word-break:break-word] font-serif font-semibold leading-[normal] relative shrink-0 text-[11px] text-black whitespace-nowrap"
-                  data-node-id="461:1745"
-                >
-                  1
-                </p>
-              </div>
-              <p
-                className="[word-break:break-word] font-serif font-normal leading-[normal] relative shrink-0 text-[14px] text-black whitespace-nowrap"
-                data-node-id="461:1746"
-              >
-                {text("Share what is on your mind ")}
-              </p>
-            </div>
-            <div
-              className="h-0 relative shrink-0 w-full"
-              data-node-id="461:1747"
-              data-name="Divider / Horizontal"
-            >
-              <div className="absolute inset-[-1px_0_0_0]">
-                <img
-                  alt=""
-                  className="block max-w-none size-full"
-                  src={imgDividerHorizontal1}
-                />
-              </div>
-            </div>
-            <div
-              className="content-stretch flex gap-[12px] items-center relative shrink-0 w-full"
-              data-node-id="461:1748"
-              data-name="Control / 2"
-            >
-              <div
-                className="bg-[var(--warm-gray)] border border-black border-solid content-stretch flex items-center justify-center relative rounded-[12px] shrink-0 size-[24px]"
-                data-node-id="461:1749"
-                data-name="Control / 2"
-              >
-                <p
-                  className="[word-break:break-word] font-serif font-semibold leading-[normal] relative shrink-0 text-[11px] text-black whitespace-nowrap"
-                  data-node-id="461:1750"
-                >
-                  2
-                </p>
-              </div>
-              <p
-                className="[word-break:break-word] font-serif font-normal leading-[normal] relative shrink-0 text-[14px] text-black whitespace-nowrap"
-                data-node-id="461:1751"
-              >
-                {text("Chat with an advisor ")}
-              </p>
-            </div>
-            <div
-              className="h-0 relative shrink-0 w-full"
-              data-node-id="461:1752"
-              data-name="Divider / Horizontal / 02"
-            >
-              <div className="absolute inset-[-1px_0_0_0]">
-                <img
-                  alt=""
-                  className="block max-w-none size-full"
-                  src={imgDividerHorizontal1}
-                />
-              </div>
-            </div>
-            <div
-              className="content-stretch flex gap-[12px] items-center relative shrink-0 w-full"
-              data-node-id="461:1753"
-              data-name="Control / 3"
-            >
-              <div
-                className="bg-[var(--warm-gray)] border border-black border-solid content-stretch flex items-center justify-center relative rounded-[12px] shrink-0 size-[24px]"
-                data-node-id="461:1754"
-                data-name="Control / 3"
-              >
-                <p
-                  className="[word-break:break-word] font-serif font-semibold leading-[normal] relative shrink-0 text-[11px] text-black whitespace-nowrap"
-                  data-node-id="461:1755"
-                >
-                  3
-                </p>
-              </div>
-              <p
-                className="[word-break:break-word] font-serif font-normal leading-[normal] relative shrink-0 text-[14px] text-black whitespace-nowrap"
-                data-node-id="461:1756"
-              >
-                {text("Come back whenever you like ")}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div
-          className="content-stretch flex flex-[1_0_0] flex-col gap-[24px] items-start min-w-px relative"
-          data-node-id="461:1757"
-          data-name="Container / Overview Right (Benefits)"
-        >
-          <div
-            className="border border-[var(--amber)] border-solid content-stretch flex items-start px-[12px] py-[6px] relative rounded-[99px] shrink-0"
-            data-node-id="461:1758"
-            data-name="Section / Badge"
-          >
-            <p
-              className="[word-break:break-word] font-serif font-semibold leading-[normal] relative shrink-0 text-[12px] text-[color:var(--amber)] uppercase whitespace-nowrap"
-              data-node-id="461:1759"
-            >
-              {text("Your Journey ")}
+      <BirthSentence />
+      <section className="mk-section mk-paper mk-overview figma-section">
+        <div className="mk-inner">
+          <div className="mk-path">
+            <h3>{text("Your Reading Path")}</h3>
+            <p>
+              <Compass aria-hidden />
+              {text("Share what is on your mind")}
+            </p>
+            <p>
+              <MessageCircle aria-hidden />
+              {text("Chat with an advisor")}
+            </p>
+            <p>
+              <Orbit aria-hidden />
+              {text("Come back whenever you like")}
             </p>
           </div>
-          <p
-            className="[word-break:break-word] font-display leading-[normal] min-w-full not-italic relative shrink-0 text-[36px] text-black w-[min-content]"
-            data-node-id="461:1760"
-          >
-            {text("Readings built around your personal journey ")}
-          </p>
-          <p
-            className="[word-break:break-word] font-serif font-extralight leading-[1.6] min-w-full relative shrink-0 text-[16px] text-black w-[min-content]"
-            data-node-id="461:1761"
-          >
-            {text(
-              `Everyone's path to self-discovery is unique. Staryield brings tarot, astrology and numerology together in one calm place, so you can explore at your own pace.`,
-            )}
-          </p>
-          <div
-            className="content-stretch flex flex-col gap-[16px] items-start pt-[16px] relative shrink-0 w-full"
-            data-node-id="461:1762"
-            data-name="Layout / Overview Right (Benefits)"
-          >
-            <div
-              className="content-stretch flex gap-[16px] items-center relative shrink-0"
-              data-node-id="461:1763"
-              data-name="Control / Talk it through"
-            >
-              <div
-                className="relative shrink-0 size-[20px]"
-                data-node-id="461:1870"
-                data-name="Container / Check"
-              >
-                <img
-                  alt=""
-                  className="absolute block inset-0 max-w-none size-full"
-                  src={imgContainerCheck}
-                />
-              </div>
-              <p
-                className="[word-break:break-word] font-serif font-normal leading-[normal] relative shrink-0 text-[15px] text-black whitespace-nowrap"
-                data-node-id="461:1765"
-              >
-                {text(
-                  "Talk through what is on your mind with an advisor. ",
-                )}
-              </p>
-            </div>
-            <div
-              className="content-stretch flex gap-[16px] items-center relative shrink-0"
-              data-node-id="461:1766"
-              data-name="Control / Explore relationships"
-            >
-              <div
-                className="relative shrink-0 size-[20px]"
-                data-node-id="461:1873"
-                data-name="Container / Check"
-              >
-                <img
-                  alt=""
-                  className="absolute block inset-0 max-w-none size-full"
-                  src={imgContainerCheck1}
-                />
-              </div>
-              <p
-                className="[word-break:break-word] font-serif font-normal leading-[normal] relative shrink-0 text-[15px] text-black whitespace-nowrap"
-                data-node-id="461:1768"
-              >
-                {text(
-                  "Explore the people and relationships in your life. ",
-                )}
-              </p>
-            </div>
-            <div
-              className="content-stretch flex gap-[16px] items-center relative shrink-0"
-              data-node-id="461:1769"
-              data-name="Control / Reflect at your own pace"
-            >
-              <div
-                className="relative shrink-0 size-[20px]"
-                data-node-id="461:1876"
-                data-name="Container / Check"
-              >
-                <img
-                  alt=""
-                  className="absolute block inset-0 max-w-none size-full"
-                  src={imgContainerCheck1}
-                />
-              </div>
-              <p
-                className="[word-break:break-word] font-serif font-normal leading-[normal] relative shrink-0 text-[15px] text-black whitespace-nowrap"
-                data-node-id="461:1771"
-              >
-                {text(
-                  "Reflect on the cards, the stars and the numbers at your own pace. ",
-                )}
-              </p>
-            </div>
+          <div>
+            <p className="mk-label">{text("Your Journey")}</p>
+            <h2>{text("Readings built around your personal journey")}</h2>
+            <p>
+              {text(
+                "Everyone's path to self-discovery is unique. Staryield brings tarot, astrology and numerology together in one calm place, so you can explore at your own pace.",
+              )}
+            </p>
+            <ul>
+              {[
+                text("Talk through what is on your mind with an advisor."),
+                text("Explore the people and relationships in your life."),
+                text("Reflect on the cards, the stars and the numbers at your own pace."),
+              ].map((v) => (
+                <li key={v}>
+                  <Check aria-hidden />
+                  {v}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
-      <div
-        className="bg-[var(--warm-gray)] border border-[#978f6e] border-solid content-stretch flex flex-col gap-[64px] items-center px-6 md:px-10 lg:px-20 py-14 lg:py-[72px] relative shrink-0 w-full"
-        data-node-id="461:1772"
-        data-name="Container / Reviews"
-      >
-        {/* revisions 5.1: no hard-coded testimonial or statistics (docs/legal-review-checklist.md row 59): real reviews come from Trustpilot. */}
-        <div className="w-full max-w-[560px]" data-name="Row / Trustpilot">
-          {/* Same widget for everyone, never conditional on a rating or tied to an incentive. */}
+      <section data-name="Container / Reviews" className="mk-section mk-reviews figma-section">
+        <div className="mk-inner">
+          <Clients featured={featured} single />
           <TrustpilotReviewCollector placement="home" />
+          <Stats data={featured.data} />
         </div>
-      </div>
-      <section
-        className="bg-[var(--sage)] content-stretch flex flex-col gap-[50px] lg:min-h-[731px] items-center justify-center px-6 md:px-10 lg:px-20 py-14 lg:py-[112px] relative shrink-0 w-full figma-section"
-        data-node-id="461:1792"
-        data-name="Section / How To Start"
-      >
-        <div
-          className="content-stretch flex flex-col gap-[16px] items-center relative shrink-0 w-full"
-          data-node-id="461:1793"
-          data-name="Layout / How To Start"
-        >
-          <div
-            className="bg-[rgba(194,154,61,0.13)] border border-solid border-white content-stretch flex items-start px-[12px] py-[6px] relative rounded-[99px] shrink-0"
-            data-node-id="461:1794"
-            data-name="Section / Badge"
-          >
-            <p
-              className="[word-break:break-word] font-serif font-semibold leading-[normal] relative shrink-0 text-[12px] text-white uppercase whitespace-nowrap"
-              data-node-id="461:1795"
-            >
-              {text("Getting Started ")}
-            </p>
-          </div>
-          <p
-            className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[36px] text-white whitespace-nowrap text-center"
-            data-node-id="461:1796"
-          >
-            {text("Four simple steps ")}
-          </p>
+      </section>
+      <section className="mk-section mk-sage figma-section" data-name="Section / How To Start">
+        <div className="mk-inner">
+          <p className="mk-label">{text("Getting Started")}</p>
+          <h2>{text("Four simple steps")}</h2>
+          <ol className="mk-grid mk-steps" data-name="Layout / How To Start / 02">
+            {steps.map(([title, body], i) => (
+              <li key={title} data-name={`Content Group / 0${i + 1}`}>
+                <span className="mk-label">0{i + 1}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+          <Action href="/start" name="Control / Get started">
+            {text("Get started")}
+          </Action>
         </div>
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[24px] items-stretch justify-center relative shrink-0 w-full"
-          data-node-id="461:1797"
-          data-name="Layout / How To Start / 02"
-        >
-          <div
-            className="bg-[var(--cream)] content-stretch flex flex-col gap-[16px] lg:min-h-[260px] items-start min-w-0 p-[24px] relative rounded-[12px]"
-            data-node-id="461:1798"
-            data-name="Content Group / 01"
-          >
-            <p
-              className="font-serif font-bold leading-[normal] relative shrink-0 text-[20px] text-[color:var(--advisor-gold-text,#6b5630)]"
-              data-node-id="461:1799"
-            >
-              01
-            </p>
-            <p
-              className="font-serif font-medium leading-[normal] relative shrink-0 text-[18px] text-black"
-              data-node-id="461:1800"
-            >
-              {text("Share Your Details ")}
-            </p>
-            <p
-              className="font-serif font-light leading-[1.5] min-w-full relative shrink-0 text-[14px] text-black"
-              data-node-id="461:1801"
-            >
-              {text(
-                "Create your account and add your date of birth and, if you like, your birth time and place for your natal chart. ",
-              )}
-            </p>
-          </div>
-          <div
-            className="bg-[var(--cream)] content-stretch flex flex-col gap-[16px] lg:min-h-[260px] items-start min-w-0 p-[24px] relative rounded-[12px]"
-            data-node-id="461:1802"
-            data-name="Content Group / 02"
-          >
-            <p
-              className="font-serif font-bold leading-[normal] relative shrink-0 text-[20px] text-[color:var(--advisor-gold-text,#6b5630)]"
-              data-node-id="461:1803"
-            >
-              02
-            </p>
-            <p
-              className="font-serif font-medium leading-[normal] relative shrink-0 text-[18px] text-black"
-              data-node-id="461:1804"
-            >
-              {text("Choose an Advisor ")}
-            </p>
-            <p
-              className="font-serif font-light leading-[1.5] min-w-full relative shrink-0 text-[14px] text-black"
-              data-node-id="461:1805"
-            >
-              {text(
-                "Browse our advisors, read their profiles and the ratings left by other clients, and pick the one who feels right. ",
-              )}
-            </p>
-          </div>
-          <div
-            className="bg-[var(--cream)] content-stretch flex flex-col gap-[16px] lg:min-h-[260px] items-start min-w-0 p-[24px] relative rounded-[12px]"
-            data-node-id="461:1806"
-            data-name="Content Group / 03"
-          >
-            <p
-              className="font-serif font-bold leading-[normal] relative shrink-0 text-[20px] text-[color:var(--advisor-gold-text,#6b5630)]"
-              data-node-id="461:1807"
-            >
-              03
-            </p>
-            <p
-              className="font-serif font-medium leading-[normal] relative shrink-0 text-[18px] text-black"
-              data-node-id="461:1808"
-            >
-              {text("Start a Chat ")}
-            </p>
-            <p
-              className="font-serif font-light leading-[1.5] min-w-full relative shrink-0 text-[14px] text-black"
-              data-node-id="461:1809"
-            >
-              {text(
-                "Connect through a private 1-on-1 chat for a reading in real time. ",
-              )}
-            </p>
-          </div>
-          <div
-            className="bg-[var(--cream)] content-stretch flex flex-col gap-[16px] lg:min-h-[260px] items-start min-w-0 p-[24px] relative rounded-[12px]"
-            data-node-id="461:1810"
-            data-name="Content Group / 04"
-          >
-            <p
-              className="font-serif font-bold leading-[normal] relative shrink-0 text-[20px] text-[color:var(--advisor-gold-text,#6b5630)]"
-              data-node-id="461:1811"
-            >
-              04
-            </p>
-            <p
-              className="font-serif font-medium leading-[normal] relative shrink-0 text-[18px] text-black"
-              data-node-id="461:1812"
-            >
-              {text("Keep Exploring ")}
-            </p>
-            <p
-              className="font-serif font-light leading-[1.5] min-w-full relative shrink-0 text-[14px] text-black"
-              data-node-id="461:1813"
-            >
-              {text(
-                "Use our free calculators to revisit your natal chart and your numbers whenever you like. ",
-              )}
-            </p>
-          </div>
-        </div>
-        <ContentLink
-          className="content-stretch cursor-pointer flex items-start relative shrink-0 w-[min(100%,400px)]"
-          data-node-id="461:1814"
-          data-name="Control / Get started"
-          label="Get started"
-        >
-          <span
-            className="border-[0.5px] border-black border-solid content-stretch flex items-center justify-center px-[24px] py-[14px] relative rounded-[8px] shrink-0 w-[min(100%,400px)]"
-            data-node-id="461:1815"
-            data-name="Button / Primary / Get started"
-          >
-            <div
-              aria-hidden
-              className="absolute inset-0 pointer-events-none rounded-[8px]"
-            >
-              <div className="absolute bg-[var(--amber)] inset-0 rounded-[8px]" />
-              <img
-                alt=""
-                className="absolute max-w-none mix-blend-overlay object-cover rounded-[8px] size-full"
-                src={imgMediaHome}
-              />
-            </div>
-            <p
-              className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[16px] text-black text-left whitespace-nowrap"
-              data-node-id="461:1816"
-            >
-              {text("Get started ")}
-            </p>
-          </span>
-        </ContentLink>
       </section>
     </div>
   );

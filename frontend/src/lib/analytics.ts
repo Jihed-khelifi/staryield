@@ -11,6 +11,7 @@ import { analyticsRefused, browserPrivacySignal } from "@/lib/consent";
 import { logger } from "@/lib/logger";
 
 export type ClientEventName =
+  | "quiz_progress"
   | "page_view"
   | "calculator_started"
   | "calculator_completed"
@@ -108,6 +109,7 @@ function stored(storage: () => Storage, key: string): string {
 async function flush(keepalive = false) {
   if (timer) clearTimeout(timer);
   timer = null;
+  if (analyticsOptedOut()) queue.length = 0;
   if (queue.length === 0) return;
   const events = queue.splice(0, 50);
   try {
@@ -139,7 +141,7 @@ export function track(name: ClientEventName, properties?: Record<string, string 
     anonymous_id: stored(() => localStorage, ANONYMOUS_ID_KEY),
     session_key: stored(() => sessionStorage, "staryield.sid"),
     path: window.location.pathname,
-    referrer: document.referrer,
+    referrer: name === "quiz_progress" ? "" : document.referrer,
     locale: document.documentElement.lang,
     properties,
   });

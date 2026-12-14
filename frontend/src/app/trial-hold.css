@@ -11,10 +11,10 @@
   flex-shrink: 0;
   align-items: center;
   gap: 10px;
-  border-top: 1px solid var(--amber);
-  background: var(--cream-light);
+  border-top: 1px solid var(--sy-color-amber);
+  background: var(--sy-theme-surface);
   padding: 8px 16px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   font-family: var(--font-ui);
   font-size: 12px;
   line-height: 1.4;
@@ -23,7 +23,7 @@
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  color: #6b4f12;
+  color: var(--sy-theme-accent-strong);
 }
 .hold-banner-copy {
   min-width: 0;
@@ -33,7 +33,7 @@
   font-weight: 700;
 }
 .hold-banner-note {
-  color: #4e473f;
+  color: var(--sy-theme-text-muted);
 }
 .hold-banner-timer {
   display: inline-block;
@@ -76,7 +76,7 @@
   text-align: left;
 }
 .chat-workspace .locked-message:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 3px;
 }
 .chat-workspace .locked-message-text {
@@ -107,13 +107,13 @@
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
-  color: #4e3b0d;
+  color: var(--sy-theme-accent-strong);
 }
 .chat-workspace .locked-message:hover .locked-message-hint {
   text-decoration: underline;
 }
 .chat-workspace .message-bubble[data-locked] {
-  background: var(--cream);
+  background: var(--sy-theme-bg);
 }
 
 /* Un-blur when the text is revealed (none with reduced motion) ----------------------- */
@@ -140,10 +140,10 @@
   gap: 4px;
   font-family: var(--font-ui);
   font-size: 10px;
-  color: #5e5a4b;
+  color: var(--sy-theme-text-muted);
 }
 .chat-workspace .message-held-mark[data-state="not_revealed"] {
-  color: #7a2e1d;
+  color: var(--sy-theme-danger-text);
 }
 
 /* "Top up to read N hidden messages" on the session card ---------------------------------- */
@@ -151,7 +151,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
 }
 
 /* Hold notice at the top of the top-up dialog ----------------------------------------------- */

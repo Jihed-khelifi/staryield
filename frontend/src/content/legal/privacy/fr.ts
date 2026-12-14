@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "ACCORD DE CONFIDENTIALITÉ STARYIELD",
     "title": "Politique de confidentialité"
   },
@@ -166,6 +166,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Données d’activité en ligne. Nous enregistrons la façon dont vous utilisez les Services, par exemple les pages et fonctionnalités que vous consultez, vos lectures et commandes, et le fait que vous ouvrez ou non les notifications que nous vous envoyons. Nos statistiques sont internes : elles sont stockées sur nos propres systèmes et ne sont pas partagées avec des régies publicitaires."
+        },
+        {
+          "type": "p",
+          "text": "Questionnaire. Votre navigateur utilise vos choix pour suggérer des conseillers. Nous traitons votre date de naissance pour calculer votre signe solaire. L’inscription par e-mail enregistre votre nom et votre date de naissance dans votre profil. Enregistrer ou partir pour vous connecter peut conserver vos réponses dans cet onglet pendant 30 minutes. Un brouillon indiquant le sujet et le style souhaité peut rester sept jours sur cet appareil. Le conseiller ne le voit que si vous l’envoyez. Si la mesure d’audience est activée, nous enregistrons les étapes, horaires et actions avec des identifiants aléatoires et pouvons les relier aux inscriptions, discussions et achats pendant 24 heures après votre arrivée. Ces événements excluent vos réponses et messages."
         },
         {
           "type": "p",
@@ -341,7 +345,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Réponses masquées pendant une mise en attente. Si une consultation en direct est mise en attente parce que vos minutes offertes ou vos Crédits sont épuisés (voir nos [Conditions d’utilisation](/terms#free-trials-and-promotional-offers)), les réponses que le conseiller écrit entre-temps sont enregistrées comme n’importe quel autre message mais vous restent masquées jusqu’à ce que vous poursuiviez la consultation ou choisissiez de les révéler ; nous enregistrons la mise en attente, le nombre de réponses qu’elle a masquées et, si vous les révélez, le prélèvement correspondant. Les réponses masquées figurent dans votre export de données (voir la [section 5](#your-privacy-rights))."
+          "text": "Dans les nouveaux chats, la mise en attente pour paiement suspend la facturation et les envois des deux côtés. Les messages précédents restent visibles. Si vous rechargez à temps, la discussion reprend au tarif affiché et la minute suivante est facturée. Sinon, la consultation se termine. Les règles suivantes relatives aux réponses masquées concernent uniquement les anciennes discussions compatibles. Réponses masquées pendant une mise en attente. Si une consultation en direct est mise en attente parce que vos minutes offertes ou vos Crédits sont épuisés (voir nos [Conditions d’utilisation](/terms#free-trials-and-promotional-offers)), les réponses que le conseiller écrit entre-temps sont enregistrées comme n’importe quel autre message mais vous restent masquées jusqu’à ce que vous poursuiviez la consultation ou choisissiez de les révéler ; nous enregistrons la mise en attente, le nombre de réponses qu’elle a masquées et, si vous les révélez, le prélèvement correspondant. Les réponses masquées figurent dans votre export de données (voir la [section 5](#your-privacy-rights))."
         },
         {
           "type": "h3",
@@ -795,6 +799,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Lorsque nous proposons et sécurisons la connexion avec Google : vous permettre d’utiliser un compte que vous possédez déjà plutôt qu’un nouveau mot de passe, et garantir qu’une tentative de connexion ne peut être menée à terme que par le navigateur qui l’a lancée, afin que personne d’autre ne puisse finaliser votre connexion."
+        },
+        {
+          "type": "p",
+          "text": "Lorsque vous évaluez un conseiller, votre note entre dans le calcul des moyennes publiques. Votre avis peut apparaître sur son profil avec votre pseudonyme ou prénom et votre photo. Les pages d’accueil et d’avis peuvent aussi afficher les notes et commentaires récents avec le mois et l’année, sans votre nom ni votre photo. Évitez les informations personnelles dans vos commentaires. Contactez l’assistance pour demander le retrait de votre avis."
         },
         {
           "type": "p",
@@ -1354,9 +1362,16 @@ const content: LegalDocumentContent = {
               "Essentiel"
             ],
             [
+              "sy.app.preferences.v1",
+              "Stockage local",
+              "Masque le choix de langue et d’apparence après la configuration de l’application installée.",
+              "Jusqu’à la suppression des données du site",
+              "Essentiel"
+            ],
+            [
               "sy_theme",
               "Cookie",
-              "Mémorise votre thème pour afficher les pages dans vos couleurs",
+              "Mémorise votre thème. Le mode système suit les réglages du navigateur. Une fois connecté, vous pouvez enregistrer ce choix dans votre profil.",
               "1 an",
               "Essentiel"
             ],

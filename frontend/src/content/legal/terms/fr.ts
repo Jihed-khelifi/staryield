@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "ACCORD DU SYSTÈME STARYIELD",
     "title": "Conditions d'utilisation"
   },
@@ -148,7 +148,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Les thèmes natals, horoscopes, nombres de numérologie et tirages de tarot sont générés automatiquement par notre propre logiciel à partir des informations que vous fournissez. Leur exactitude dépend de celle de votre date, de votre heure et de votre lieu de naissance ; si vous ne connaissez pas votre heure de naissance, certains résultats, comme votre ascendant et vos maisons, ne peuvent pas être calculés. D’autres sites peuvent utiliser des méthodes différentes (par exemple d’autres systèmes de maisons), de sorte que leurs résultats peuvent différer des nôtres. Comme le reste du Service, ces résultats sont fournis uniquement à des fins de divertissement (voir la section 2.1)."
+          "text": "Le questionnaire est gratuit et automatisé. Ses suggestions sont proposées à titre de divertissement et ne garantissent aucun résultat. Les thèmes natals, horoscopes, nombres de numérologie et tirages de tarot sont générés automatiquement par notre propre logiciel à partir des informations que vous fournissez. Leur exactitude dépend de celle de votre date, de votre heure et de votre lieu de naissance ; si vous ne connaissez pas votre heure de naissance, certains résultats, comme votre ascendant et vos maisons, ne peuvent pas être calculés. D’autres sites peuvent utiliser des méthodes différentes (par exemple d’autres systèmes de maisons), de sorte que leurs résultats peuvent différer des nôtres. Comme le reste du Service, ces résultats sont fournis uniquement à des fins de divertissement (voir la section 2.1)."
         },
         {
           "type": "h3",
@@ -329,6 +329,10 @@ const content: LegalDocumentContent = {
           "id": "user-reviews-and-testimonials",
           "n": "4.4",
           "title": "Avis et témoignages d'utilisateurs"
+        },
+        {
+          "type": "p",
+          "text": "Lorsque vous évaluez un conseiller, votre note entre dans le calcul des moyennes publiques. Votre avis peut apparaître sur son profil avec votre pseudonyme ou prénom et votre photo. Les pages d’accueil et d’avis peuvent aussi afficher les notes et commentaires récents avec le mois et l’année, sans votre nom ni votre photo. Évitez les informations personnelles dans vos commentaires. Contactez l’assistance pour demander le retrait de votre avis."
         },
         {
           "type": "p",
@@ -530,7 +534,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Prix et offres affichés sous le bouton. Sous le bouton, nous affichons soit le tarif par minute du conseiller en Crédits, soit une offre gratuite : les minutes offertes de bienvenue aux nouveaux membres, vos propres minutes offertes, ou « Gratuit pour une durée limitée » pendant le mode gratuit. Ces mentions résument les offres décrites à la [section 6.1.4](#free-trials-and-promotional-offers), qui en fixe aussi les conditions : les minutes offertes de bienvenue sont réservées aux nouveaux comptes, une seule fois par personne, dans la quantité fixée par Staryield à ce moment-là ; les minutes offertes n’ont aucune valeur monétaire ; et Staryield peut modifier ou retirer une offre, ou mettre fin au mode gratuit, à tout moment. Lorsqu’une consultation n’est pas gratuite, vous payez le tarif par minute du conseiller affiché au début du chat ([section 6.1.1](#account-balance)) ; les minutes offertes sont toujours utilisées en premier."
+          "text": "Prix et offres affichés sous le bouton. Sous le bouton, nous affichons soit le tarif par minute du conseiller en Crédits, soit une offre gratuite : les minutes offertes de bienvenue aux nouveaux membres, vos propres minutes offertes, ou « Gratuit pour une durée limitée » pendant le mode gratuit. Ces mentions résument les offres décrites à la [section 6.1.4](#free-trials-and-promotional-offers), qui en fixe aussi les conditions : les minutes offertes de bienvenue sont réservées aux nouveaux comptes, une seule fois par personne, dans la quantité fixée par Staryield à ce moment-là ; les minutes offertes n’ont aucune valeur monétaire ; et Staryield peut modifier ou retirer une offre, ou mettre fin au mode gratuit, à tout moment. Lorsqu’une consultation n’est pas gratuite, vous payez le tarif par minute du conseiller affiché au début du chat ([section 6.1.1](#account-balance)) ; les minutes offertes sont toujours utilisées en premier. Par défaut, le classement des conseillers tient compte de leur disponibilité. Vous pouvez aussi trier les profils par tarif à la minute croissant ou par note décroissante. Le classement ne garantit aucun résultat."
         },
         {
           "type": "h3",
@@ -965,7 +969,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Pause lorsque vos minutes offertes ou vos Crédits sont épuisés (la « mise en attente »). Si vos minutes offertes sont épuisées pendant une consultation en direct (ou, lorsque nous l’activons, si vos Crédits sont épuisés), la consultation ne s’arrête pas aussitôt : elle est mise en attente pour une courte durée, actuellement une minute, afin que vous puissiez ajouter des Crédits. Le temps d’attente n’est pas facturé. Pendant la mise en attente, le conseiller peut continuer à écrire, mais ces réponses vous restent masquées jusqu’à la fin de l’attente. Si vous ajoutez des Crédits pendant la mise en attente, la consultation reprend, les réponses s’affichent et la minute suivante est facturée au tarif par minute du conseiller. Si un achat que vous avez lancé est encore en cours de confirmation à la fin de la mise en attente, nous pouvons la prolonger brièvement. Si vous n’ajoutez pas de Crédits, la consultation prend fin, rien n’est facturé, et vous pouvez ensuite révéler les réponses masquées pour le prix d’une minute au tarif de ce conseiller. Le prix vous est toujours indiqué avant que vous payiez, et rien n’est facturé tant que vous n’avez pas confirmé. Les minutes offertes ne se transforment jamais en prélèvement : vous ne payez que si vous ajoutez des Crédits pour continuer ou si vous choisissez de révéler les réponses masquées. Staryield fixe la durée de la mise en attente et peut la modifier, ou la désactiver, à tout moment."
+          "text": "Dans les nouveaux chats, la mise en attente pour paiement suspend la facturation et les envois des deux côtés. Les messages précédents restent visibles. Si vous rechargez à temps, la discussion reprend au tarif affiché et la minute suivante est facturée. Sinon, la consultation se termine. Les règles suivantes relatives aux réponses masquées concernent uniquement les anciennes discussions compatibles. Pause lorsque vos minutes offertes ou vos Crédits sont épuisés (la « mise en attente »). Si vos minutes offertes sont épuisées pendant une consultation en direct (ou, lorsque nous l’activons, si vos Crédits sont épuisés), la consultation ne s’arrête pas aussitôt : elle est mise en attente pour une courte durée, actuellement une minute, afin que vous puissiez ajouter des Crédits. Le temps d’attente n’est pas facturé. Pendant la mise en attente, le conseiller peut continuer à écrire, mais ces réponses vous restent masquées jusqu’à la fin de l’attente. Si vous ajoutez des Crédits pendant la mise en attente, la consultation reprend, les réponses s’affichent et la minute suivante est facturée au tarif par minute du conseiller. Si un achat que vous avez lancé est encore en cours de confirmation à la fin de la mise en attente, nous pouvons la prolonger brièvement. Si vous n’ajoutez pas de Crédits, la consultation prend fin, rien n’est facturé, et vous pouvez ensuite révéler les réponses masquées pour le prix d’une minute au tarif de ce conseiller. Le prix vous est toujours indiqué avant que vous payiez, et rien n’est facturé tant que vous n’avez pas confirmé. Les minutes offertes ne se transforment jamais en prélèvement : vous ne payez que si vous ajoutez des Crédits pour continuer ou si vous choisissez de révéler les réponses masquées. Staryield fixe la durée de la mise en attente et peut la modifier, ou la désactiver, à tout moment."
         },
         {
           "type": "p",
@@ -1061,7 +1065,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Consultations en attente. Lorsque les minutes offertes ou les Crédits d’un client sont épuisés pendant une consultation en direct et que la consultation est mise en attente (voir la [section 6.1.4](#free-trials-and-promotional-offers)), vous ne gagnez rien pour le temps d’attente. Si le client poursuit la consultation, la minute suivante est facturée normalement et vous en percevez la part convenue comme d’habitude. Si le client révèle ensuite vos réponses masquées, vous percevez la part convenue d’une minute à votre tarif de référence pour cette consultation. Si le client ne fait ni l’un ni l’autre, vous ne gagnez rien pour ce temps."
+          "text": "Dans les nouveaux chats, la mise en attente pour paiement suspend la facturation et les envois des deux côtés. Les messages précédents restent visibles. Si vous rechargez à temps, la discussion reprend au tarif affiché et la minute suivante est facturée. Sinon, la consultation se termine. Les règles suivantes relatives aux réponses masquées concernent uniquement les anciennes discussions compatibles. Consultations en attente. Lorsque les minutes offertes ou les Crédits d’un client sont épuisés pendant une consultation en direct et que la consultation est mise en attente (voir la [section 6.1.4](#free-trials-and-promotional-offers)), vous ne gagnez rien pour le temps d’attente. Si le client poursuit la consultation, la minute suivante est facturée normalement et vous en percevez la part convenue comme d’habitude. Si le client révèle ensuite vos réponses masquées, vous percevez la part convenue d’une minute à votre tarif de référence pour cette consultation. Si le client ne fait ni l’un ni l’autre, vous ne gagnez rien pour ce temps."
         },
         {
           "type": "p",

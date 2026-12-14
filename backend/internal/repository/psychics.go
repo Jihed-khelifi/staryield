@@ -15,6 +15,7 @@ import (
 // PsychicRepository persists psychic profiles and their services.
 type PsychicRepository interface {
 	Create(ctx context.Context, p *domain.Psychic) error
+	Options(ctx context.Context) ([]AdvisorOption, error)
 	List(ctx context.Context, includeUnlisted bool) ([]domain.Psychic, error)
 	GetBySlug(ctx context.Context, slug string) (*domain.Psychic, error)
 	GetByUserID(ctx context.Context, userID uuid.UUID) (*domain.Psychic, error)
@@ -82,6 +83,24 @@ func (r *GormPsychicRepository) Create(ctx context.Context, p *domain.Psychic) e
 
 func (r *GormPsychicRepository) activeServices(db *gorm.DB) *gorm.DB {
 	return db.Where("active = true").Order("sort_order ASC, created_at ASC")
+}
+
+// AdvisorOption is the projection shared by the review and creator pickers.
+type AdvisorOption struct {
+	ID                       uuid.UUID `json:"id" gorm:"column:user_id"`
+	Name                     string    `json:"name"`
+	Slug                     string    `json:"slug"`
+	AdvisorCommissionPercent int       `json:"advisor_commission_percent"`
+	UserStatus               string    `json:"user_status"`
+}
+
+func (r *GormPsychicRepository) Options(ctx context.Context) ([]AdvisorOption, error) {
+	var out []AdvisorOption
+	err := database.Conn(ctx, r.db).Model(&domain.Psychic{}).
+		Select("psychics.user_id, psychics.name, psychics.slug, psychics.advisor_commission_percent, users.status AS user_status").
+		Joins("JOIN users ON users.id = psychics.user_id").
+		Order("psychics.name ASC, psychics.user_id ASC").Scan(&out).Error
+	return out, err
 }
 
 // List returns advisors in directory order: featured first (by rank),

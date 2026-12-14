@@ -8,9 +8,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "STARYIELD · POLÍTICAS",
     "title": "Política de reembolso y cancelación"
   },
@@ -53,11 +53,11 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Si sus minutos gratuitos se agotan durante una consulta en vivo, la consulta se pone en espera durante un breve tiempo en lugar de terminar (véanse los [Términos de uso](/terms#free-trials-and-promotional-offers)). La espera no se cobra: solo paga si añade Créditos para continuar o si más tarde decide revelar las respuestas ocultas durante la espera, y se le muestra antes el precio."
+          "text": "En los nuevos chats, la espera de pago pausa la facturación y el envío para ambos participantes. Los mensajes anteriores siguen visibles. Si recarga a tiempo, la consulta se reanuda a la tarifa indicada y se cobra el minuto siguiente. En caso contrario, la consulta termina. Las reglas siguientes sobre respuestas ocultas solo se aplican a chats anteriores compatibles. Si sus minutos gratuitos se agotan durante una consulta en vivo, la consulta se pone en espera durante un breve tiempo en lugar de terminar (véanse los [Términos de uso](/terms#free-trials-and-promotional-offers)). La espera no se cobra: solo paga si añade Créditos para continuar o si más tarde decide revelar las respuestas ocultas durante la espera, y se le muestra antes el precio."
         },
         {
           "type": "p",
-          "text": "Las ofertas que se muestran en los botones de reserva, las páginas o los recordatorios, como «minutos gratis para nuevos miembros», describen la oferta vigente en el momento en que se mostraron y siguen las mismas reglas."
+          "text": "Las ofertas que se muestran en los botones de reserva, las páginas o los recordatorios, como «minutos gratis para nuevos miembros», describen la oferta vigente en el momento en que se mostraron y siguen las mismas reglas. Abrir la pantalla de recarga o elegir un paquete no completa la compra. Revise el importe total antes de confirmar el pago."
         },
         {
           "type": "h4",

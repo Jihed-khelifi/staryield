@@ -27,7 +27,7 @@ describe("ComposerNote", () => {
   it("clients see the rate and balance", () => {
     setup({});
     expect(note()).toContain("5 credits/min");
-    expect(note()).toContain("balance 1,200");
+    expect(note()).toContain("Balance 1,200");
   });
   it("clients with free minutes see them first", () => {
     setup({ freeMinutes: 3 });
@@ -55,6 +55,6 @@ describe("ComposerNote", () => {
   });
   it("in free mode there is no count", () => {
     setup({ offSession: { live: false, enabled: true, eligible: true, unlimited: true, limit: 20, used: 3, remaining: 20 } });
-    expect(note()).toBe("Outside a live chat: free · unlimited during free mode");
+    expect(note()).toBe("Outside a live chat: free · Unlimited during free mode");
   });
 });

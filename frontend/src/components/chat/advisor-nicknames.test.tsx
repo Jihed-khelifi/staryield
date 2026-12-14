@@ -22,7 +22,6 @@ vi.mock("@/lib/api/endpoints", () => ({
 }));
 vi.mock("@/components/reviews/review-form", () => ({ ReviewForm: () => null, ReviewThanks: () => null }));
 vi.mock("@/components/booking/book-button", () => ({ BookButton: () => null }));
-vi.mock("@/components/layout/site-header", () => ({ MOBILE_NAV_LINKS: [], isMobileNavActive: () => false }));
 vi.mock("@/components/layout/user-menu", () => ({ UserAvatar: () => null }));
 vi.mock("@/components/notifications/notification-bell", () => ({ NotificationBell: () => null }));
 vi.mock("@/components/psychic/header-actions", () => ({ AvailabilityMenu: () => null, WalletPill: () => null }));

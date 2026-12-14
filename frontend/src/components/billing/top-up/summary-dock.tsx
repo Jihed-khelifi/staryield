@@ -44,7 +44,7 @@ export function SummaryDock({
           </p>
         ) : null}
       </div>
-      <Button type="button" variant="cta" className="top-up-cta" onClick={onContinue} data-testid="top-up-continue">
+      <Button type="button" variant="primary" className="top-up-cta" onClick={onContinue} data-testid="top-up-continue">
         {text("Continue to Checkout — {value0}", { value0: price })}
       </Button>
       <PurchaseAcknowledgement pack={pack} />

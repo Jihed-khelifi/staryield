@@ -126,24 +126,24 @@ test.describe("account settings", { tag: "@responsive" }, () => {
     await expect(page.getByTestId("notify-events")).toHaveAttribute("aria-checked", "true");
   });
 
-  test("theme: Light Cream is applied app-wide, rendered by the server from sy_theme", async ({ page }) => {
+  test("theme: dark is applied app-wide, rendered by the server from sy_theme", async ({ page }) => {
     await signedIn(page);
     await openSettings(page);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "warm-beige");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.getByTestId("theme-select").click();
-    await page.getByRole("option", { name: "Light Cream" }).click();
+    await page.getByRole("option", { name: "dark" }).click();
     await clickSave(page);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light-cream");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const cookies = await page.context().cookies();
-    expect(cookies.find((c) => c.name === "sy_theme")?.value).toBe("light-cream");
+    expect(cookies.find((c) => c.name === "sy_theme")?.value).toBe("dark");
 
     // No flash: the server-rendered HTML already carries the theme.
-    const html = await (await page.request.get("/en/psychics", { headers: { cookie: "sy_theme=light-cream" } })).text();
-    expect(html).toMatch(/<html[^>]*data-theme="light-cream"/);
+    const html = await (await page.request.get("/en/psychics", { headers: { cookie: "sy_theme=dark" } })).text();
+    expect(html).toMatch(/<html[^>]*data-theme="dark"/);
     await page.goto("/en/psychics");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light-cream");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light-cream");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
   test("devices: revoke another device, then sign out of all others", async ({ page, browser }) => {

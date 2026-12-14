@@ -161,18 +161,21 @@ export function shareCardSpec(result: CalculatorResult, text: TranslateCopy): Sh
         text,
       );
     }
-    case "natal-chart": {
-      const chart = result.natal.chart;
-      return finish(
-        {
-          kind: result.kind,
-          eyebrow: text("My birth chart"),
-          headline: natalHeadline(chart, text),
-          lines: [],
-          artwork: signEmblems(...(sunCuspOf(chart) ?? [chart.sun_sign])),
-        },
-        text,
-      );
-    }
+    case "natal-chart":
+      return natalShareCard(result.natal.chart, text);
   }
+}
+
+/** Both the public calculator and the saved chart expose just these signs to the renderer. */
+export function natalShareCard(chart: Parameters<typeof natalHeadline>[0], text: TranslateCopy): ShareCardSpec {
+  return finish(
+    {
+      kind: "natal-chart",
+      eyebrow: text("My birth chart"),
+      headline: natalHeadline(chart, text),
+      lines: [],
+      artwork: signEmblems(...(sunCuspOf(chart) ?? [chart.sun_sign])),
+    },
+    text,
+  );
 }

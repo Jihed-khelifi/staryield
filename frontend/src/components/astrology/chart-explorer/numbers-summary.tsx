@@ -29,8 +29,8 @@ export function NumbersSummary({
   const { text } = useI18n();
   const headingId = React.useId();
   return (
-    <section aria-labelledby={headingId} className={className ?? "rounded-lg border border-gold/50 px-4 py-4"}>
-      <h3 id={headingId} className="text-sm font-semibold">
+    <section aria-labelledby={headingId} className={className ?? "sy-card"}>
+      <h3 id={headingId} className="text-xl font-medium">
         {text("Your numbers")}
       </h3>
       {error ? (
@@ -44,9 +44,9 @@ export function NumbersSummary({
               ["Personal month", numbers.personalMonth],
             ] as const
           ).map(([label, value]) => (
-            <div key={label} className="flex flex-col gap-1">
+            <div key={label} className="flex min-w-0 flex-col gap-1 [overflow-wrap:anywhere]">
               <dt className="text-[10px] font-semibold tracking-wide uppercase">{text(label)}</dt>
-              <dd className="font-display text-2xl text-[#8a6a1f]">{value}</dd>
+              <dd className="order-first font-serif text-4xl font-medium tabular-nums text-theme-accent-strong lg:text-5xl">{value}</dd>
             </div>
           ))}
         </dl>

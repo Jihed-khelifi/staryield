@@ -149,7 +149,7 @@ function Block({
       return (
         <figure
           aria-label={block.label}
-          className="rounded-md border border-[rgb(176_145_79/0.3)] bg-[#f8f4ea]/60 px-5 py-8 sm:px-9 sm:py-10"
+          className="rounded-md border border-[rgb(176_145_79/0.3)] bg-theme-surface/60 px-5 py-8 sm:px-9 sm:py-10"
         >
           <ol className="grid grid-cols-2 gap-x-4 gap-y-8 sm:flex sm:items-start sm:gap-0">
             {block.items.map((item, index) => (
@@ -174,11 +174,11 @@ function Block({
                     className="size-[22.96px]"
                   />
                   <div className="flex flex-col gap-1">
-                    <span className="text-[18px] leading-[1.27] text-[#29271f] lg:text-[24px]">
+                    <span className="text-[18px] leading-[1.27] text-theme-text lg:text-[24px]">
                       {item.title}
                     </span>
                     {item.period && (
-                      <span className="text-[14px] leading-normal text-[#6d6753] lg:text-[15.5px]">
+                      <span className="text-[14px] leading-normal text-theme-text-muted lg:text-[15.5px]">
                         {item.period}
                       </span>
                     )}
@@ -221,7 +221,7 @@ function Block({
                 {item.q}
               </AccordionTrigger>
               <AccordionContent forceMount className="pb-5">
-                <p className="text-[17px] leading-normal font-light tracking-[0.02em] text-black sm:text-[19px] lg:text-[24px]">
+                <p className="text-[17px] leading-normal font-light tracking-[0.02em] text-theme-text sm:text-[19px] lg:text-[24px]">
                   <InlineText text={item.a} locale={locale} />
                 </p>
               </AccordionContent>
@@ -260,7 +260,7 @@ export function CalculatorArticle({
     <section
       aria-label={article.label}
       data-calculator-article={article.kind}
-      className="w-full bg-[linear-gradient(148deg,#e0d5c3_11%,#f2e9db_102%)] px-5 py-14 font-serif text-[17px] leading-normal tracking-[0.02em] text-black sm:px-10 sm:text-[19px] lg:px-37 lg:py-23 lg:text-[24px]"
+      className="w-full bg-[linear-gradient(148deg,var(--sy-theme-bg)_11%,var(--sy-theme-surface)_102%)] px-5 py-14 font-serif text-[17px] leading-normal tracking-[0.02em] text-theme-text sm:px-10 sm:text-[19px] lg:px-37 lg:py-23 lg:text-[24px]"
     >
       <div className="mx-auto flex w-full max-w-286 flex-col gap-14 lg:gap-21.25">
         {article.sections.map((section) => (

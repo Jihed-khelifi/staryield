@@ -261,7 +261,7 @@ export function CalculatorForm({ kind, initialValues, serverError, invalidLink =
             >
               {pending ? text("Calculating…") : text("Reveal your path")}
             </Button>
-            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[#6b6550]">
+            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-theme-text-muted">
               <LockKeyhole aria-hidden className="size-3 shrink-0" />
               {text(NOTICES[kind])}
             </p>

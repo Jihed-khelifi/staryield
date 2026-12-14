@@ -28,6 +28,10 @@ export function useAccountLinks() {
   ];
   if (user?.role === "psychic") links.push({ label: "Analytics", href: "/profile/analytics", icon: ChartColumn });
   // Creator program: invited-and-accepted creators get the partner portal (GET /me `creator`).
+  if (user?.role === "client") links.push(
+    { label: "Compatibility", href: "/profile/compatibility", icon: Sparkles },
+    { label: "Invite friends", href: "/profile/invite", icon: UserRound },
+  );
   if (user?.role === "client" && user.creator) links.push({ label: "Partner portal", href: "/partners", icon: Sparkles });
   return links;
 }

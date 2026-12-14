@@ -2,12 +2,14 @@ package repository
 
 import (
 	"context"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
+	"github.com/Jihed-khelifi/staryield/backend/internal/batch"
 	"github.com/Jihed-khelifi/staryield/backend/internal/database"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
 )
@@ -152,7 +154,13 @@ type ChatRepository interface {
 }
 
 // GormChatRepository implements ChatRepository.
-type GormChatRepository struct{ db *gorm.DB }
+type GormChatRepository struct {
+	sending   sync.Map // conversation id -> completion signal for an in-flight write
+	db        *gorm.DB
+	replays   batch.Queue[replayKey, replayKey, *domain.Message]
+	unread    batch.Queue[uuid.UUID, uuid.UUID, MessageUnread]
+	liveTexts batch.Queue[uuid.UUID, appendInput, *appended]
+}
 
 // NewChatRepository returns a GORM chat repository.
 func NewChatRepository(db *gorm.DB) *GormChatRepository { return &GormChatRepository{db: db} }
@@ -423,56 +431,9 @@ func (r *GormChatRepository) ClaimUnsettled(ctx context.Context, endedBefore tim
 
 func (r *GormChatRepository) ListLiveSessions(ctx context.Context, limit int) ([]domain.Session, error) {
 	var out []domain.Session
-	err := database.Conn(ctx, r.db).Where("status IN ?", []domain.SessionStatus{domain.SessionAccepted, domain.SessionActive}).
+	err := database.Conn(ctx, r.db).Select("id", "status", "client_id", "psychic_id").Where("status IN ?", []domain.SessionStatus{domain.SessionAccepted, domain.SessionActive}).
 		Order("updated_at ASC").Limit(clampLimit(limit, 200, 2000)).Find(&out).Error
 	return out, err
-}
-
-func (r *GormChatRepository) AppendMessage(ctx context.Context, m *domain.Message) (*domain.Conversation, error) {
-	conn := database.Conn(ctx, r.db)
-	at := m.CreatedAt
-	// SET expressions read the pre-update row, so "last_seq + 1" is the new
-	// sequence number in every expression. The sender has read everything up
-	// to their own message; the other side gains an unread message. System
-	// messages (no sender) count as unread for both participants: comparing
-	// with NULL never matches, so both ELSE branches apply.
-	var sender any
-	if m.SenderID != nil {
-		sender = *m.SenderID
-	}
-	var conv domain.Conversation
-	res := conn.Model(&conv).Clauses(clause.Returning{}).Where("id = ?", m.ConversationID).Updates(map[string]any{
-		"last_seq":             gorm.Expr("last_seq + 1"),
-		"last_message_id":      m.ID,
-		"last_message_at":      at,
-		"last_activity_at":     at,
-		"updated_at":           at,
-		"client_read_seq":      gorm.Expr("CASE WHEN client_id = ? THEN last_seq + 1 ELSE client_read_seq END", sender),
-		"psychic_read_seq":     gorm.Expr("CASE WHEN psychic_id = ? THEN last_seq + 1 ELSE psychic_read_seq END", sender),
-		"client_unread":        gorm.Expr("CASE WHEN client_id = ? THEN 0 ELSE client_unread + 1 END", sender),
-		"psychic_unread":       gorm.Expr("CASE WHEN psychic_id = ? THEN 0 ELSE psychic_unread + 1 END", sender),
-		"client_last_read_at":  gorm.Expr("CASE WHEN client_id = ? THEN ?::timestamptz ELSE client_last_read_at END", sender, at),
-		"psychic_last_read_at": gorm.Expr("CASE WHEN psychic_id = ? THEN ?::timestamptz ELSE psychic_last_read_at END", sender, at),
-	})
-	if res.Error != nil {
-		return nil, res.Error
-	}
-	if res.RowsAffected == 0 {
-		return nil, ErrNotFound
-	}
-	m.Seq = conv.LastSeq
-	if m.UpdatedAt.IsZero() {
-		m.UpdatedAt = m.CreatedAt
-	}
-	if err := conn.Create(m).Error; err != nil {
-		// A concurrent request stored the same client message ID first; the
-		// caller's transaction rolls back, so no sequence number is skipped.
-		if isUnique(err, "chat_messages_client_msg_key") {
-			return nil, ErrDuplicate
-		}
-		return nil, err
-	}
-	return &conv, nil
 }
 
 func (r *GormChatRepository) GetMessage(ctx context.Context, id uuid.UUID) (*domain.Message, error) {
@@ -484,6 +445,14 @@ func (r *GormChatRepository) GetMessage(ctx context.Context, id uuid.UUID) (*dom
 }
 
 func (r *GormChatRepository) GetMessageByClientID(ctx context.Context, senderID uuid.UUID, clientMsgID string) (*domain.Message, error) {
+	if !database.InTx(ctx) {
+		key := replayKey{senderID, clientMsgID}
+		m, err := r.replays.Do(ctx, key, key, r.loadReplays)
+		if err == nil && m == nil {
+			return nil, ErrNotFound
+		}
+		return m, err
+	}
 	var m domain.Message
 	if err := database.Conn(ctx, r.db).First(&m, "sender_id = ? AND client_msg_id = ?", senderID, clientMsgID).Error; err != nil {
 		return nil, notFound(err)

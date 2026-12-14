@@ -164,3 +164,31 @@ func TestMemoryLimiterDropsIdleBuckets(t *testing.T) {
 		t.Fatal("the idle busy bucket must be dropped")
 	}
 }
+
+func TestMessageBucketsAreIndependentDuringBurst(t *testing.T) {
+	server := miniredis.RunT(t)
+	client := redis.NewClient(&redis.Options{Addr: server.Addr()})
+	defer client.Close()
+	limiter := NewRedisLimiter(client, "test:")
+	rule := Rule{Name: "msg", Rate: 1, Period: time.Minute}
+	for i := range 2 {
+		if i == 1 {
+			if err := client.ScriptFlush(t.Context()).Err(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		done := make(chan struct{}, 32)
+		for user := range 32 {
+			go func() {
+				defer func() { done <- struct{}{} }()
+				outcome, err := limiter.Allow(t.Context(), strconv.Itoa(user), rule)
+				if err != nil || outcome.Allowed != (i == 0) {
+					t.Errorf("round %d user %d: %+v, %v", i, user, outcome, err)
+				}
+			}()
+		}
+		for range 32 {
+			<-done
+		}
+	}
+}

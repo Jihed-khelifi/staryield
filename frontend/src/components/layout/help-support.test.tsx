@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/profile" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/en/profile", useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock("@/lib/auth/session-provider", () => ({
   useSession: () => ({ status: "authenticated", user: h.user, wallet: { balance: 10 }, signOut: vi.fn() }),
 }));

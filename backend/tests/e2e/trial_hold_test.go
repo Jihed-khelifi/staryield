@@ -1485,3 +1485,28 @@ func TestHoldConversionCountsAsFreeToPaid(t *testing.T) {
 		t.Fatalf("free→paid after a converted hold: %+v", out.KPIs.FreeToPaid)
 	}
 }
+
+func TestV3PausesBothComposersWithoutLockingMessages(t *testing.T) {
+	e := newEnv(t)
+	e.ensurePacks()
+	e.pinSignupFreeMinutes(1)
+	cl, advisor, cws, _, session := startWithPauseMode(t, e, e.createPsychic(40), e.registerClient(), true)
+	if !session.PauseOnHold {
+		t.Fatal("client pause mode lost")
+	}
+	advisor.mustSay(session.ConversationID, "visible before hold", "")
+	e.tick(time.Minute + time.Second)
+	held := holdFrom(t, cws.waitFor(realtime.EventSessionHeld, 5*time.Second).Data)
+	for _, sender := range []*client{cl, advisor} {
+		r := sender.sayReply(session.ConversationID, "draft", uniq("msg-"), "")
+		if r.status != 409 || !strings.Contains(string(r.body), "chat_paused") {
+			t.Fatalf("expected paused, got %d %s", r.status, r.body)
+		}
+	}
+	if e.holdRow(held.Hold.ID).HeldMessages != 0 {
+		t.Fatal("paused session created a locked message")
+	}
+	cl.buyCredits(250)
+	cws.waitFor(realtime.EventSessionResumed, 5*time.Second)
+	advisor.mustSay(session.ConversationID, "visible after resume", "")
+}

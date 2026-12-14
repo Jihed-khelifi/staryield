@@ -13,6 +13,7 @@ import { StarDisplay } from "@/components/reviews/star-rating";
 
 export function ReviewItem({ review }: { review: Review }) {
   const { locale } = useI18n();
+  if (!review.comment?.trim()) return <li className="review-item"><StarDisplay rating={review.rating} /></li>;
   const name = review.author?.name || "—";
   return (
     <li className="review-item">

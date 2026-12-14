@@ -7,6 +7,8 @@ package i18n
 // names ("Creator not found.").
 
 var frCreators = map[string]string{
+	"Remove unavailable or inactive advisors and those below the minimum commission.": "Retirez les conseillers indisponibles ou inactifs et ceux dont la commission est inférieure au minimum.",
+
 	// Resource names.
 	"Creator":       "Créateur",
 	"Milestone set": "Palier",
@@ -96,6 +98,8 @@ var frCreators = map[string]string{
 }
 
 var esCreators = map[string]string{
+	"Remove unavailable or inactive advisors and those below the minimum commission.": "Elimina a los asesores no disponibles o inactivos y a quienes no alcancen la comisión mínima.",
+
 	// Resource names.
 	"Creator":       "Creador",
 	"Milestone set": "Hito",

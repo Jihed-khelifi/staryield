@@ -82,6 +82,14 @@ func (h *Handler) AdminAdjustCredits(c echo.Context) error {
 	return ok(c, out)
 }
 
+func (h *Handler) AdminAdvisorOptions(c echo.Context) error {
+	out, err := h.svc.Admin.AdvisorOptions(c.Request().Context())
+	if err != nil {
+		return err
+	}
+	return ok(c, map[string]any{"items": orEmpty(out)})
+}
+
 // AdminPsychics lists advisors including unlisted and banned ones.
 func (h *Handler) AdminPsychics(c echo.Context) error {
 	listed, err := optionalBool(c, "listed")
@@ -376,6 +384,18 @@ func (h *Handler) AdminTimeseries(c echo.Context) error {
 		return err
 	}
 	return ok(c, map[string]any{"items": orEmpty(out)})
+}
+
+func (h *Handler) AdminQuiz(c echo.Context) error {
+	r, err := h.reportRange(c)
+	if err != nil {
+		return err
+	}
+	rows, err := h.svc.Analytics.Quiz(c.Request().Context(), r, repository.QuizFilter{Device: c.QueryParam("device"), Locale: c.QueryParam("locale"), Entry: c.QueryParam("entry")})
+	if err != nil {
+		return err
+	}
+	return ok(c, map[string]any{"items": orEmpty(rows)})
 }
 
 // AdminFunnel computes an ordered conversion funnel.

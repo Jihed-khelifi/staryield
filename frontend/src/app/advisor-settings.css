@@ -1,15 +1,10 @@
-/* ---------------------------------------------------------------------------
-   Advisor Settings (revisions 2.0, Figma 1219:1284; phones reflow to one
-   column with a save bar above the tab bar). Brand palette only. Figma's
-   #737373 labels on the cream cards (3.2:1) use --panel-muted (#555, 5.1:1)
-   and its white-on-gold "Save Changes" uses the CTA button (ink on amber).
-   --------------------------------------------------------------------------- */
+/* Shared appearance tokens, with the save bar above the phone tabs. */
 .advisor-settings {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 24px;
-  color: #1f1f1f;
+  color: var(--sy-theme-text);
 }
 .advisor-settings-head {
   display: flex;
@@ -21,11 +16,11 @@
 .advisor-settings-eyebrow.advisor-settings-eyebrow {
   display: none;
   /* The brand amber fails AA on cream; the darker gold of the same hue passes. */
-  color: var(--advisor-gold-text);
+  color: var(--sy-theme-accent-strong);
 }
 .advisor-settings-subtitle {
   margin-top: 4px;
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 14px;
 }
 .advisor-settings-actions {
@@ -38,17 +33,17 @@
 .advisor-back-button.advisor-back-button {
   height: auto;
   min-height: 36px;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: var(--cream);
+  background: var(--sy-theme-bg);
   padding: 8px 16px;
-  color: #1f1f1f;
+  color: var(--sy-theme-text);
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 400;
 }
 .advisor-back-button.advisor-back-button:hover {
-  background: var(--cream-soft);
+  background: var(--sy-theme-surface-2);
 }
 .advisor-save-button.advisor-save-button,
 .advisor-savebar-button.advisor-savebar-button {
@@ -79,9 +74,9 @@
   min-width: 0;
   flex-direction: column;
   gap: 20px;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 4px;
-  background: var(--cream);
+  background: var(--sy-theme-bg);
   padding: 24px;
 }
 .advisor-settings-card-head {
@@ -95,7 +90,7 @@
   min-width: 0;
   align-items: center;
   gap: 12px;
-  color: #1f1f1f;
+  color: var(--sy-theme-text);
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 400;
@@ -112,7 +107,7 @@
   stroke-width: 1.5;
 }
 .advisor-card-intro {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -120,9 +115,9 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: #f4eee4;
+  background: var(--sy-theme-surface);
   padding: 12px;
   font-size: 13px;
   line-height: 1.45;
@@ -134,7 +129,7 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
   color: var(--danger);
 }
@@ -142,7 +137,7 @@
   background: rgb(153 27 27 / 0.08);
 }
 .advisor-icon-button:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 2px;
 }
 
@@ -157,12 +152,12 @@
   gap: 6px;
 }
 .advisor-label {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 13px;
   font-weight: 400;
 }
 .advisor-field [data-slot="form-description"] {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -170,13 +165,13 @@
   min-height: 40px;
   border: 1px solid transparent;
   border-radius: 8px;
-  background: #eee6d9;
+  background: var(--sy-theme-surface-2);
   padding: 0 12px;
-  color: #1f1f1f;
+  color: var(--sy-theme-text);
   font-size: 14px;
 }
 .advisor-input.advisor-input:focus-visible {
-  border-color: var(--amber);
+  border-color: var(--sy-color-amber);
   box-shadow: 0 0 0 3px rgb(194 154 61 / 0.25);
 }
 .advisor-input.advisor-input::placeholder {
@@ -199,7 +194,7 @@ textarea.advisor-input.advisor-input {
 }
 .advisor-input-unit > span {
   flex-shrink: 0;
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 13px;
 }
 .advisor-input-unit .advisor-input {
@@ -210,13 +205,13 @@ textarea.advisor-input.advisor-input {
 .advisor-chips li {
   border: 0;
   border-radius: 8px;
-  background: #eee6d9;
+  background: var(--sy-theme-surface-2);
   font-size: 16px;
   font-weight: 200;
 }
 .advisor-chips input {
-  border-color: var(--advisor-line);
-  background: #f4eee4;
+  border-color: var(--sy-theme-border);
+  background: var(--sy-theme-surface);
 }
 .advisor-chips button {
   color: rgb(0 0 0 / 0.62);
@@ -229,7 +224,7 @@ textarea.advisor-input.advisor-input {
   align-items: flex-end;
   gap: 12px;
   border-radius: 8px;
-  background: #eee6d9;
+  background: var(--sy-theme-surface-2);
   padding: 12px 17px;
 }
 .photo-frame {
@@ -241,16 +236,16 @@ textarea.advisor-input.advisor-input {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: #f4eee4;
+  background: var(--sy-theme-surface);
 }
 .photo-frame[data-state="rejected"] img {
   opacity: 0.55;
   filter: grayscale(0.6);
 }
 .photo-frame-empty {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
 }
 .photo-side {
   display: flex;
@@ -262,12 +257,12 @@ textarea.advisor-input.advisor-input {
   gap: 10px;
 }
 .photo-hint {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 13px;
   line-height: 1.35;
 }
 .photo-note {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 12px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -277,19 +272,19 @@ textarea.advisor-input.advisor-input {
   min-height: 36px;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
-  background: var(--cream);
+  background: var(--sy-theme-bg);
   padding: 6px 16px;
-  color: #1f1f1f;
+  color: var(--sy-theme-text);
   font-size: 14px;
   font-weight: 300;
 }
 .photo-button:hover:not(:disabled) {
-  background: var(--cream-soft);
+  background: var(--sy-theme-surface-2);
 }
 .photo-button:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 2px;
 }
 .photo-button:disabled {
@@ -307,7 +302,7 @@ textarea.advisor-input.advisor-input {
 }
 .photo-review-chip[data-status="pending"] {
   background: rgb(194 154 61 / 0.22);
-  color: var(--advisor-gold-text);
+  color: var(--sy-theme-accent-strong);
 }
 .photo-review-chip[data-status="rejected"] {
   background: rgb(153 27 27 / 0.1);
@@ -328,7 +323,7 @@ textarea.advisor-input.advisor-input {
   position: relative;
   overflow: hidden;
   border-radius: 8px;
-  background: var(--ink);
+  background: var(--sy-theme-text);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -337,7 +332,7 @@ textarea.advisor-input.advisor-input {
   cursor: grabbing;
 }
 .photo-crop-viewport:focus-visible {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--sy-color-amber);
   outline-offset: 3px;
 }
 .photo-crop-image {
@@ -357,7 +352,7 @@ textarea.advisor-input.advisor-input {
 }
 .photo-crop-help {
   max-width: 320px;
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 12px;
   line-height: 1.45;
   text-align: center;
@@ -371,7 +366,7 @@ textarea.advisor-input.advisor-input {
 }
 .photo-crop-zoom input {
   flex: 1;
-  accent-color: var(--amber);
+  accent-color: var(--sy-color-amber);
 }
 
 /* Shared-section placeholders, footer, save bar --------------------------------- */
@@ -382,11 +377,11 @@ textarea.advisor-input.advisor-input {
   display: grid;
   justify-items: center;
   gap: 8px;
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 12px;
 }
 .advisor-settings-footer a {
-  color: var(--advisor-gold-text);
+  color: var(--sy-theme-accent-strong);
   text-decoration: underline;
 }
 .advisor-savebar {
@@ -411,7 +406,7 @@ textarea.advisor-input.advisor-input {
   }
   .advisor-settings-card {
     border-radius: 12px;
-    background: #faf6ea;
+    background: var(--sy-theme-surface);
     padding: 20px 16px;
   }
   .advisor-settings-card-title {
@@ -437,8 +432,8 @@ textarea.advisor-input.advisor-input {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    border-top: 1px solid var(--advisor-line);
-    background: #faf5e9;
+    border-top: 1px solid var(--sy-theme-border);
+    background: var(--sy-theme-surface);
     padding: 10px 16px;
     box-shadow: 0 -6px 16px rgb(21 16 11 / 0.08);
   }

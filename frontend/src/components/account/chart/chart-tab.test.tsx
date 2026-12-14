@@ -14,6 +14,7 @@ vi.mock("@/lib/api/astrology", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/astrology")>()),
   astroApi: { myChart: m.myChart, myNumerology: m.myNumerology },
 }));
+vi.mock("@/lib/referrals/use-share-invite", () => ({ useShareInvite: () => null }));
 vi.mock("@/lib/analytics", () => ({ track: m.track }));
 vi.mock("@/lib/psychics-link", () => ({ usePsychicsHref: () => "/en/psychics" }));
 
@@ -42,6 +43,7 @@ describe("ChartTab (signed-in chart through the shared explorer)", () => {
     expect(await screen.findByTestId("natal-wheel")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Pisces sun · Taurus rising" })).toBeTruthy();
     await waitFor(() => expect(within(screen.getByTestId("my-numbers")).getAllByRole("definition").map((d) => d.textContent)).toEqual(["9", "1", "12"]));
+    expect(screen.getByRole("button", { name: "Share your result" })).toBeTruthy();
     expect(m.track).toHaveBeenCalledWith("chart_viewed", { has_location: true, time_known: true });
     expect(m.myChart).toHaveBeenCalledWith(undefined, expect.any(AbortSignal));
   });
@@ -69,6 +71,7 @@ describe("ChartTab (signed-in chart through the shared explorer)", () => {
     m.myChart.mockRejectedValue(new ApiError({ code: "validation_failed", message: "x", details: { fields: { birth_date: "Add your birth date." } } }));
     renderWithI18n(<ChartTab name="Cassandra" user={user} />);
     expect(await screen.findByText("Add your birth date in settings to see your chart.")).toBeTruthy();
+    expect(screen.queryByTestId("share-result-button")).toBeNull();
     expect(screen.getByRole("link", { name: "Open settings" }).getAttribute("href")).toBe("/en/profile/settings");
   });
 });

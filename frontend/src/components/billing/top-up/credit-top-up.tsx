@@ -1,5 +1,7 @@
 "use client";
 
+import {chatQuiz} from "@/lib/quiz-analytics";
+import {ReaderAvatar} from "@/components/chat/reader-avatar";
 import * as React from "react";
 import { Dialog } from "radix-ui";
 import { AlertCircle, X } from "lucide-react";
@@ -79,6 +81,11 @@ export function CreditTopUp({
   const [notice, setNotice] = React.useState<string | null>(null);
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const stepRef = React.useRef(step);
+  const slug=context?.advisorSlug;
+  const uid=user?.id;
+  React.useEffect(()=>{
+    if(uid&&slug)chatQuiz(uid,slug,step==="choose"?"refill":"checkout");
+  }, [step,uid,slug]);
 
   React.useEffect(() => {
     track("checkout_opened");
@@ -119,7 +126,7 @@ export function CreditTopUp({
     <Dialog.Root
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) {if(uid&&slug)chatQuiz(uid,slug,step==="choose"?"refill":"checkout","exit");onClose();}
       }}
     >
       <Dialog.Portal>
@@ -137,9 +144,10 @@ export function CreditTopUp({
           }}
         >
           <header className="top-up-header">
+            {context?.advisorName&&<ReaderAvatar initial={context.advisorName[0]} image={context.advisorImage}/>}
             <div className="top-up-heading">
               <Dialog.Title ref={titleRef} tabIndex={-1} className="top-up-title">
-                {paying ? text("Complete your purchase") : text("Choose your credit pack")}
+                {paying ? text("Complete your purchase") : context?.advisorName ? text("Keep talking with {name}",{name:context.advisorName}) : text("Choose your credit pack")}
               </Dialog.Title>
               <Dialog.Description className="top-up-subtitle">{text("One-time purchase. No subscription or automatic top-up.")}</Dialog.Description>
             </div>
@@ -188,13 +196,14 @@ export function CreditTopUp({
                     {notice}
                   </p>
                 ) : null}
-                <PackPicker packs={data.packs} range={data.rate_range} selectedId={selected.id} onSelect={choose} />
+                <PackPicker packs={data.packs} range={context?.ratePerMinute ? {min:context.ratePerMinute,max:context.ratePerMinute} : data.rate_range} selectedId={selected.id} onSelect={choose} />
               </div>
               <SummaryDock
                 pack={selected}
                 context={context}
                 onContinue={() => {
                   setNotice(null);
+                  if(uid&&slug) chatQuiz(uid,slug,"refill","advance");
                   setStep("pay");
                 }}
                 onDismiss={onClose}
@@ -206,8 +215,8 @@ export function CreditTopUp({
             <PaymentStep
               pack={selected}
               attempt={attempt}
-              onBack={() => setStep("choose")}
-              onPurchased={onClose}
+              onBack={() => {if(uid&&slug) chatQuiz(uid,slug,"checkout","back");setStep("choose")}}
+              onPurchased={(confirmed)=>{if(confirmed&&uid&&slug)chatQuiz(uid,slug,"checkout","advance");onClose()}}
               onOfferUnavailable={offerUnavailable}
               statementDescriptor={data?.statement_descriptor}
             />

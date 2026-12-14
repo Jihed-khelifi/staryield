@@ -1,6 +1,5 @@
 "use client";
 import { useId, useState } from "react";
-import Link from "next/link";
 import { ScrollText } from "lucide-react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
@@ -68,6 +67,7 @@ export function ClientOrders() {
   }
 
   const items = data?.items ?? [];
+  if (!loading && !error && !items.length) return null;
   return (
     <section className="mt-10" aria-labelledby="orders-heading">
       <h2 id="orders-heading" className="mb-4 text-xl font-semibold">
@@ -82,13 +82,6 @@ export function ClientOrders() {
         </p>
       ) : loading ? (
         <p className="text-sm" role="status">{text("Loading…")}</p>
-      ) : items.length === 0 ? (
-        <p className="text-sm font-light">
-          {text("You have not ordered a reading yet.")}{" "}
-          <Link className="underline" href={`/${locale}/psychics`}>
-            {text("Browse advisors")}
-          </Link>
-        </p>
       ) : (
         <ul className="space-y-3">
           {items.map((r) => (

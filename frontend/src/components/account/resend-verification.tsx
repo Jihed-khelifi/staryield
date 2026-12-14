@@ -74,7 +74,7 @@ export function ResendVerification({
           {buttonText}
         </Button>
       )}
-      <p role="status" aria-live="polite" className={cn("flex items-start gap-1.5 text-[13px] leading-snug", tone === "error" ? "text-danger" : "text-[var(--muted-ink)]", !message && "sr-only")} data-testid="resend-verification-status">
+      <p role="status" aria-live="polite" className={cn("flex items-start gap-1.5 text-[13px] leading-snug", tone === "error" ? "text-danger" : "text-[var(--sy-theme-text-muted)]", !message && "sr-only")} data-testid="resend-verification-status">
         {message ? <Icon aria-hidden className="mt-0.5 size-4 shrink-0" /> : null}
         <span>{message}</span>
       </p>

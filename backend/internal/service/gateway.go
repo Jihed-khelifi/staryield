@@ -25,8 +25,7 @@ type RealtimeGateway struct {
 	age func(ctx context.Context, userID uuid.UUID) (domain.AgeStatus, error)
 }
 
-// SetAgeStatus installs the 18+ gate lookup (AuthService.AgeStatus: one
-// cache read per client frame, never a query on the hot path).
+// SetAgeStatus installs the adult gate lookup for client frames.
 func (g *RealtimeGateway) SetAgeStatus(fn func(ctx context.Context, userID uuid.UUID) (domain.AgeStatus, error)) {
 	g.age = fn
 }

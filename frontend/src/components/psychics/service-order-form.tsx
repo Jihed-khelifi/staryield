@@ -39,7 +39,7 @@ type Props = {
 };
 
 /** Same height, border and background for the date and time inputs, so the pair lines up on one row. */
-export const ORDER_FIELD_CLASS = "h-11 w-full min-w-0 appearance-none rounded-lg border border-input bg-white px-3 text-base leading-none";
+export const ORDER_FIELD_CLASS = "h-11 w-full min-w-0 appearance-none rounded-lg border border-input bg-theme-surface px-3 text-base leading-none";
 /** Both fields start at the top of the row (labels on one line); helper and error text sit below the inputs. */
 export const ORDER_DATETIME_ROW_CLASS = "grid grid-cols-1 items-start gap-4 sm:grid-cols-2";
 
@@ -102,7 +102,7 @@ export function ServiceOrderForm({ service, advisorName, slug, returnHere }: Pro
               {...field}
               rows={4}
               placeholder={text("Share the question or situation you want the advisor to focus on.")}
-              className="min-h-28 resize-y bg-white"
+              className="min-h-28 resize-y bg-theme-surface"
             />
           )}
         </FieldRow>

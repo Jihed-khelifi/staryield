@@ -18,7 +18,7 @@ import { FAMILY_COPY, type SeoFamily } from "@/components/seo/copy";
 export const CALCULATOR_ID = "seo-calculator";
 
 const linkClass =
-  "font-semibold text-[#6b4f1d] underline decoration-[#c29a3d] underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]";
+  "font-semibold text-theme-accent-strong underline decoration-[#c29a3d] underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]";
 
 function Chips({ links, locale }: { links: SeoLink[]; locale: Locale }) {
   return (
@@ -30,7 +30,7 @@ function Chips({ links, locale }: { links: SeoLink[]; locale: Locale }) {
             className="inline-flex min-h-11 flex-col justify-center rounded-lg border border-warm-gray bg-cream-light/70 px-4 py-2 text-[15px] leading-snug font-semibold text-ink transition-colors hover:border-gold hover:bg-cream-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]"
           >
             <span>{link.label}</span>
-            {link.note ? <span className="text-xs font-normal text-[var(--muted-ink)]">{link.note}</span> : null}
+            {link.note ? <span className="text-xs font-normal text-[var(--sy-theme-text-muted)]">{link.note}</span> : null}
           </Link>
         </li>
       ))}
@@ -49,7 +49,7 @@ function Block({ block, locale }: { block: SeoBlock; locale: Locale }) {
     case "list": {
       const List = block.ordered ? "ol" : "ul";
       return (
-        <List className={`space-y-2 ps-6 ${block.ordered ? "list-decimal" : "list-disc"} marker:text-[#8a6a1f]`}>
+        <List className={`space-y-2 ps-6 ${block.ordered ? "list-decimal" : "list-disc"} marker:text-theme-accent-strong`}>
           {block.items.map((item, index) => (
             <li key={index} className="ps-1">
               <InlineText text={item} locale={locale} />
@@ -95,7 +95,7 @@ function Block({ block, locale }: { block: SeoBlock; locale: Locale }) {
               </div>
             ))}
           </dl>
-          <p className="text-sm leading-normal text-[var(--muted-ink)]">{block.note}</p>
+          <p className="text-sm leading-normal text-[var(--sy-theme-text-muted)]">{block.note}</p>
         </div>
       );
   }
@@ -111,12 +111,12 @@ function HubTile({ item, locale }: { item: HubItem; locale: Locale }) {
         {item.image ? (
           <img src={item.image.src} alt="" width={item.image.width} height={item.image.height} loading="lazy" decoding="async" className="h-auto w-full max-w-[120px] rounded-md" />
         ) : item.numeral ? (
-          <span aria-hidden className="font-display text-[44px] leading-none text-[#8a6a1f] md:text-[52px]">
+          <span aria-hidden className="font-display text-[44px] leading-none text-theme-accent-strong md:text-[52px]">
             {item.numeral}
           </span>
         ) : null}
         <span className="font-display text-[15px] tracking-[0.8px] uppercase md:text-base">{item.title}</span>
-        <span className="text-sm leading-snug text-[var(--muted-ink)]">{item.subtitle}</span>
+        <span className="text-sm leading-snug text-[var(--sy-theme-text-muted)]">{item.subtitle}</span>
       </Link>
     </li>
   );
@@ -142,7 +142,7 @@ function HubGroupCard({ group, locale }: { group: HubGroup; locale: Locale }) {
                 link.label
               )}
             </Link>
-            {link.note ? <span className="text-xs text-[var(--muted-ink)]">{link.note}</span> : null}
+            {link.note ? <span className="text-xs text-[var(--sy-theme-text-muted)]">{link.note}</span> : null}
           </li>
         ))}
       </ul>
@@ -200,7 +200,7 @@ export async function SeoArticle({
               const last = index === page.breadcrumbs.length - 1;
               return (
                 <li key={crumb.route || "home"} className="flex items-center gap-1.5">
-                  {index > 0 ? <ChevronRight aria-hidden className="size-3.5 text-[var(--muted-ink)]" /> : null}
+                  {index > 0 ? <ChevronRight aria-hidden className="size-3.5 text-[var(--sy-theme-text-muted)]" /> : null}
                   {last ? (
                     <span aria-current="page" className="font-semibold">
                       {crumb.name}
@@ -219,8 +219,8 @@ export async function SeoArticle({
         <header className="px-5 pt-10 pb-12 md:px-20 md:pt-14 md:pb-16">
           <div className="mx-auto flex max-w-[1100px] flex-col items-center gap-8 md:flex-row md:items-center md:gap-14">
             <div className="flex min-w-0 flex-1 flex-col gap-5">
-              <p className="flex items-center gap-2 text-sm font-semibold tracking-[0.6px] text-[#6b4f1d] uppercase">
-                <span aria-hidden className="size-2 rounded-[4px] bg-[var(--amber)]" />
+              <p className="flex items-center gap-2 text-sm font-semibold tracking-[0.6px] text-theme-accent-strong uppercase">
+                <span aria-hidden className="size-2 rounded-[4px] bg-[var(--sy-color-amber)]" />
                 {page.eyebrow}
               </p>
               <h1 className="font-display text-[30px] leading-[1.15] [overflow-wrap:anywhere] sm:text-[38px] lg:text-[46px]" data-testid="seo-h1">
@@ -245,7 +245,7 @@ export async function SeoArticle({
                 ))}
               </div>
             ) : page.numeral ? (
-              <p aria-hidden className="shrink-0 font-display text-[88px] leading-none text-[#8a6a1f] md:text-[120px]">
+              <p aria-hidden className="shrink-0 font-display text-[88px] leading-none text-theme-accent-strong md:text-[120px]">
                 {page.numeral}
               </p>
             ) : null}
@@ -328,7 +328,7 @@ export async function SeoArticle({
         </nav>
 
         <div className="border-t border-[rgb(186_175_157/0.4)] px-5 py-6 md:px-20">
-          <p className="mx-auto flex max-w-[860px] items-start gap-2 text-sm leading-normal text-[var(--muted-ink)]" data-testid="seo-entertainment-note">
+          <p className="mx-auto flex max-w-[860px] items-start gap-2 text-sm leading-normal text-[var(--sy-theme-text-muted)]" data-testid="seo-entertainment-note">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             {text(copy.note)}
           </p>

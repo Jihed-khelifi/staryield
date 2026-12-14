@@ -1,0 +1,49 @@
+.quiz-glyph {
+  display: block;
+  height: 44px;
+  width: 44px;
+  object-fit: contain;
+  margin: auto;
+}
+.quiz-sun {
+  color: var(--gold);
+  margin: 12px 0 25px;
+}
+.quiz-sun .quiz-glyph {
+  filter: brightness(0) saturate(100%) invert(66%) sepia(24%) saturate(644%) hue-rotate(359deg) brightness(95%);
+  height: 76px;
+  width: 76px;
+}
+.quiz-wheel {
+  width: min(82%, 31dvh, 290px);
+  aspect-ratio: 1;
+  position: relative;
+  margin-bottom: 16px;
+  color: var(--muted);
+  opacity: 0.4;
+  border: 1px solid;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 15deg, currentColor 0 0.25deg, transparent 0.25deg 30deg);
+}
+.quiz-wheel::before,
+.quiz-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  background: var(--tint);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor, transparent 40%);
+}
+.quiz-wheel::after {
+  inset: 19%;
+  opacity: 0.5;
+}
+.quiz-wheel > span {
+  position: absolute;
+  inset: 2%;
+}
+.quiz-wheel .quiz-glyph {
+  width: 6%;
+  height: 6%;
+  margin: 0 auto;
+}

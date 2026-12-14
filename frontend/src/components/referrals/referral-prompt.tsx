@@ -39,7 +39,7 @@ function PromptBody({ className }: { className?: string }) {
       data-testid="referral-prompt"
     >
       <h3 id="referral-prompt-title" className="flex items-center gap-2 text-sm font-semibold">
-        <HeartHandshake aria-hidden className="size-4 text-[#8a6a1f]" strokeWidth={1.6} />
+        <HeartHandshake aria-hidden className="size-4 text-theme-accent-strong" strokeWidth={1.6} />
         {text("Enjoyed your reading? Invite a friend")}
       </h3>
       {data ? (

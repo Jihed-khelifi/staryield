@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/labstack/echo/v4"
 
@@ -39,7 +40,7 @@ func (h *Handler) browsePsychics(c echo.Context) error {
 		return err
 	}
 	out, err := h.svc.Catalog.Browse(c.Request().Context(), service.BrowseQuery{Page: page, PageSize: size,
-		Status: c.QueryParam("status"), Search: c.QueryParam("q"), Skill: c.QueryParam("skill")})
+		Status: c.QueryParam("status"), Search: c.QueryParam("q"), Skill: c.QueryParam("skill"), Sort: c.QueryParam("sort")})
 	if err != nil {
 		return err
 	}
@@ -59,7 +60,16 @@ func (h *Handler) FeaturedPsychics(c echo.Context) error {
 	if err != nil {
 		return err
 	}
-	items, err := json.Marshal(out.Items)
+	if c.QueryParam("reviews") == "1" {
+		out.Reviews, err = h.svc.Reviews.RecentPublic(c.Request().Context())
+		if err != nil {
+			return err
+		}
+	}
+	// Generation time changes even when the representation is otherwise identical.
+	version := *out
+	version.GeneratedAt = time.Time{}
+	items, err := json.Marshal(version)
 	if err != nil {
 		return apperror.Internal(err)
 	}

@@ -24,7 +24,7 @@ import (
 // business events (payments, sessions) are recorded by services and cannot
 // be forged by clients.
 var ClientEvents = map[string]bool{
-	"page_view": true, "calculator_started": true, "calculator_completed": true,
+	"quiz_progress": true, "page_view": true, "calculator_started": true, "calculator_completed": true,
 	"psychic_list_viewed": true, "psychic_profile_viewed": true, "chat_cta_clicked": true,
 	"checkout_opened": true, "checkout_pack_selected": true, "signup_step_viewed": true,
 	"signup_step_completed": true, "horoscope_viewed": true, "chart_viewed": true,
@@ -117,6 +117,15 @@ func (s *AnalyticsService) Ingest(ctx context.Context, events []ClientEvent) (in
 	for _, e := range events {
 		if !ClientEvents[e.Name] {
 			continue
+		}
+		if e.Name == "quiz_progress" {
+			var ok bool
+			e.Properties, ok = quizEvent(e)
+			if !ok {
+				continue
+			}
+			e.Path = "/start"
+			e.Referrer = ""
 		}
 		id, err := uuid.Parse(e.EventID)
 		if err != nil {

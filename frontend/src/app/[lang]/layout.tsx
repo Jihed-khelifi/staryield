@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Cinzel, Inter, Source_Serif_4 } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -29,34 +28,14 @@ import { fetchSiteConfig } from "@/lib/site-config/server";
 import { TopUpProvider } from "@/components/billing/top-up/top-up-provider";
 import { AttributionCapture } from "@/components/feedback/attribution-capture";
 // account settings: app-wide theme, rendered from the sy_theme cookie (no flash).
+import { ViewportSync } from "@/lib/use-visual-viewport";
+import { FirstLaunch } from "@/components/layout/first-launch";
 import { ThemeSync } from "@/components/layout/theme-sync";
 // revisions 5.0: 18+ age gate (§24.6): a gated API answer becomes the birth step or the restricted screen.
 import { AgeGateEffects } from "@/lib/auth/age-gate";
 import { THEME_COOKIE, parseThemeCookie } from "@/lib/theme";
 // growth (seo): absolute canonical, hreflang and link-preview URLs.
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
-
-/** Stand-in for Castellar, which is not available as a webfont. */
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-cinzel",
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  // The Version 3 designs set quotes, notes and share stories in the italic.
-  style: ["normal", "italic"],
-  variable: "--font-source-serif",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 type LayoutParams = { params: Promise<{ lang: string }> };
 
@@ -113,30 +92,31 @@ export default async function LangLayout({
 
   return (
     // Smooth scrolling is for in-page anchors (#psychics); Next turns it off during route changes.
-    <html lang={lang} dir="ltr" data-theme={theme} data-scroll-behavior="smooth">
-      <body
-        className={`${cinzel.variable} ${sourceSerif.variable} ${inter.variable} paper-page min-h-dvh`}
-      >
+    <html lang={lang} dir="ltr" data-theme={theme === "system" ? undefined : theme} data-system-theme={theme === "system" ? "" : undefined} data-scroll-behavior="smooth">
+      <body className="min-h-dvh bg-theme-surface text-theme-text">
         <I18nProvider locale={lang} dictionary={dictionary}>
+          <ViewportSync />
           <ErrorReporter />
           <AttributionCapture />
           <ToastProvider>
             <SiteConfigProvider initial={siteConfig}>
               <SessionProvider>
-                <ThemeSync />
-                <AgeGateEffects />
-                <NotificationsProvider>
-                  <ChatUnreadProvider>
-                    <ClientAliasProvider>
-                    <ChatAlerts />
-                    <IncomingRequestRinger />
-                    <PushSync />
-                    <TopUpProvider>
-                      <TooltipProvider>{children}</TooltipProvider>
-                    </TopUpProvider>
-                    </ClientAliasProvider>
-                  </ChatUnreadProvider>
-                </NotificationsProvider>
+                <ThemeSync>
+                  <FirstLaunch />
+                  <AgeGateEffects />
+                  <NotificationsProvider>
+                    <ChatUnreadProvider>
+                      <ClientAliasProvider>
+                        <ChatAlerts />
+                        <IncomingRequestRinger />
+                        <PushSync />
+                        <TopUpProvider>
+                          <TooltipProvider>{children}</TooltipProvider>
+                        </TopUpProvider>
+                      </ClientAliasProvider>
+                    </ChatUnreadProvider>
+                  </NotificationsProvider>
+                </ThemeSync>
               </SessionProvider>
             </SiteConfigProvider>
           </ToastProvider>

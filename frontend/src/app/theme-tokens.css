@@ -1,56 +1,49 @@
-/* ---------------------------------------------------------------------------
-   Figma "Theme" variable collection (Version 3, December 2026).
+/* V3 role colours. System mode follows media changes without client JS. */
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root[data-system-theme] { color-scheme: dark; }
+}
 
-   The design file's dev guide is explicit: new UI uses only theme/* tokens,
-   each published with its CSS name (var(--sy-theme-*)). Dark mode is the same
-   variables with dark values under [data-theme="dark"]; it is out of scope for
-   now, so only the Light mode values are defined here. Adding dark mode later
-   means one more block that redefines these variables, nothing else.
-
-   Core roles (dev guide §3): bg, surface, surface-2, band, on-band, text,
-   text-muted, text-faint, accent, border, online, on-accent. The status
-   colours below are the one-off theme/x/* tokens the partner, admin and
-   chat frames use for pills and notices.
-   --------------------------------------------------------------------------- */
 :root {
-  --sy-theme-bg: #e0d5c3;
-  --sy-theme-surface: #f9f4ea;
-  --sy-theme-surface-2: #ede5d6;
-  --sy-theme-band: #413c2b;
-  --sy-theme-on-band: #e0d5c3;
-  --sy-theme-text: #211f1a;
-  --sy-theme-text-muted: #5d5241;
-  --sy-theme-text-faint: #978f6e;
-  --sy-theme-accent: #aa9063;
-  --sy-theme-accent-strong: #6b5225;
-  --sy-theme-border: #c1bba9;
-  --sy-theme-online: #548c54;
+  --sy-theme-bg: light-dark(#e0d5c3, #201d19);
+  --sy-theme-surface: light-dark(#f9f4ea, #2c2822);
+  --sy-theme-surface-2: light-dark(#ede5d6, #39332a);
+  --sy-theme-band: light-dark(#413c2b, #181611);
+  --sy-theme-on-band: light-dark(#e0d5c3, #f9f4ea);
+  --sy-theme-text: light-dark(#211f1a, #f9f4ea);
+  --sy-theme-text-muted: light-dark(#5d5241, #d4c9b7);
+  --sy-theme-text-faint: light-dark(#978f6e, #b9ad95);
+  --sy-theme-accent: light-dark(#aa9063, #c7a873);
+  --sy-theme-accent-strong: light-dark(#6b5225, #f4cf87);
+  --sy-theme-border: light-dark(#c1bba9, #665c4e);
+  --sy-theme-online: light-dark(#548c54, #86c58d);
   /* Text on gold buttons: always dark, in both modes. */
   --sy-theme-on-accent: #211f1a;
   /* color/amber (CTA gold) stays the same in both modes. */
   --sy-color-amber: #c29a3d;
   /* Preferences pill in the header (language / appearance). */
-  --sy-pref-pill: #e8decd;
+  --sy-pref-pill: light-dark(#e8decd, #39332a);
   /* Fill of inputs and read-only value boxes on cards (partner portal forms). */
-  --sy-input-soft: #f2ebdd;
+  --sy-input-soft: light-dark(#f2ebdd, #24211d);
 
   /* Status pills and notices (theme/x/*). */
-  --sy-theme-success: #548c54;
-  --sy-theme-success-text: #336633;
-  --sy-theme-warning: #c75c45;
-  --sy-theme-warning-soft: #d9a896;
-  --sy-theme-danger-text: #9e402e;
+  --sy-theme-success: light-dark(#548c54, #86c58d);
+  --sy-theme-success-text: light-dark(#336633, #a4dba4);
+  --sy-theme-warning: light-dark(#c75c45, #f39880);
+  --sy-theme-warning-soft: light-dark(#d9a896, #844634);
+  --sy-theme-danger-text: light-dark(#9e402e, #ffb19d);
   --sy-theme-pending: #c29a3d;
-  --sy-theme-info: #59739e;
-  --sy-theme-info-text: #384d73;
-  --sy-theme-neutral: #807a6b;
+  --sy-theme-info: light-dark(#59739e, #95b5ed);
+  --sy-theme-info-text: light-dark(#384d73, #b5cff7);
+  --sy-theme-neutral: light-dark(#807a6b, #c9c3bc);
   --sy-theme-chip-dark: #332e26;
 
   /* Hover fill of the primary button (Figma Button set, hover state). */
   --sy-accent-hover: #d6a32a;
   /* theme/x/*: one-off colours the global and SEO components use. */
   --sy-theme-x-accent-a14: rgba(170, 144, 99, 0.14);
-  --sy-theme-x-bg-ece4d6: #ece4d6;
+  --sy-theme-x-bg-ece4d6: light-dark(#ece4d6, #332e26);
   --sy-theme-x-band-mid-bcb59b: #bcb59b;
   --sy-theme-x-band-1c2170: #1c2170;
   --sy-theme-x-text-faf5eb: #faf5eb;
@@ -58,7 +51,8 @@
   --sy-warning-pill: #c75c45;
   --sy-pill-text: #fffaf0;
   /* theme/cover-bg: transparent in light, solid in dark. */
-  --sy-theme-cover-bg: rgba(224, 213, 195, 0);
+  --sy-theme-cover-surface: light-dark(#f9f4ea00, #2c2822);
+  --sy-theme-cover-bg: light-dark(rgba(224, 213, 195, 0), #201d19);
 }
 
 @theme inline {

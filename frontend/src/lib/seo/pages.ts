@@ -43,6 +43,36 @@ export const CALCULATOR_ROUTES = [
 
 /** Locale-less route (no leading slash) → its search metadata. */
 export const PAGE_SEO: Record<string, PageSeo> = {
+  "articles": {
+    title: "Astrology, numerology and tarot articles",
+    description: "Read practical guides to your birth chart, zodiac compatibility, Life Path number and tarot.",
+    updated: "2026-12-13",
+    changeFrequency: "weekly",
+    priority: 0.7,
+  },
+  "tools": {
+    title: "Free astrology, numerology and tarot tools",
+    description: "Calculate your natal chart, compare zodiac signs or draw a tarot card for free.",
+    updated: "2026-12-13",
+    changeFrequency: "weekly",
+    priority: 0.7,
+  },
+  "start": {
+    title: "Find your first reading",
+    description: "Find your reader with a free sun sign and life path reading.",
+    updated: "2026-12-13",
+    changeFrequency: "weekly",
+    priority: 0.7,
+  },
+  "tarot": {title: "Free tarot readings",description:"Choose a spread",updated:"2026-12-14",changeFrequency:"monthly",priority:0.8},
+  "tarot/cards": {title: "Tarot card meanings",description:"Upright and reversed interpretations for all 78 cards.",updated:"2026-12-14",changeFrequency:"monthly",priority:0.8},
+  "tarot-reading": {
+    title: "Free tarot spread and interpretation",
+    description: "Think of a question, shuffle the deck and choose your cards.",
+    updated: "2026-12-13",
+    changeFrequency: "weekly",
+    priority: 0.7,
+  },
   "calculators/natal-chart": {
     title: "Free Natal Chart Calculator",
     description:

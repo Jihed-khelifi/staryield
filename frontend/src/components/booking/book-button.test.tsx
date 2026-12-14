@@ -92,7 +92,7 @@ describe("BookButton for visitors", () => {
     renderButton(theo("offline"));
     const link = screen.getByRole("link", { name: /Notify me when online/ });
     expect(link.getAttribute("href")).toBe("/en/signup?next=%2Fen%2Fpsychics%2Ftheo");
-    expect(link.getAttribute("data-variant")).toBe("glass");
+    expect(link.getAttribute("data-variant")).toBe("outlined");
     expect(mine).not.toHaveBeenCalled();
     fireEvent.click(link);
     expect(JSON.parse(sessionStorage.getItem("staryield.booking.intent") ?? "null")).toMatchObject({ slug: "theo", action: "join_waitlist" });
@@ -330,7 +330,7 @@ describe("BookButton for clients", () => {
     renderButton(theo("busy"), { inReading: true });
     const link = screen.getByRole("link", { name: /Back to chat/ });
     expect(link.getAttribute("href")).toBe("/en/chatroom?reader=theo");
-    expect(link.getAttribute("data-variant")).toBe("cta");
+    expect(link.getAttribute("data-variant")).toBe("primary");
     expect(mine).not.toHaveBeenCalled();
     fireEvent.click(link);
     expect(track).toHaveBeenCalledWith("book_cta_clicked", { slug: "theo", status: "busy", placement: "profile_hero", action: "chat" });

@@ -1,49 +1,36 @@
-/**
- * App-wide colour theme. The API stores the display name ("Warm Beige",
- * "Light Cream"); the browser keeps a slug in the `sy_theme` cookie so the
- * server renders `<html data-theme>` in the first response — no flash of the
- * wrong colours. The cookie is a display preference only (listed as
- * essential in the Privacy Notice), readable by scripts on purpose.
- */
-
+/** One preference for settings, profile updates and the first server render. */
 export const THEME_COOKIE = "sy_theme";
-export const THEMES = ["Warm Beige", "Light Cream"] as const;
+export const THEMES = ["light", "dark", "system"] as const;
 export type ThemeLabel = (typeof THEMES)[number];
-export type ThemeSlug = "warm-beige" | "light-cream";
+export const DEFAULT_THEME: ThemeLabel = "light";
+export const THEME_CHANGED = "staryield:theme";
 
-export const DEFAULT_THEME: ThemeSlug = "warm-beige";
-
-const SLUGS: Record<ThemeLabel, ThemeSlug> = { "Warm Beige": "warm-beige", "Light Cream": "light-cream" };
-
-/** Slug for an API theme name (unknown names fall back to the default). */
-export function themeSlug(label: string | null | undefined): ThemeSlug {
-  return label && label in SLUGS ? SLUGS[label as ThemeLabel] : DEFAULT_THEME;
+export function themeSlug(value: unknown): ThemeLabel {
+  // Legacy Warm Beige and Light Cream profiles and cookies both render light.
+  if (value === "auto") return "system";
+  return THEMES.find((theme) => theme === value) ?? DEFAULT_THEME;
 }
 
-/** A cookie value we trust (anything else renders the default theme). */
-export function parseThemeCookie(value: string | null | undefined): ThemeSlug {
-  return value === "light-cream" ? "light-cream" : DEFAULT_THEME;
+export const parseThemeCookie = themeSlug;
+
+export function themeFromCookieHeader(cookie: string): ThemeLabel {
+  return themeSlug(cookie.match(/(?:^|;\s*)sy_theme=([^;]*)/)?.[1]);
 }
 
-/** Read the theme cookie from a `document.cookie` style string. */
-export function themeFromCookieHeader(cookie: string): ThemeSlug {
-  const match = cookie.match(/(?:^|;\s*)sy_theme=([^;]*)/);
-  return parseThemeCookie(match ? decodeURIComponent(match[1]) : null);
-}
-
-/** The theme on screen. */
-export function currentTheme(): ThemeSlug {
+export function currentTheme(): ThemeLabel {
   if (typeof document === "undefined") return DEFAULT_THEME;
-  return parseThemeCookie(document.documentElement.dataset.theme);
+  return document.documentElement.hasAttribute("data-system-theme")
+    ? "system"
+    : themeSlug(document.documentElement.dataset.theme);
 }
 
-/**
- * Apply a theme now and remember it for the next server render (1 year,
- * Lax, Secure on HTTPS).
- */
-export function applyTheme(slug: ThemeSlug) {
+export function applyTheme(theme: ThemeLabel) {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.theme = slug;
+  const root = document.documentElement;
+  root.toggleAttribute("data-system-theme", theme === "system");
+  if (theme === "system") delete root.dataset.theme;
+  else root.dataset.theme = theme;
   const secure = window.location.protocol === "https:" ? "; secure" : "";
-  document.cookie = `${THEME_COOKIE}=${slug}; path=/; max-age=31536000; samesite=lax${secure}`;
+  document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax${secure}`;
+  window.dispatchEvent(new Event(THEME_CHANGED));
 }

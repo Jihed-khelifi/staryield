@@ -72,6 +72,7 @@ const auth: Record<string, AuthStep> = {
 const accounts: Record<string, AccountView> = {
   profile: "overview",
   "profile/chart": "chart",
+  "profile/compatibility": "compatibility",
   "profile/settings": "settings",
   "profile/analytics": "analytics",
   "profile/invite": "invite", // growth: referrals
@@ -129,6 +130,7 @@ export async function generateMetadata({
     psychics: "Psychics",
     profile: "Profile",
     "profile/chart": "Natal Chart",
+    "profile/compatibility": "Compatibility",
     "profile/settings": "Settings",
     "profile/analytics": "Analytics",
     "profile/invite": "Invite friends", // growth: referrals

@@ -9,7 +9,7 @@ import type { FieldPath } from "react-hook-form";
 import { isLocale, type Locale } from "@/i18n/config";
 import type { Settings, SettingsPatch } from "@/lib/api/account";
 import type { PlaceRef } from "@/lib/schemas/birth";
-import { THEMES, type ThemeLabel } from "@/lib/theme";
+import { themeSlug, type ThemeLabel } from "@/lib/theme";
 
 export type SettingsFormValues = {
   account: { display_name: string };
@@ -33,7 +33,7 @@ export function browserTimeZone(): string {
  * browser's zone; an unknown birth time is ticked when a date has no time.
  */
 export function toFormValues(s: Settings, deviceZone = browserTimeZone()): SettingsFormValues {
-  const theme = (THEMES as readonly string[]).includes(s.appearance.theme) ? (s.appearance.theme as ThemeLabel) : "Warm Beige";
+  const theme = themeSlug(s.appearance.theme);
   const locale = isLocale(s.appearance.locale) ? s.appearance.locale : "en";
   return {
     account: { display_name: s.account.display_name ?? "" },

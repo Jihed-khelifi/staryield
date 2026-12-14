@@ -48,7 +48,7 @@ test.describe("refund requests", { tag: "@responsive" }, () => {
     await expect(quote.getByText("Credits purchased").locator("xpath=following-sibling::dd")).toHaveText(bought.credits.toLocaleString("en-US"));
     await expect(quote.getByText("Credits used").locator("xpath=following-sibling::dd")).toHaveText("0");
     await expect(quote.getByText("Credits remaining").locator("xpath=following-sibling::dd")).toHaveText(bought.credits.toLocaleString("en-US"));
-    await expect(quote.getByText("Refundable estimate").locator("xpath=following-sibling::dd")).toHaveText(`up to ${money(bought.price_cents)}`);
+    await expect(quote.getByText("Refundable estimate").locator("xpath=following-sibling::dd")).toHaveText(`Up to ${money(bought.price_cents)}`);
     await expect(quote.getByText("Refund window ends").locator("xpath=following-sibling::dd")).not.toBeEmpty();
     await expect(page.getByTestId("refund-policy-link")).toHaveAttribute("target", "_blank");
     await expectNoHorizontalScroll(page);

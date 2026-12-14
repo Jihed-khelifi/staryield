@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * a badge for unread messages (1-99, then "99+") that follows the server
  * count live. The badge pops when the count grows (not under reduced motion).
  */
-export function ChatShortcut({ className }: { className?: string }) {
+export function ChatShortcut({ className, layout = "icon" }: { className?: string; layout?: "icon" | "tab" | "nav" }) {
   const { text, locale } = useI18n();
   const { status, user } = useSession();
   const pathname = usePathname();
@@ -35,10 +35,11 @@ export function ChatShortcut({ className }: { className?: string }) {
       href={`/${locale}/chatroom`}
       aria-label={label}
       aria-current={current ? "page" : undefined}
-      className={cn("notification-bell chat-shortcut", className)}
+      className={cn("chat-shortcut", layout === "icon" && "notification-bell", layout === "nav" && current && "active", className)}
       data-testid="chat-shortcut"
     >
-      <MessageCircle size={20} strokeWidth={1.5} aria-hidden />
+      {layout !== "nav" && <MessageCircle size={20} strokeWidth={1.5} aria-hidden />}
+      {layout !== "icon" && <span>{text("Chats")}</span>}
       {count > 0 ? (
         <span key={seen.pop} className="notification-badge chat-shortcut-badge" aria-hidden data-testid="chat-unread-badge" data-pop={seen.pop > 0 || undefined}>
           {count > 99 ? "99+" : count}

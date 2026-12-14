@@ -88,6 +88,7 @@ export type Service = {
 };
 
 export type Psychic = {
+  related?: AdvisorCard[];
   id: string;
   slug: string;
   name: string;
@@ -127,6 +128,7 @@ export type AdvisorCard = Pick<
 
 /** One numbered page of the advisor directory. */
 export type DirectoryPage = {
+  summary?: { online: number; readings: number; average_rating: number };
   items: AdvisorCard[];
   page: number;
   page_size: number;
@@ -135,6 +137,7 @@ export type DirectoryPage = {
 };
 
 export type DirectoryQuery = {
+  sort?: "price" | "rating";
   page?: number;
   page_size?: number;
   status?: PresenceStatus;
@@ -145,7 +148,12 @@ export type DirectoryQuery = {
 /** A home-page advisor card: "chat" when the advisor can talk now. */
 export type FeaturedAdvisor = AdvisorCard & { cta: "chat" | "waitlist" };
 
-export type FeaturedList = { items: FeaturedAdvisor[]; generated_at: string };
+export type FeaturedList = {
+  items: FeaturedAdvisor[];
+  generated_at: string;
+  summary?: { advisors: number; readings: number; average_rating: number; reviews: number };
+  reviews?: Pick<Review, "rating" | "comment" | "created_at">[];
+};
 
 /** An advisor the signed-in client is waiting for (told once when online). */
 export type WaitlistEntry = {
@@ -217,6 +225,7 @@ export type ChatSession = {
   next_billing_at?: string;
   active_seconds: number;
   billed_minutes: number;
+  pause_on_hold?: boolean;
   free_minutes_used: number;
   credits_charged?: number;
   psychic_earnings?: number;

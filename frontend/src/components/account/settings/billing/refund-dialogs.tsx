@@ -127,7 +127,7 @@ function RefundSent({ request, onClose }: { request: RefundRequest; onClose: () 
           <p className="text-sm">{text("We aim to acknowledge requests within 2 business days.")}</p>
         </div>
       </div>
-      <p className="rounded-lg border border-gold/50 bg-white px-4 py-3 text-center">
+      <p className="rounded-lg border border-gold/50 bg-theme-surface px-4 py-3 text-center">
         <span className="block text-xs text-ink/75">{text("Reference")}</span>
         <span className="font-display text-xl tracking-wider [overflow-wrap:anywhere]" data-testid="refund-reference">
           {request.reference}
@@ -246,7 +246,7 @@ function RefundForm({
               maxLength={REFUND_DETAILS_MAX + 200}
               disabled={busy}
               placeholder={text("Tell us what happened. Please do not include passwords or card numbers.")}
-              className="min-h-24 resize-y bg-white"
+              className="min-h-24 resize-y bg-theme-surface"
               autoComplete="off"
               data-testid="refund-details"
             />

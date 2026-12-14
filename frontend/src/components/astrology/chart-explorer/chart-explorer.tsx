@@ -83,7 +83,7 @@ export function ChartExplorer({ chart, houseSystem, onHouseSystemChange, updatin
         <div className="chart-rows grid grid-cols-2 items-start gap-x-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)] md:gap-x-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)_minmax(0,1fr)]">
           <div className="col-span-2 mx-auto mb-4 w-full max-w-[350px] md:col-span-1 md:col-start-2 md:row-start-1 md:mb-0 md:max-w-[560px] md:self-center">
             <NatalWheel chart={chart} highlight={open || null} />
-            <p className="mt-3 text-center text-[10px] font-bold tracking-[1.5px] text-[#5c5646] uppercase md:hidden">{birthDate}</p>
+            <p className="mt-3 text-center text-[10px] font-bold tracking-[1.5px] text-theme-text-muted uppercase md:hidden">{birthDate}</p>
           </div>
           <div className="contents md:col-start-1 md:row-start-1 md:flex md:flex-col lg:px-6" data-testid="planet-rows-left">
             {rows.slice(0, split).map((position, i) => (
@@ -98,7 +98,7 @@ export function ChartExplorer({ chart, houseSystem, onHouseSystemChange, updatin
         </div>
       </Accordion>
 
-      <div className="flex flex-col gap-2 text-center text-xs text-[var(--muted-ink)]">
+      <div className="flex flex-col gap-2 text-center text-xs text-[var(--sy-theme-text-muted)]">
         {!chart.time_known ? <p>{timeNote}</p> : null}
         {warnings.includes("birth_place_missing") ? <p>{placeNote}</p> : null}
         {warnings.includes("pluto_out_of_range") ? <p>{text("Pluto's position is not available for this date.")}</p> : null}
@@ -142,12 +142,12 @@ export function ChartExplorer({ chart, houseSystem, onHouseSystemChange, updatin
 
       <ChartBalance chart={chart} />
 
-      <Collapsible className="rounded-lg border border-gold/50 bg-cream-light/40">
-        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold" data-testid="chart-details-toggle">
+      <Collapsible className="sy-card">
+        <CollapsibleTrigger className="group flex w-full items-center justify-between min-h-11 gap-3 text-left text-xl font-medium" data-testid="chart-details-toggle">
           {text("Chart details as tables")}
           <ChevronDown aria-hidden className="size-4 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </CollapsibleTrigger>
-        <CollapsibleContent className="px-4 pb-5">
+        <CollapsibleContent className="min-w-0 overflow-x-auto pt-4">
           <ChartTables chart={chart} />
         </CollapsibleContent>
       </Collapsible>

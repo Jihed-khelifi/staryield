@@ -21,17 +21,17 @@ export function EmailVerificationNotice() {
   if (status !== "authenticated" || !user || user.email_verified !== false) return null;
   return (
     <section
-      className="flex flex-col gap-3 rounded-[12px] border border-[rgb(170_142_98/0.45)] bg-[rgb(251_246_233/0.55)] p-[18px] shadow-[0_10px_28px_rgb(23_21_15/0.07)] md:flex-row md:items-center md:justify-between md:gap-6"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-theme-border bg-theme-surface-2 px-4 py-2"
       aria-labelledby="verify-email-title"
       data-testid="email-verification-notice"
     >
       <div className="flex items-start gap-3">
-        <MailCheck aria-hidden className="mt-0.5 size-6 shrink-0 text-[#8a6a1f]" strokeWidth={1.6} />
+        <MailCheck aria-hidden className="size-5 shrink-0 text-theme-accent-strong" strokeWidth={1.6} />
         <div className="flex flex-col gap-1">
-          <h2 id="verify-email-title" className="text-lg font-semibold text-[#17150f]">
+          <h2 id="verify-email-title" className="text-sm font-medium text-theme-text">
             {text("Confirm your email address")}
           </h2>
-          <p className="text-[13px] leading-[1.55] font-light text-[var(--muted-ink)] md:text-sm" data-testid="email-verification-notice-body">
+          <p className="sr-only" data-testid="email-verification-notice-body">
             {user.email_verification
               ? text("We sent a link to {value0}. Confirming it secures your account and lets us send you reading receipts and account notices.", { value0: user.email })
               : text("Confirming {value0} secures your account and lets us send you reading receipts and account notices. We'll email you a link.", { value0: user.email })}

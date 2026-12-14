@@ -140,7 +140,7 @@ function Message({ message }: { message: CustomerTicketMessage }) {
       data-author={message.author.type}
       className={cn(
         "max-w-full rounded-xl border p-4 sm:max-w-[88%]",
-        mine ? "self-end border-gold/50 bg-cream-light" : "self-start border-gold bg-white",
+        mine ? "self-end border-gold/50 bg-cream-light" : "self-start border-gold bg-theme-surface",
       )}
     >
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm">
@@ -226,7 +226,7 @@ function ReplyComposer({
           label={text(ticket.status === "resolved" ? "Reply to reopen this request" : "Your reply")}
           maxLength={REPLY_MAX}
         >
-          {(field) => <Textarea {...field} rows={5} maxLength={REPLY_MAX + 500} placeholder={text("Write your reply…")} className="min-h-32 resize-y bg-white" />}
+          {(field) => <Textarea {...field} rows={5} maxLength={REPLY_MAX + 500} placeholder={text("Write your reply…")} className="min-h-32 resize-y bg-theme-surface" />}
         </FieldRow>
         <FormRootError />
         <Button type="submit" className="gold-button h-12 w-full sm:w-56" disabled={pending} aria-busy={pending} onMouseDown={keepFocusOnPress}>

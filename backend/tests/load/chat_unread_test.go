@@ -15,12 +15,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/realtime"
-	"github.com/Jihed-khelifi/staryield/backend/internal/seed"
 )
 
 // TestLoadChatUnreadCount adds the header badge's request to the signed-in
@@ -52,24 +48,6 @@ func TestLoadChatUnreadDelivery(t *testing.T) {
 	cfg := LoadConfig()
 	RequireAPI(t, cfg)
 	pairs, perPair := envInt("LOAD_CHAT_PAIRS", 50), envInt("LOAD_CHAT_MESSAGES", 20)
-	db, err := gorm.Open(postgres.Open(cfg.DSN), &gorm.Config{Logger: logger.Discard})
-	if err != nil {
-		t.Fatalf("database: %v", err)
-	}
-	var advisors []struct{ Email, Slug string }
-	db.Raw(`SELECT u.email, p.slug FROM psychics p JOIN users u ON u.id = p.user_id
-		WHERE u.email LIKE ? AND u.status = 'active' AND p.listed
-		  AND NOT EXISTS (SELECT 1 FROM chat_sessions s WHERE s.psychic_id = p.user_id AND s.status IN ('requested','accepted','active','disconnected'))
-		ORDER BY u.email DESC LIMIT ?`, "load-%@"+seed.LoadEmailDomain, pairs).Scan(&advisors)
-	var clients []string
-	db.Raw(`SELECT u.email FROM users u JOIN wallets w ON w.user_id = u.id
-		WHERE u.email LIKE ? AND u.role = 'client' AND u.status = 'active' AND w.balance >= 2000
-		  AND NOT EXISTS (SELECT 1 FROM chat_sessions s WHERE s.client_id = u.id AND s.status IN ('requested','accepted','active','disconnected'))
-		ORDER BY u.email DESC LIMIT ?`, "load-%@"+seed.LoadEmailDomain, pairs).Scan(&clients)
-	n := min(len(advisors), len(clients))
-	if n == 0 {
-		t.Skip("no synthetic advisors/clients available (run cmd/seed -profile=large)")
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
 
@@ -88,67 +66,11 @@ func TestLoadChatUnreadDelivery(t *testing.T) {
 		mu.Unlock()
 	}
 
-	ps := make([]*chatPair, n)
+	ps := chatFixture{reverse: true}.connect(t, ctx, cfg, pairs, fail)
+	setupErrors := errs.Load()
+	connected := int64(len(ps)) - setupErrors
+	t.Logf("chat unread: %d pairs, %d messages per pair", connected, perPair)
 	var wg sync.WaitGroup
-	for i := 0; i < n; i++ {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			p := &chatPair{advisor: NewClient(cfg.API, cfg.Origin), client: NewClient(cfg.API, cfg.Origin), slug: advisors[i].Slug}
-			if err := p.advisor.Login(ctx, advisors[i].Email, seed.LoadPassword); err != nil {
-				fail("advisor login: %v", err)
-				return
-			}
-			if err := p.client.Login(ctx, clients[i], seed.LoadPassword); err != nil {
-				fail("client login: %v", err)
-				return
-			}
-			var err error
-			if p.advisorWS, err = dialSocket(ctx, p.advisor, nil); err != nil {
-				fail("advisor socket: %v", err)
-				return
-			}
-			if _, err := p.advisor.Do(ctx, http.MethodPatch, "/api/v1/psychic/availability", map[string]any{"availability": "online"}, nil); err != nil {
-				fail("advisor online: %v", err)
-				return
-			}
-			if p.clientWS, err = dialSocket(ctx, p.client, nil); err != nil {
-				fail("client socket: %v", err)
-				return
-			}
-			var sess struct {
-				ID string `json:"id"`
-			}
-			if _, err := p.client.Do(ctx, http.MethodPost, "/api/v1/chat/sessions", map[string]any{"psychic_slug": p.slug, "request_key": uuid.NewString()}, &sess); err != nil {
-				fail("request session: %v", err)
-				return
-			}
-			p.session = sess.ID
-			startedC, startedA := p.clientWS.expect(realtime.EventSessionStarted), p.advisorWS.expect(realtime.EventSessionStarted)
-			if err := p.clientWS.request(realtime.FrameSessionJoin, map[string]any{"session_id": sess.ID}); err != nil {
-				fail("client join: %v", err)
-				return
-			}
-			if _, err := p.advisor.Do(ctx, http.MethodPost, "/api/v1/chat/sessions/"+sess.ID+"/accept", nil, nil); err != nil {
-				fail("accept: %v", err)
-				return
-			}
-			if err := p.advisorWS.request(realtime.FrameSessionJoin, map[string]any{"session_id": sess.ID}); err != nil {
-				fail("advisor join: %v", err)
-				return
-			}
-			for _, ch := range []<-chan realtime.Envelope{startedC, startedA} {
-				select {
-				case <-ch:
-				case <-time.After(15 * time.Second):
-					fail("session did not start")
-					return
-				}
-			}
-			ps[i] = p
-		}(i)
-	}
-	wg.Wait()
 
 	// Each pair alternates: the sender sends, the recipient's chat.unread
 	// frame is timed, and the recipient reads (so the next message raises the
@@ -197,18 +119,10 @@ func TestLoadChatUnreadDelivery(t *testing.T) {
 	wg.Wait()
 	elapsed := time.Since(started)
 
-	for _, p := range ps {
-		if p == nil {
-			continue
-		}
-		_, _ = p.client.Do(ctx, http.MethodPost, "/api/v1/chat/sessions/"+p.session+"/end", nil, nil)
-		_, _ = p.advisor.Do(ctx, http.MethodPatch, "/api/v1/psychic/availability", map[string]any{"availability": "offline"}, nil)
-		p.clientWS.close()
-		p.advisorWS.close()
-	}
+	closeChatPairs(ctx, ps)
 
 	sort.Slice(latencies, func(a, b int) bool { return latencies[a] < latencies[b] })
-	res := Result{Name: fmt.Sprintf("chat.unread delivery (%d sessions)", n), Rate: int(float64(sent.Load()) / max(elapsed.Seconds(), 1)),
+	res := Result{Name: fmt.Sprintf("chat.unread delivery (%d sessions)", connected), Rate: int(float64(sent.Load()) / max(elapsed.Seconds(), 1)),
 		Duration: elapsed, Sent: sent.Load(), OK: int64(len(latencies)), Errors: errs.Load(), Status: map[int]int64{}, ErrorSamples: samples,
 		SLO: SLO{P95: 250 * time.Millisecond, P99: 500 * time.Millisecond, MaxErrRate: 0.001}}
 	if len(latencies) > 0 {
@@ -217,5 +131,11 @@ func TestLoadChatUnreadDelivery(t *testing.T) {
 		res.Throughput = float64(len(latencies)) / elapsed.Seconds()
 	}
 	res.Check()
+	if setupErrors > 0 {
+		res.Violations = append(res.Violations, fmt.Sprintf("%d pairs failed to connect", setupErrors))
+	}
+	if missing := sent.Load() - res.OK; missing > 0 {
+		res.Violations = append(res.Violations, fmt.Sprintf("%d unread events did not reach the recipient", missing))
+	}
 	Report(t, cfg, "chat-unread-delivery", []Result{res})
 }

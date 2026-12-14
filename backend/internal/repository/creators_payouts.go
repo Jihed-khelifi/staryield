@@ -173,7 +173,7 @@ type CreatorPayoutRepository interface {
 	UpdateBooking(ctx context.Context, id uuid.UUID, fields map[string]any) error
 	BookingsOfCreator(ctx context.Context, creatorID uuid.UUID, limit int) ([]domain.CreatorBooking, error)
 	// BookedBetween lists the booked bookings of the advisors starting in [from, to).
-	BookedBetween(ctx context.Context, psychicIDs []uuid.UUID, from, to time.Time) ([]domain.CreatorBooking, error)
+	BookedBetween(ctx context.Context, creatorID uuid.UUID, psychicIDs []uuid.UUID, from, to time.Time) ([]domain.CreatorBooking, error)
 	// BookingOverlaps reports whether the advisor or the creator has a booked
 	// reading overlapping [start, end), after taking the advisor's booking lock.
 	BookingOverlaps(ctx context.Context, psychicID, creatorID uuid.UUID, start, end time.Time) (advisor, creator bool, err error)
@@ -717,12 +717,14 @@ func (r *GormCreatorRepository) BookingsOfCreator(ctx context.Context, creatorID
 }
 
 // BookedBetween implements CreatorPayoutRepository (creator_bookings_slot_key).
-func (r *GormCreatorRepository) BookedBetween(ctx context.Context, psychicIDs []uuid.UUID, from, to time.Time) ([]domain.CreatorBooking, error) {
+func (r *GormCreatorRepository) BookedBetween(ctx context.Context, creatorID uuid.UUID, psychicIDs []uuid.UUID, from, to time.Time) ([]domain.CreatorBooking, error) {
 	if len(psychicIDs) == 0 {
 		return nil, nil
 	}
 	var out []domain.CreatorBooking
-	err := r.conn(ctx).Where("psychic_id IN ? AND status = 'booked' AND starts_at >= ? AND starts_at < ?", psychicIDs, from, to).Find(&out).Error
+	err := r.conn(ctx).Select("creator_id", "psychic_id", "starts_at", "duration_minutes").
+		Where("(creator_id = ? OR psychic_id IN ?) AND status = 'booked' AND starts_at >= ? AND starts_at < ?", creatorID, psychicIDs, from, to).
+		Order("starts_at ASC").Find(&out).Error
 	return out, err
 }
 

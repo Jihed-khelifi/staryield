@@ -25,6 +25,8 @@ export type TopUpHold = {
 
 /** Who the top-up is for when it opens from a live chat (their rate shapes the estimate). */
 export type TopUpAdvisor = {
+  advisorSlug?: string;
+  advisorImage?: string;
   advisorName?: string;
   /** Credits per minute the client pays this advisor. */
   ratePerMinute?: number;

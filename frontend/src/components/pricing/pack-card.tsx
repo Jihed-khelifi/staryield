@@ -37,7 +37,7 @@ export function PackCard({ pack }: { pack: PricingPack }) {
       data-featured={pack.featured || undefined}
       className={cn(
         "paper-overlay flex h-full flex-col gap-3 rounded-md border bg-cream p-6 text-ink",
-        pack.featured ? "border-2 border-gold bg-sage" : "border-warm-gray",
+        pack.featured ? "border-2 border-gold bg-[color-mix(in_srgb,var(--sy-theme-surface),#fbd36b_16%)]" : "border-warm-gray",
       )}
     >
       {/* The paper overlay paints above the card, so content sits in its own stacking layer. */}
@@ -55,7 +55,7 @@ export function PackCard({ pack }: { pack: PricingPack }) {
           <span className={cn("text-sm", pack.featured ? "text-ink" : "text-ink/75")}>{text("{currency} · one time", { currency: pack.currency })}</span>
         </p>
         <p className="font-serif text-3xl leading-snug">{text("{n} credits", { n: formatCredits(pack.credits, locale) })}</p>
-        {rate && <p className={cn("min-h-[3em] font-serif text-base leading-snug", pack.featured ? "text-ink" : "text-[#414536]")}>{packMinutesLine(pack.credits, rate, text, locale)}</p>}
+        {rate && <p className={cn("min-h-[3em] font-serif text-base leading-snug", pack.featured ? "text-ink" : "text-theme-text-muted")}>{packMinutesLine(pack.credits, rate, text, locale)}</p>}
         {pack.tagline && <p className={cn("font-serif text-lg leading-snug", pack.featured ? "text-ink" : "text-ink/80")}>{pack.tagline}</p>}
         <div className="mt-auto flex flex-col gap-3 pt-3">
           <CtaLink href={links.pack} className="w-full" aria-label={`${label} — ${pack.name}`} data-testid="pack-cta">

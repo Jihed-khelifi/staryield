@@ -287,6 +287,8 @@ func NewRouter(d Deps) *echo.Echo {
 	// also caches the answer per isolate); the reply comes from memory.
 	siteRL := mw.RateLimit(limiter, rule("site", config.Rule{Rate: 3000, Period: time.Minute, Burst: 600}, scale), mw.ByIP, true)
 	v1.GET("/site/config", h.SiteConfig, siteRL)
+	v1.GET("/articles", h.PublishedArticles, siteRL)
+	v1.GET("/articles/:slug", h.PublishedArticle, siteRL)
 	// revisions 5.0: pricing catalog (§24.1), public, cacheable, same bucket as the site configuration.
 	v1.GET("/pricing", h.Pricing, siteRL)
 	// --- end site settings ---
@@ -597,6 +599,7 @@ func NewRouter(d Deps) *echo.Echo {
 	ad.POST("/users/:id/age-review", h.AdminAgeReview, stepUp, adminRL) // revisions 5.0: 18+ age gate (§24.6)
 	// growth: e-mail verification (resend the link; audited)
 	ad.POST("/users/:id/email-verification", h.AdminResendEmailVerification, adminRL)
+	ad.GET("/psychics/options", h.AdminAdvisorOptions)
 	ad.GET("/psychics", h.AdminPsychics)
 	ad.POST("/psychics", h.AdminCreatePsychic, adminRL)
 	ad.GET("/psychics/:id", h.AdminPsychic)
@@ -663,6 +666,7 @@ func NewRouter(d Deps) *echo.Echo {
 	ad.GET("/reports/daily", h.AdminDaily)
 	ad.GET("/analytics/timeseries", h.AdminTimeseries)
 	ad.GET("/analytics/funnel", h.AdminFunnel)
+	ad.GET("/analytics/quiz", h.AdminQuiz)
 	ad.GET("/analytics/top", h.AdminTopEvents)
 	ad.GET("/analytics/events", h.AdminEvents)
 	// revisions 3.0: calculator analytics
@@ -689,6 +693,12 @@ func NewRouter(d Deps) *echo.Echo {
 
 	// revisions 3.0: site settings. Reads are open to every admin; each write
 	// needs a fresh TOTP step-up and is audited by the service.
+	ad.GET("/site/article-index/:group", h.AdminArticleIndex)
+	ad.GET("/site/articles", h.AdminArticles)
+	ad.GET("/site/articles/:id", h.AdminArticle)
+	ad.POST("/site/articles", h.AdminSaveArticle, stepUp, adminRL)
+	ad.PUT("/site/articles/:id", h.AdminSaveArticle, stepUp, adminRL)
+	ad.DELETE("/site/articles/:id", h.AdminDeleteArticle, stepUp, adminRL)
 	ad.GET("/site/banners", h.AdminSiteBanners)
 	ad.POST("/site/banners", h.AdminCreateSiteBanner, stepUp, adminRL)
 	ad.PUT("/site/banners/order", h.AdminReorderSiteBanners, stepUp, adminRL)

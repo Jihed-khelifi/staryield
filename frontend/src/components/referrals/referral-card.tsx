@@ -13,7 +13,7 @@ import { ReferralLinkField } from "@/components/referrals/referral-link-field";
 import { progressLine, rewardSentence } from "@/components/referrals/referral-copy";
 
 const card =
-  "rounded-[12px] border border-[rgb(170_142_98/0.35)] bg-[rgb(251_246_233/0.35)] p-[18px] shadow-[0_10px_28px_rgb(23_21_15/0.09)] md:rounded-[4px] md:p-5 md:shadow-none";
+  "sy-card";
 
 /**
  * The account overview's compact invite card: the reward, the link with
@@ -32,7 +32,7 @@ export function ReferralCard() {
     if (!announced) return null;
     return (
       <section className={card} aria-labelledby="referral-card-title" data-testid="referral-card">
-        <h2 id="referral-card-title" className="text-xl font-semibold text-[#17150f]">
+        <h2 id="referral-card-title" className="text-xl font-semibold text-theme-text">
           {text("Invite friends, get free minutes")}
         </h2>
         {error ? (
@@ -53,20 +53,20 @@ export function ReferralCard() {
   return (
     <section className={card} aria-labelledby="referral-card-title" data-testid="referral-card">
       <div className="flex items-start gap-3">
-        <Gift aria-hidden className="mt-0.5 size-6 shrink-0 text-[#8a6a1f]" strokeWidth={1.6} />
+        <Gift aria-hidden className="mt-0.5 size-6 shrink-0 text-theme-accent-strong" strokeWidth={1.6} />
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="referral-card-title" className="text-xl font-semibold text-[#17150f]">
+          <h2 id="referral-card-title" className="text-xl font-semibold text-theme-text">
             {text("Invite friends, get free minutes")}
           </h2>
-          <p className="text-[13px] leading-[1.5] text-[var(--muted-ink)] md:text-sm">{rewardSentence(data.program, locale, text)}</p>
+          <p className="text-[13px] leading-[1.5] text-[var(--sy-theme-text-muted)] md:text-sm">{rewardSentence(data.program, locale, text)}</p>
         </div>
       </div>
       <ReferralLinkField className="mt-4" />
       <div className="mt-3 flex flex-col gap-1 text-[13px] md:flex-row md:items-center md:justify-between md:gap-4">
-        <p className="text-[#17150f]" data-testid="referral-progress">
+        <p className="text-theme-text" data-testid="referral-progress">
           {progressLine(data.stats, locale, text)}
         </p>
-        <Link href={`/${locale}/profile/invite`} className="shrink-0 font-medium text-[#74571a] underline underline-offset-2">
+        <Link href={`/${locale}/profile/invite`} className="shrink-0 font-medium text-theme-accent-strong underline underline-offset-2">
           {text("How it works")}
         </Link>
       </div>

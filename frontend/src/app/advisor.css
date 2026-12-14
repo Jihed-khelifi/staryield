@@ -1,26 +1,3 @@
-/* ---------------------------------------------------------------------------
-   Advisor (psychic) surfaces, revisions 2.0:
-     header actions + avatar menu ..... Figma 1174:2963, 1174:2294 header
-     stats overview ................... Figma 1174:2294
-     chat client panel ................ Figma 1172:1191, 1172:1613, 1174:1858
-     notes from other psychics ........ Figma 1174:2449
-   Brand palette only. Where a Figma text colour would fail WCAG AA on its
-   background (gold #AA9063 labels, white on sage), a darker shade of the
-   same hue is used instead.
-   --------------------------------------------------------------------------- */
-:root {
-  --advisor-line: #aa9063;
-  /* #AA9063 darkened to 4.8:1 on cream for 14px labels. */
-  --advisor-gold-text: #6b5630;
-  --panel-bg: #d3cbb9;
-  --panel-card: #e0d5c3;
-  --panel-text: #1a1a1a;
-  /* #555 on the cream cards (5.1:1). */
-  --panel-muted: #555555;
-  /* rgba(0,0,0,.55) in the design; .62 keeps 4.5:1 on the panel background. */
-  --panel-secondary: rgb(0 0 0 / 0.62);
-}
-
 /* Header: availability, avatar menu ------------------------------------------ */
 .availability-trigger {
   display: inline-flex;
@@ -30,10 +7,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 8px;
   padding: 0 10px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   white-space: nowrap;
 }
 .availability-trigger:hover,
@@ -41,7 +18,7 @@
   background: rgb(170 144 99 / 0.14);
 }
 .availability-trigger:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 2px;
 }
 .availability-trigger[aria-busy="true"] {
@@ -54,10 +31,10 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 12px;
-  background-color: var(--cream-light);
-  color: var(--ink);
+  background-color: var(--sy-theme-surface);
+  color: var(--sy-theme-text);
   box-shadow: 0 12px 32px rgb(21 16 11 / 0.22);
 }
 .advisor-menu::before,
@@ -72,9 +49,9 @@
   pointer-events: none;
 }
 .advisor-menu-header {
-  background: var(--sage);
+  background: var(--sy-theme-text-faint);
   padding: 14px 20px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 400;
@@ -90,7 +67,7 @@
   gap: 12px;
   border-radius: 0;
   padding: 16px 20px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   font-size: 14px;
   cursor: pointer;
 }
@@ -99,14 +76,14 @@
 }
 .advisor-menu-item + .advisor-menu-item,
 .advisor-menu-note + [role="group"] > .advisor-menu-item:first-child {
-  border-top: 1px solid var(--advisor-line);
+  border-top: 1px solid var(--sy-theme-border);
 }
 .advisor-menu-item:focus,
 .advisor-menu-item:focus *,
 .advisor-menu-item[data-highlighted],
 .advisor-menu-item[data-highlighted] * {
   background-color: transparent;
-  color: var(--ink);
+  color: var(--sy-theme-text);
 }
 .advisor-menu-item:focus,
 .advisor-menu-item[data-highlighted] {
@@ -148,7 +125,7 @@
   gap: 16px;
 }
 .advisor-title {
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
   font-family: var(--font-display);
   font-size: 32px;
   font-weight: 400;
@@ -166,7 +143,7 @@
   isolation: isolate;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 12px;
   background: rgb(244 240 234 / 0.4);
   padding: 20px;
@@ -187,7 +164,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 6px;
-  color: var(--advisor-gold-text);
+  color: var(--sy-theme-accent-strong);
   font-family: var(--font-display);
   font-size: 14px;
   line-height: 1.25;
@@ -195,7 +172,7 @@
 }
 .kpi-value {
   margin: 14px 0 0;
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
   font-family: var(--font-serif);
   font-size: 32px;
   font-weight: 600;
@@ -203,7 +180,7 @@
   overflow-wrap: anywhere;
 }
 .kpi-value[data-empty] {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 16px;
   font-weight: 400;
 }
@@ -215,7 +192,7 @@
   align-items: center;
   gap: 4px;
   margin-top: 8px;
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 12px;
   line-height: 1.35;
 }
@@ -228,23 +205,23 @@
   justify-content: center;
   margin: -4px -6px 0 0;
   border-radius: 999px;
-  color: var(--advisor-gold-text);
+  color: var(--sy-theme-accent-strong);
 }
 .kpi-tip:hover,
 .kpi-tip[data-state="open"] {
   background: rgb(170 144 99 / 0.16);
 }
 .kpi-tip:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 1px;
 }
 .kpi-tip-content {
   z-index: 70;
   max-width: 260px;
   border-radius: 8px;
-  background: var(--ink);
+  background: var(--sy-theme-text);
   padding: 8px 12px;
-  color: var(--cream-light);
+  color: var(--sy-theme-surface);
   font-size: 12px;
   line-height: 1.45;
   box-shadow: 0 8px 24px rgb(21 16 11 / 0.25);
@@ -254,14 +231,14 @@
   isolation: isolate;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 12px;
   background: rgb(244 240 234 / 0.3);
   padding: 24px;
 }
 .overview-card-title {
   margin-bottom: 20px;
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 400;
@@ -269,9 +246,9 @@
 }
 .overview-review {
   border-radius: 8px;
-  background: var(--panel-card);
+  background: var(--sy-theme-surface);
   padding: 12px;
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
 }
 .overview-review-rating {
   display: inline-flex;
@@ -280,7 +257,7 @@
   font-size: 13px;
 }
 .overview-review-rating svg {
-  color: var(--amber);
+  color: var(--sy-color-amber);
 }
 @media (max-width: 1279px) {
   .kpi-grid {
@@ -315,7 +292,7 @@
   flex-direction: column;
   gap: 22px;
   padding: 40px 16px 24px;
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
 }
 .client-panel[data-variant="tabs"] {
   padding-top: 24px;
@@ -337,12 +314,12 @@
 }
 .client-identity-place {
   margin-top: 8px;
-  color: var(--panel-secondary);
+  color: var(--sy-theme-text-muted);
   font-size: 13px;
 }
 .client-identity-meta {
   margin-top: 4px;
-  color: var(--panel-secondary);
+  color: var(--sy-theme-text-muted);
   font-size: 12px;
 }
 .panel-section {
@@ -355,7 +332,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
   font-family: var(--font-display);
   font-size: 9px;
   font-weight: 400;
@@ -398,24 +375,24 @@
   display: block;
   margin-top: 6px;
   border-radius: 4px;
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 10px;
   line-height: 1.6;
   text-align: right;
 }
 .panel-expand:hover {
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
   text-decoration: underline;
 }
 .panel-expand:focus-visible,
 .note-action:focus-visible,
 .panel-icon-button:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--sy-color-amber);
   outline-offset: 2px;
 }
 .panel-card {
   border-radius: 8px;
-  background: var(--panel-card);
+  background: var(--sy-theme-surface);
   padding: 12px;
 }
 .panel-card[aria-busy="true"] {
@@ -428,11 +405,11 @@
   overflow-wrap: anywhere;
 }
 .panel-card-meta {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 10px;
 }
 .panel-muted {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -445,20 +422,20 @@
   justify-content: center;
   margin: -4px -6px 0 0;
   border-radius: 999px;
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
 }
 .panel-icon-button:hover {
   background: rgb(26 26 26 / 0.08);
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
 }
 .note-shared-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid var(--advisor-line);
+  border: 1px solid var(--sy-theme-border);
   border-radius: 999px;
   padding: 0 6px;
-  color: var(--advisor-gold-text);
+  color: var(--sy-theme-accent-strong);
   font-size: 10px;
   line-height: 16px;
 }
@@ -471,13 +448,13 @@
 .note-action {
   min-height: 24px;
   border-radius: 4px;
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
   font-size: 11px;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .note-action:hover {
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
 }
 .note-composer {
   display: grid;
@@ -490,18 +467,18 @@
   resize: vertical;
   border: 1px solid transparent;
   border-radius: 8px;
-  background: var(--panel-card);
+  background: var(--sy-theme-surface);
   padding: 10px 12px;
-  color: var(--panel-text);
+  color: var(--sy-theme-text);
   font-family: var(--font-serif);
   font-size: 12px;
   line-height: 1.45;
 }
 .note-input::placeholder {
-  color: var(--panel-muted);
+  color: var(--sy-theme-text-muted);
 }
 .note-input:focus-visible {
-  border-color: var(--amber);
+  border-color: var(--sy-color-amber);
   outline: 2px solid rgb(194 154 61 / 0.35);
 }
 .note-input[aria-invalid="true"] {
@@ -521,13 +498,13 @@
 .advisor-dialog {
   isolation: isolate;
   overflow: hidden auto;
-  border-color: var(--advisor-line);
-  background-color: var(--cream-light);
+  border-color: var(--sy-theme-border);
+  background-color: var(--sy-theme-surface);
 }
 .advisor-dialog-title {
-  background: var(--sage);
+  background: var(--sy-theme-text-faint);
   padding: 16px 56px 16px 24px;
-  color: var(--ink);
+  color: var(--sy-theme-text);
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 400;
@@ -536,7 +513,7 @@
   text-transform: uppercase;
 }
 .other-notes > li + li {
-  border-top: 1px solid var(--advisor-line);
+  border-top: 1px solid var(--sy-theme-border);
 }
 .other-note {
   display: flex;
@@ -545,7 +522,7 @@
   padding: 24px 28px;
 }
 .other-note-author {
-  color: var(--panel-secondary);
+  color: var(--sy-theme-text-muted);
   font-size: 14px;
   font-weight: 200;
 }
@@ -555,20 +532,20 @@
   background:
     linear-gradient(rgb(224 213 195 / 0.6), rgb(224 213 195 / 0.6)),
     url("https://assets.staryield.net/assets/figma/fb9ee.jpg") center / cover,
-    var(--cream);
+    var(--sy-theme-bg);
   background-blend-mode: normal, overlay, normal;
 }
 
 /* The name on the account, under a nickname (§23.4). */
 .client-identity-account {
   margin-top: 2px;
-  color: var(--panel-secondary);
+  color: var(--sy-theme-text-muted);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
 
 /* A placement slot whose sign is unknown (no birth time): kept in place so the rows never shift (§23.5). */
 .placement-unknown {
-  color: var(--panel-secondary);
+  color: var(--sy-theme-text-muted);
   font-style: italic;
 }

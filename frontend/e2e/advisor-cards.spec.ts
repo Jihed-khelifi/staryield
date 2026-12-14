@@ -50,7 +50,7 @@ async function scaleText(page: Page, selector: string, factor: number) {
 /**
  * Layout findings of every advisor card (`article.advisor-card`): the card's
  * parts lie inside the card, nothing overflows horizontally, the image column
- * is kept (phones) and the headline is clamped to two lines.
+ * is kept (phones) and the headline is clamped to three lines.
  */
 async function auditAdvisorCards(page: Page, opts: { phone: boolean }): Promise<string[]> {
   return page.evaluate(({ phone }) => {
@@ -67,7 +67,7 @@ async function auditAdvisorCards(page: Page, opts: { phone: boolean }): Promise<
       if (box.right > window.innerWidth + 0.5) out.push(`${name}: card runs off the screen (${box.right} > ${window.innerWidth})`);
       const image = card.querySelector<HTMLElement>("img.advisor-card-image");
       if (!image) out.push(`${name}: no image`);
-      else if (phone && image.getBoundingClientRect().width < box.width * 0.3) out.push(`${name}: image column lost (${image.getBoundingClientRect().width} of ${box.width})`);
+      else if (phone && image.getBoundingClientRect().width < box.width * 0.98) out.push(`${name}: image column lost (${image.getBoundingClientRect().width} of ${box.width})`);
       const parts: [string, string][] = [
         ["h2", "name"],
         [".status-pill", "status pill"],
@@ -75,6 +75,7 @@ async function auditAdvisorCards(page: Page, opts: { phone: boolean }): Promise<
         [".advisor-card-meta", "rating and price"],
         [".advisor-card-headline", "headline"],
         [".advisor-profile-link", "profile link"],
+        [".advisor-card-book", "booking action"],
         ['[data-testid="free-chat-badge"]', "free badge"],
       ];
       for (const [selector, label] of parts) {
@@ -93,7 +94,7 @@ async function auditAdvisorCards(page: Page, opts: { phone: boolean }): Promise<
       const headline = card.querySelector<HTMLElement>(".advisor-card-headline");
       if (headline) {
         const lines = Math.round(headline.getBoundingClientRect().height / parseFloat(getComputedStyle(headline).lineHeight));
-        if (lines > 2) out.push(`${name}: headline takes ${lines} lines`);
+        if (lines > 3) out.push(`${name}: headline takes ${lines} lines`);
       }
       for (const el of card.querySelectorAll<HTMLElement>("*")) {
         if (el.closest("svg")) continue;
@@ -182,12 +183,12 @@ test.describe("advisor cards: layout (§26.2)", () => {
         skills: px(".advisor-skills", "fontSize"),
         headline: px(".advisor-card-headline", "fontSize"),
         imageShare: image.width / box.width,
-        pillBesideName: Math.abs(pill.top + pill.height / 2 - (name.top + name.height / 2)) < 12,
+        pillInsidePortrait: pill.top > image.top && pill.bottom < image.bottom && image.bottom <= name.top,
       };
     });
-    expect(sizes).toMatchObject({ name: "23px", pill: "10px", pillCase: "uppercase", skills: "10px", headline: "11px", pillBesideName: true });
-    expect(sizes.imageShare).toBeGreaterThan(0.3);
-    expect(sizes.imageShare).toBeLessThan(0.36);
+    expect(sizes).toMatchObject({ name: "23px", pill: "12px", pillCase: "lowercase", skills: "13px", headline: "15px", pillInsidePortrait: true });
+    expect(sizes.imageShare).toBeGreaterThan(0.98);
+    expect(sizes.imageShare).toBeLessThanOrEqual(1);
   });
 
   for (const width of [768, 1024, 1440]) {

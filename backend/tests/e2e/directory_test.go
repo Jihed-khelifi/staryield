@@ -117,7 +117,7 @@ func TestDirectoryBrowse(t *testing.T) {
 		t.Errorf("Cache-Control = %q", cc)
 	}
 
-	for _, q := range []string{"page=-1", "page=abc", "page=10001", "page_size=49", "page_size=-2", "status=sleeping",
+	for _, q := range []string{"page=-1", "page=abc", "page=10001", "page_size=49", "page_size=-2", "status=sleeping", "sort=unknown",
 		"q=" + strings.Repeat("a", 61), "skill=" + strings.Repeat("b", 41)} {
 		r := visitor.call(http.MethodGet, "/api/v1/psychics?"+q, nil)
 		if r.status != http.StatusUnprocessableEntity || r.errCode(t) != "validation_failed" {

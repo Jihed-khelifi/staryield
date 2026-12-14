@@ -221,6 +221,35 @@ func (p *RedisPresence) InSession(ctx context.Context, sessionID, userID uuid.UU
 	return n > 0, err
 }
 
+// SessionMember identifies one side of a reading during presence sweeps.
+type SessionMember struct{ SessionID, UserID uuid.UUID }
+type SessionPresenceReader interface {
+	SessionsPresent(context.Context, []SessionMember) (map[SessionMember]bool, error)
+}
+
+// SessionsPresent reads both participants at the same expiry cutoff. Use
+// bounded pipelines so other Redis clients can run between chunks.
+func (p *RedisPresence) SessionsPresent(ctx context.Context, members []SessionMember) (map[SessionMember]bool, error) {
+	result := make(map[SessionMember]bool, len(members))
+	cutoff := strconv.FormatInt(p.now().UnixMilli(), 10)
+	for len(members) > 0 {
+		n := min(128, len(members))
+		pipe := p.client.Pipeline()
+		cmds := make([]*redis.IntCmd, n)
+		for i, m := range members[:n] {
+			cmds[i] = pipe.ZCount(ctx, p.sessionKey(m.SessionID, m.UserID), cutoff, "+inf")
+		}
+		if _, err := pipe.Exec(ctx); err != nil {
+			return nil, err
+		}
+		for i, m := range members[:n] {
+			result[m] = cmds[i].Val() > 0
+		}
+		members = members[n:]
+	}
+	return result, nil
+}
+
 // Online implements Presence.
 func (p *RedisPresence) Online(ctx context.Context, userIDs []uuid.UUID) (map[uuid.UUID]bool, error) {
 	out := make(map[uuid.UUID]bool, len(userIDs))

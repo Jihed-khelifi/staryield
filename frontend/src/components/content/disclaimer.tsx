@@ -13,6 +13,14 @@ export default function ScreenDesktopLegalDisclaimer() {
      messages (growth release). Each clause has a stable anchor, e.g.
      /en/disclaimer#zodiac-compatibility; keep the ids when the copy changes. */
   const freeToolClauses = [
+    { id: "reader-quiz", label: text("Reader matching quiz."), body: text("Your free preview combines astrology and numerology with prompts for reflection. Matches depend on reader availability and listed skills. Neither the preview nor a match guarantees an outcome or replaces professional advice.") },
+    {
+      id: "tarot-reading",
+      label: text("Free tarot reading."),
+      body: text(
+        "Your browser shuffles 78 cards at random. Your question stays on this page. A reading cannot predict what will happen. No credits are spent.",
+      ),
+    },
     {
       id: "natal-chart",
       label: text("Natal chart."),
@@ -37,9 +45,9 @@ export default function ScreenDesktopLegalDisclaimer() {
     {
       id: "zodiac-compatibility",
       label: text("Zodiac compatibility."),
-      body: text(
+      body: `${text(
         "Our zodiac compatibility pages and calculator compare two sun signs only. The love, friendship and work scores they show are produced by a fixed rule from the angle between the two signs, their elements, their modalities and their ruling planets, so the same two signs always get the same scores. They are a traditional-astrology heuristic, not a measurement: they are not based on data about real couples, and they cannot tell whether a romantic relationship, a friendship or a working relationship will work. They are not relationship advice, and decisions about your relationships are yours alone.",
-      ),
+      )} ${text("In My Space, we compare the sun sign from your horoscope with the sign you select.")}`,
     },
     {
       id: "sharing-results-and-invitations",
@@ -119,7 +127,7 @@ export default function ScreenDesktopLegalDisclaimer() {
           </p>
         </div>
         <h1
-          className="[word-break:break-word] font-display leading-[1.2] not-italic relative shrink-0 text-[#1a1612] text-[48px] text-center whitespace-nowrap"
+          className="[word-break:break-word] font-display leading-[1.2] not-italic relative shrink-0 text-theme-text text-[48px] text-center whitespace-nowrap"
           data-node-id="796:2321"
         >
           {text("Full Disclaimer ")}
@@ -139,12 +147,12 @@ export default function ScreenDesktopLegalDisclaimer() {
         </div>
       </section>
       <div
-        className="bg-[#e0d5c3] content-stretch flex flex-col items-center pb-[100px] pt-[20px] px-[120px] relative shrink-0 w-full"
+        className="bg-theme-bg content-stretch flex flex-col items-center pb-[100px] pt-[20px] px-[120px] relative shrink-0 w-full"
         data-node-id="796:2323"
         data-name="Container / Legal Content Container"
       >
         <div
-          className="border border-[#aa9063] border-solid content-stretch drop-shadow-[0px_12px_16px_rgba(0,0,0,0.04)] flex flex-col gap-[28px] min-h-[1440px] items-start pb-[48px] pt-[81px] px-[48px] relative rounded-[12px] shrink-0 w-[1000px]"
+          className="border border-theme-accent border-solid content-stretch drop-shadow-[0px_12px_16px_rgba(0,0,0,0.04)] flex flex-col gap-[28px] min-h-[1440px] items-start pb-[48px] pt-[81px] px-[48px] relative rounded-[12px] shrink-0 w-[1000px]"
           data-node-id="796:2324"
           data-name="Media / Legal Content Container"
         >
@@ -152,7 +160,7 @@ export default function ScreenDesktopLegalDisclaimer() {
             aria-hidden
             className="absolute inset-0 pointer-events-none rounded-[12px]"
           >
-            <div className="absolute bg-[var(--cream)] inset-0 rounded-[12px]" />
+            <div className="absolute bg-[var(--sy-theme-bg)] inset-0 rounded-[12px]" />
             <img
               alt=""
               className="absolute max-w-none mix-blend-overlay object-cover rounded-[12px] size-full"
@@ -160,7 +168,7 @@ export default function ScreenDesktopLegalDisclaimer() {
             />
           </div>
           <p
-            className="[word-break:break-word] font-serif font-semibold leading-[1.6] relative shrink-0 text-[#1a1612] text-[18px] w-full"
+            className="[word-break:break-word] font-serif font-semibold leading-[1.6] relative shrink-0 text-theme-text text-[18px] w-full"
             data-node-id="796:2325"
           >
             {text(
@@ -181,7 +189,7 @@ export default function ScreenDesktopLegalDisclaimer() {
             </div>
           </div>
           <p
-            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-[#2d241e] text-[17px] w-full"
+            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-theme-text text-[17px] w-full"
             data-node-id="796:2327"
           >
             {text(
@@ -189,7 +197,7 @@ export default function ScreenDesktopLegalDisclaimer() {
             )}
           </p>
           <p
-            className="[word-break:break-word] font-serif font-light leading-[0] relative shrink-0 text-[#2d241e] text-[17px] w-full"
+            className="[word-break:break-word] font-serif font-light leading-[0] relative shrink-0 text-theme-text text-[17px] w-full"
             data-node-id="796:2328"
           >
             <span className="leading-[1.6]">
@@ -213,7 +221,7 @@ export default function ScreenDesktopLegalDisclaimer() {
             </span>
           </p>
           <p
-            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-[#2d241e] text-[17px] w-full"
+            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-theme-text text-[17px] w-full"
             data-node-id="796:2329"
           >
             {text(
@@ -221,7 +229,7 @@ export default function ScreenDesktopLegalDisclaimer() {
             )}
           </p>
           <p
-            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-[#2d241e] text-[17px] w-full"
+            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-theme-text text-[17px] w-full"
             data-node-id="796:2330"
           >
             {text(
@@ -229,7 +237,7 @@ export default function ScreenDesktopLegalDisclaimer() {
             )}
           </p>
           <p
-            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-[#2d241e] text-[17px] w-full"
+            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-theme-text text-[17px] w-full"
             data-node-id="796:2331"
           >
             {text(
@@ -237,7 +245,7 @@ export default function ScreenDesktopLegalDisclaimer() {
             )}
           </p>
           <p
-            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-[#2d241e] text-[17px] w-full"
+            className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-theme-text text-[17px] w-full"
             data-node-id="796:2332"
           >
             {text(
@@ -264,11 +272,11 @@ export default function ScreenDesktopLegalDisclaimer() {
           >
             <h2
               id="free-tools-shared-results-and-messages-title"
-              className="[word-break:break-word] font-serif font-semibold leading-[1.6] relative shrink-0 text-[#1a1612] text-[18px] w-full"
+              className="[word-break:break-word] font-serif font-semibold leading-[1.6] relative shrink-0 text-theme-text text-[18px] w-full"
             >
               {text("Free Calculators, Guides, Shared Results and Messages")}
             </h2>
-            <p className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-[#2d241e] text-[17px] w-full">
+            <p className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-theme-text text-[17px] w-full">
               {text(
                 "This section applies to our free natal chart, life path number, zodiac sign, tarot birth card and zodiac compatibility calculators, to our guide pages about life path numbers, tarot birth cards and zodiac sign pairings, to the result images you can save and share, and to the informational messages we send you. The rest of this Disclaimer applies to them as well. ",
               )}
@@ -285,7 +293,7 @@ export default function ScreenDesktopLegalDisclaimer() {
               <p
                 key={clause.id}
                 id={clause.id}
-                className="[word-break:break-word] font-serif font-light leading-[1.6] relative scroll-mt-28 shrink-0 text-[#2d241e] text-[17px] w-full"
+                className="[word-break:break-word] font-serif font-light leading-[1.6] relative scroll-mt-28 shrink-0 text-theme-text text-[17px] w-full"
               >
                 <span className="font-serif font-medium">{clause.label}</span>{" "}
                 {clause.body}
@@ -300,11 +308,11 @@ export default function ScreenDesktopLegalDisclaimer() {
           >
             <h2
               id="creators-partners-and-affiliate-disclosure-title"
-              className="[word-break:break-word] font-serif font-semibold leading-[1.6] relative shrink-0 text-[#1a1612] text-[18px] w-full"
+              className="[word-break:break-word] font-serif font-semibold leading-[1.6] relative shrink-0 text-theme-text text-[18px] w-full"
             >
               {text("Creators, Partners and Affiliate Disclosure")}
             </h2>
-            <p className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-[#2d241e] text-[17px] w-full">
+            <p className="[word-break:break-word] font-serif font-light leading-[1.6] relative shrink-0 text-theme-text text-[17px] w-full">
               {text(
                 "This section applies to independent creators, such as people who publish on social media, who promote Staryield with a personal link or code, and to what they say and post.",
               )}
@@ -313,7 +321,7 @@ export default function ScreenDesktopLegalDisclaimer() {
               <p
                 key={clause.id}
                 id={clause.id}
-                className="[word-break:break-word] font-serif font-light leading-[1.6] relative scroll-mt-28 shrink-0 text-[#2d241e] text-[17px] w-full"
+                className="[word-break:break-word] font-serif font-light leading-[1.6] relative scroll-mt-28 shrink-0 text-theme-text text-[17px] w-full"
               >
                 <span className="font-serif font-medium">{clause.label}</span>{" "}
                 {clause.body}

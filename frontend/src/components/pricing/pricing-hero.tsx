@@ -20,7 +20,7 @@ export function PricingHero() {
   ];
 
   return (
-    <section aria-labelledby="pricing-title" className="flex w-full flex-col items-center gap-6 px-6 py-12 text-center min-[768px]:px-12 min-[768px]:py-16 min-[1200px]:px-24">
+    <section aria-labelledby="pricing-title" className="flex w-full flex-col items-start gap-6 px-6 py-12 min-[768px]:items-center min-[768px]:text-center min-[768px]:px-12 min-[768px]:py-16 min-[1200px]:px-24">
       <p className="font-serif text-xs tracking-[1px] text-ink/80 uppercase">
         <span aria-hidden>✦ </span>
         {text("SIMPLE, TRANSPARENT PRICING")}
@@ -40,9 +40,9 @@ export function PricingHero() {
         </CtaLink>
         {trial && !signedIn && <p className="font-serif text-sm text-ink/75">{text("No card required for your free trial.")}</p>}
       </div>
-      <ul className="flex w-full flex-wrap justify-center gap-x-4 gap-y-2" aria-label={text("Our commitments")}>
+      <ul className="flex w-full flex-wrap min-[768px]:justify-center gap-x-4 gap-y-2" aria-label={text("Our commitments")}>
         {chips.map((chip) => (
-          <li key={chip} className="rounded-md bg-warm-gray px-3 py-2 font-serif text-sm leading-normal text-[#2f3226]">
+          <li key={chip} className="rounded-md border border-theme-border px-3 py-2 font-serif text-sm leading-normal text-ink">
             <span aria-hidden>✓ </span>
             {chip}
           </li>

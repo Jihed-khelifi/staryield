@@ -211,7 +211,7 @@ function RequestRow({ row }: { row: CustomerTicketRow }) {
     <li data-testid="request-row" data-kind={report ? "chat_report" : "contact"}>
       <Link
         href={`/${locale}/support/requests/${row.reference}`}
-        className="grid gap-2 rounded-xl border border-gold/50 bg-white p-4 transition-colors hover:border-gold hover:bg-cream-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="grid gap-2 rounded-xl border border-gold/50 bg-theme-surface p-4 transition-colors hover:border-gold hover:bg-cream-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <span className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-display text-sm tracking-wider">{row.reference}</span>

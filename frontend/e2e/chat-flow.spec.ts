@@ -35,7 +35,10 @@ test.describe.serial("live chat between a client and an advisor", () => {
   test("the advisor goes online and opens the chatroom", async () => {
     await psychic.goto("/en/profile");
     await setAvailability(psychic, "online");
-    await psychic.getByRole("link", { name: "Chatroom", exact: true }).first().click();
+    const chats = psychic.getByTestId("chat-shortcut").filter({ visible: true }).first();
+    await expect(chats).toHaveText(/^Chats(?:\d+\+?)?$/);
+    await expect(chats).toHaveAccessibleName(/^Chat(?:, (?:\d+|99\+) unread messages?)?$/);
+    await chats.click();
     await psychic.waitForURL(/\/en\/chatroom/);
   });
 

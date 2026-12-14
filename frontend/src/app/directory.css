@@ -1,0 +1,239 @@
+/* December 1564:53111 / 1564:55103. One grid for directory pages and loading cards. */
+.psychics-browse {
+  --gutter: max(20px, calc((100% - 1200px) / 2));
+  padding-bottom: 40px;
+  overflow-wrap: anywhere;
+}
+.psychics-browse > :where(div, p, ol) { padding-inline: var(--gutter); }
+.directory-intro {
+  padding: 26px 20px 20px;
+  max-width: 700px;
+  margin-inline: auto;
+  text-align: center;
+}
+.directory-intro h1 {
+  font: 400 clamp(30px, 8vw, 48px)/1.16 var(--font-serif);
+  margin: 10px auto;
+  text-wrap: balance;
+}
+.directory-intro em { color: var(--sy-theme-accent-strong); }
+.directory-intro h1 + p {
+  font-size: clamp(15px, 1.45vw, 18px);
+  color: var(--sy-theme-text-muted);
+  font-weight: 300;
+}
+.directory-intro ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 1.3em;
+  margin-top: 14px;
+  font-size: clamp(12px, 1.1vw, 15px);
+  font-weight: 500;
+}
+.directory-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--sy-theme-accent);
+}
+.directory-skills {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.directory-skills button, .directory-filters select, .directory-choice {
+  border: 1px solid var(--sy-theme-accent);
+  border-radius: 100px;
+  padding: 6px 13px;
+  min-height: 36px;
+  color: var(--sy-theme-text);
+  white-space: nowrap;
+}
+.directory-skills button[aria-pressed="true"] {
+  background: var(--sy-theme-text);
+  color: var(--sy-theme-surface);
+}
+.directory-filters label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+.directory-filters input {
+  appearance: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 99px;
+  padding: 2px;
+  background: var(--sy-theme-text-muted);
+}
+.directory-filters input::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.directory-filters input:checked { background: var(--sy-color-amber); }
+.directory-filters input:checked::after { transform: translateX(18px); }
+.directory-filters select { border-radius: 6px; margin-left: auto; max-width: 100%; }
+.directory-choice { width: 100%; border-radius: 6px; margin-top: 8px; min-height: 48px; font-size: 16px; }
+.directory-count { margin-block: 16px; font-size: 14px; font-style: italic; color: var(--sy-theme-text-muted); }
+.advisor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+}
+.advisor-card, .directory-match {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sy-theme-accent);
+  background: var(--sy-theme-surface);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: 0 6px 22px #211f1a12;
+}
+.advisor-portrait { position: relative; }
+.advisor-card-image { width: 100%; aspect-ratio: 350 / 230; object-fit: cover; object-position: 50% 28%; }
+.advisor-portrait .status-pill {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  display: flex;
+  flex-shrink: 0;
+  gap: 7px;
+  align-items: center;
+  background: var(--sy-theme-surface);
+  border: none;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.advisor-status-dot.status-dot.online { background: var(--sy-theme-online); box-shadow: none; }
+.advisor-card-copy { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 14px 16px; }
+.advisor-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 13px; }
+.advisor-card-head h2 { font: 400 23px/1.2 var(--font-display); text-transform: uppercase; }
+.advisor-skills, .advisor-card-meta { color: var(--sy-theme-text-muted); font-size: 13px; }
+.advisor-skills { font-style: italic; }
+.advisor-skills li { display: inline; }
+.advisor-skills li + li::before { content: " · "; }
+.advisor-card-headline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 300;
+}
+.advisor-card-meta { margin-top: auto; }
+.advisor-card-meta strong { color: var(--sy-theme-text); font-weight: 600; }
+.advisor-card-meta strong::before { content: " · "; }
+.advisor-card-actions { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.advisor-card-actions .advisor-card-book { flex: 1 1 150px; min-height: 44px; padding: 8px; border-radius: 5px; min-width: 0; }
+.advisor-profile-link { min-height: 44px; display: grid; place-items: center; text-decoration: underline; font-size: 14px; }
+.directory-match {
+  gap: 20px;
+  padding: 22px;
+  justify-content: center;
+  background: var(--sy-theme-band);
+  color: var(--sy-theme-on-band);
+  font-weight: 300;
+}
+.directory-match h2 { font: 400 21px/1.2 var(--font-display); text-transform: uppercase; }
+.directory-match h2 + p { font-size: 21px; line-height: 1.25; }
+.directory-match button { min-height: 44px; white-space: normal; height: auto; }
+.directory-steps { display: grid; gap: 24px; margin-top: 32px; padding-block: 28px; border-top: 1px solid var(--sy-theme-accent); }
+.directory-steps li { display: grid; grid-template-columns: 42px 1fr; }
+.directory-steps span { grid-row: span 2; color: var(--sy-theme-accent-strong); font-size: 24px; font-weight: 300; }
+.directory-steps h2 { font-size: 18px; font-weight: 500; }
+.directory-steps p { margin-top: 6px; color: var(--sy-theme-text-muted); font-weight: 300; }
+@media (min-width: 640px) {
+  .psychics-browse { --gutter: max(32px, calc((100% - 1200px) / 2)); }
+  .directory-intro { padding-block: 52px 38px; }
+  .directory-count { margin-block: 30px 18px; }
+  .advisor-grid { gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advisor-card-image { aspect-ratio: 27 / 28; }
+  .advisor-card-copy { padding: 18px; gap: 12px; }
+  .advisor-skills { text-align: center; }
+  .advisor-card-actions, .advisor-card-meta strong { display: block; }
+  .advisor-card-meta strong::before { content: none; }
+  .advisor-profile-link { margin-top: 6px; }
+  .directory-steps { grid-template-columns: repeat(3, 1fr); margin-top: 56px; padding-block: 48px; }
+  .directory-steps li { display: block; }
+  .directory-steps span { font-size: 32px; }
+  .directory-match { gap: 36px; padding: 24px; }
+  .directory-match h2 { font-size: 25px; }
+  .directory-match h2 + p { font-size: 24px; }
+}
+@media (min-width: 900px) {
+  .advisor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .directory-skills { flex: 1; min-width: 0; }
+  .directory-filters { font-size: 15px; }
+}
+@media (min-width: 1170px) {
+  .advisor-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Advisor detail, 1564:53266 and 1564:55276. */
+.psychic-profile {
+  max-width: 1264px;
+  padding: 0 20px 40px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.profile-hero, .profile-details { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.profile-portrait { position: relative; margin-inline: -20px; }
+.profile-portrait img { width: 100%; height: min(108vw, 540px); object-fit: cover; object-position: 50% 28%; }
+.profile-portrait a {
+  position: absolute;
+  inset: 16px auto auto 16px;
+  font-size: 14px;
+  padding: 9px 15px;
+  border-radius: 40px;
+  background: var(--sy-theme-surface);
+}
+.profile-hero h1 { font: 400 clamp(38px, 5vw, 62px)/1.1 var(--font-display); text-transform: uppercase; }
+.profile-facts {
+  border-block: 1px solid var(--sy-theme-accent);
+  padding-block: 14px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.profile-facts .stat-tile { padding: 0; border: 0; border-radius: 0; }
+.psychic-profile .sy-card { border: 1px solid var(--sy-theme-accent); border-radius: 6px; padding: 18px; }
+.psychic-profile .profile-rate { border-color: var(--sy-color-amber); box-shadow: 0 8px 24px #c29a3d24; }
+.profile-details { margin-top: 32px; gap: 32px; }
+.profile-details > :is(div, aside) > h2, .profile-details #reviews-heading, .related-advisors > h2 {
+  font: 400 clamp(23px, 2.2vw, 30px)/1.2 var(--font-serif);
+}
+.profile-details .psychic-reviews { margin-top: 0; padding-top: 0; border: 0; }
+.related-advisors .advisor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 639px) {
+  .related-advisors .advisor-card-copy { padding: 10px; }
+  .related-advisors .advisor-card-head h2 { font-size: 16px; }
+  .related-advisors .advisor-card-image { aspect-ratio: 1; }
+  .related-advisors :is(.advisor-skills, .advisor-card-headline, .advisor-card-meta span, .advisor-card-book) { display: none; }
+  .related-advisors .advisor-card-meta strong::before { content: none; }
+  .related-advisors .advisor-portrait .status-pill { font-size: 11px; padding: 4px 8px; inset: 6px auto auto 6px; }
+}
+@media (min-width: 860px) {
+  .psychic-profile { padding: 28px 32px 64px; }
+  .profile-hero { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4%; }
+  .profile-portrait { margin-inline: 0; min-height: 500px; }
+  .profile-portrait img { position: absolute; height: 100%; border-radius: 6px; }
+  .profile-portrait a { opacity: 0; }
+  .profile-portrait:is(:hover, :focus-within) a { opacity: 1; }
+  .profile-details { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); column-gap: 4%; align-items: start; }
+  .profile-services { grid-column: 2; grid-row: 1 / span 2; }
+  .profile-details > :not(.profile-services) { grid-column: 1; }
+  .related-advisors .advisor-grid { max-width: 588px; gap: 24px; }
+}

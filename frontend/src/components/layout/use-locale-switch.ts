@@ -17,9 +17,9 @@ export function useLocaleSwitch() {
   const router = useRouter();
 
   function switchTo(next: Locale) {
-    if (next === locale) return;
     // Writing the locale cookie is an intentional browser side effect in this event handler.
     document.cookie = `STARYIELD_LOCALE=${next}; path=/; max-age=31536000; samesite=lax`;
+    if (next === locale) return;
     router.replace(localePath(`${pathname}${window.location.search}${window.location.hash}`, next), { scroll: false });
   }
 

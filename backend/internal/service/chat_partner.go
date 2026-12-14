@@ -56,7 +56,7 @@ func (c *ChatService) RequestPartnerSession(ctx context.Context, clientID, psych
 	if err != nil || !psychic.Listed {
 		return nil, apperror.AdvisorUnavailable()
 	}
-	return c.requestFor(ctx, clientID, psychic, requestKey, &bookingID)
+	return c.requestFor(ctx, clientID, psychic, requestKey, &bookingID, true)
 }
 
 // partnerOf is the advisor's partner payload of a session ("" booking: none).

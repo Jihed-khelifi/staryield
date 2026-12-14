@@ -21,6 +21,13 @@ import (
 //
 // Adding a raw query means adding it here, in review, with that guarantee.
 var allowedRawSQL = map[string]int{
+	// Chat delivery. The data-modifying CTE must allocate the sequence,
+	// update unread totals and insert atomically. LATERAL keeps the batch
+	// probes index-bound per participant, including on sparsely populated
+	// unique keys. All values are bound. Routes and projections are constants.
+	"chat_append.go:GormChatRepository.writeMessages": 1,
+	"chat_batch.go:GormChatRepository.loadReplays":    1,
+	"chat_batch.go:GormChatRepository.loadUnread":     1,
 	// revisions 4.0: notification hardening. Batched retention delete (ordered,
 	// SKIP LOCKED), the idempotent broadcast chunk insert (multi-row INSERT …
 	// ON CONFLICT … DO NOTHING RETURNING, which the builder cannot return
@@ -51,6 +58,8 @@ var allowedRawSQL = map[string]int{
 	"calculators.go:GormCalculatorRepository.upsertVisitors":  1,
 	"calculators.go:GormCalculatorRepository.upsertVisits":    1,
 	// Product analytics and admin reports (time buckets from validIntervals).
+	// One PostgreSQL grouping-sets report with per-account attribution windows and percentile_cont. All input is bound.
+	"quiz.go:GormAnalyticsRepository.Quiz":            1,
 	"analytics.go:GormAnalyticsRepository.Funnel":     1,
 	"analytics.go:GormAnalyticsRepository.Timeseries": 1,
 	"analytics.go:GormAnalyticsRepository.TopEvents":  1,

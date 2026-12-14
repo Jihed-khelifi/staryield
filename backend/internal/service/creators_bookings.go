@@ -35,12 +35,14 @@ var bookingDurations = []int{15, 30, 45, 60}
 
 // PartnerAdvisor is a designated advisor a creator can book.
 type PartnerAdvisor struct {
-	ID       uuid.UUID `json:"id"`
-	Slug     string    `json:"slug"`
-	Name     string    `json:"name"`
-	Headline string    `json:"headline"`
-	ImageURL string    `json:"image_url"`
-	Skills   []string  `json:"skills"`
+	// Sparse exceptions to the common calendar. Zero hides a start for this reader.
+	MaxMinutes map[string]int `json:"max_minutes,omitempty"`
+	ID         uuid.UUID      `json:"id"`
+	Slug       string         `json:"slug"`
+	Name       string         `json:"name"`
+	Headline   string         `json:"headline"`
+	ImageURL   string         `json:"image_url"`
+	Skills     []string       `json:"skills"`
 }
 
 // BookingDay is a day (Italy date) with its free slots as RFC 3339 UTC instants.
@@ -158,28 +160,77 @@ func isSlot(grid []slotDay, t time.Time) bool {
 	return false
 }
 
-// freeSlots removes the slots whose shortest reading would overlap a booking.
-func freeSlots(grid []slotDay, taken []domain.CreatorBooking, shortest time.Duration) []BookingDay {
-	out := []BookingDay{}
-	for _, d := range grid {
-		day := BookingDay{Date: d.date, Slots: []string{}}
-		for _, s := range d.slots {
-			free := true
-			for _, b := range taken {
-				if b.StartsAt.Before(s.Add(shortest)) && b.StartsAt.Add(time.Duration(b.DurationMinutes)*time.Minute).After(s) {
-					free = false
-					break
+// A cursor advances once per reservation over the chronological grid. BookedBetween
+// returns only times and IDs in start order. Never send booking details to the browser.
+type busyCalendar []domain.CreatorBooking
+
+func (cal *busyCalendar) available(start time.Time, durations []int) int {
+	for len(*cal) > 0 {
+		next := (*cal)[0]
+		if next.StartsAt.Add(time.Duration(next.DurationMinutes) * time.Minute).After(start) {
+			for i := len(durations) - 1; i >= 0; i-- {
+				if !start.Add(time.Duration(durations[i]) * time.Minute).After(next.StartsAt) {
+					return durations[i]
 				}
 			}
-			if free {
-				day.Slots = append(day.Slots, s.Format(time.RFC3339))
+			return 0
+		}
+		*cal = (*cal)[1:]
+	}
+	return durations[len(durations)-1]
+}
+
+// Keep one calendar for all readers, with only shorter or unavailable starts
+// marked per reader. The creator's own conflicts apply even if their previous
+// reader has since been removed from the program.
+func (out *BookingOptions) buildCalendar(grid []slotDay, creator uuid.UUID, taken []domain.CreatorBooking) {
+	var own busyCalendar
+	byID := make(map[uuid.UUID]busyCalendar)
+	for _, b := range taken {
+		if b.CreatorID == creator {
+			own = append(own, b)
+		} else {
+			byID[b.PsychicID] = append(byID[b.PsychicID], b)
+		}
+	}
+	calendars := make([]busyCalendar, len(out.Advisors))
+	limits := make([]int, len(out.Advisors))
+	for i, a := range out.Advisors {
+		calendars[i] = byID[a.ID]
+	}
+	longest := out.Durations[len(out.Durations)-1]
+	for _, d := range grid {
+		day := BookingDay{Date: d.date}
+		for _, start := range d.slots {
+			capMinutes := own.available(start, out.Durations)
+			if capMinutes == 0 {
+				continue
+			}
+			anyFree := false
+			for i := range calendars {
+				limits[i] = min(capMinutes, calendars[i].available(start, out.Durations))
+				anyFree = anyFree || limits[i] > 0
+			}
+			if !anyFree {
+				continue
+			}
+			iso := start.Format(time.RFC3339)
+			day.Slots = append(day.Slots, iso)
+			for i, limit := range limits {
+				if limit == longest {
+					continue
+				}
+				a := &out.Advisors[i]
+				if a.MaxMinutes == nil {
+					a.MaxMinutes = make(map[string]int)
+				}
+				a.MaxMinutes[iso] = limit
 			}
 		}
 		if len(day.Slots) > 0 {
-			out = append(out, day)
+			out.Days = append(out.Days, day)
 		}
 	}
-	return out
 }
 
 // ---------------------------------------------------------------------------
@@ -264,35 +315,11 @@ func (s *CreatorService) BookingOptions(ctx context.Context, userID uuid.UUID, p
 	if len(grid) == 0 {
 		return out, nil
 	}
-	taken, err := s.d.Repo.BookedBetween(ctx, ids, grid[0].slots[0].Add(-2*time.Hour), grid[len(grid)-1].slots[len(grid[len(grid)-1].slots)-1].Add(time.Duration(bookingDurations[len(bookingDurations)-1])*time.Minute))
+	taken, err := s.d.Repo.BookedBetween(ctx, c.ID, ids, grid[0].slots[0].Add(-2*time.Hour), grid[len(grid)-1].slots[len(grid[len(grid)-1].slots)-1].Add(time.Duration(bookingDurations[len(bookingDurations)-1])*time.Minute))
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
-	byAdvisor := map[uuid.UUID][]domain.CreatorBooking{}
-	for _, b := range taken {
-		byAdvisor[b.PsychicID] = append(byAdvisor[b.PsychicID], b)
-	}
-	// A slot is free when at least one of the advisors is free then.
-	shortest := time.Duration(out.Durations[0]) * time.Minute
-	free := map[string]bool{}
-	for _, id := range ids {
-		for _, d := range freeSlots(grid, byAdvisor[id], shortest) {
-			for _, sl := range d.Slots {
-				free[sl] = true
-			}
-		}
-	}
-	for _, d := range grid {
-		day := BookingDay{Date: d.date, Slots: []string{}}
-		for _, sl := range d.slots {
-			if free[sl.Format(time.RFC3339)] {
-				day.Slots = append(day.Slots, sl.Format(time.RFC3339))
-			}
-		}
-		if len(day.Slots) > 0 {
-			out.Days = append(out.Days, day)
-		}
-	}
+	out.buildCalendar(grid, c.ID, taken)
 	return out, nil
 }
 

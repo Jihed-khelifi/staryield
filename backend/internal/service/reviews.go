@@ -297,3 +297,23 @@ func (s *ReviewService) Moderate(ctx context.Context, id uuid.UUID, status domai
 	v := s.adminView(ctx, r)
 	return &v, nil
 }
+
+// ReviewExcerpt intentionally excludes account identifiers, reviewer names,
+// moderation notes and session references. Return recent comments at any rating.
+type ReviewExcerpt struct {
+	Rating    int       `json:"rating"`
+	Comment   string    `json:"comment"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+func (s *ReviewService) RecentPublic(ctx context.Context) ([]ReviewExcerpt, error) {
+	rows, err := s.reviews.List(ctx, repository.ReviewFilter{PublicComments: true, Limit: 3})
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	excerpts := make([]ReviewExcerpt, len(rows))
+	for i, row := range rows {
+		excerpts[i] = ReviewExcerpt{Rating: row.Rating, Comment: row.Comment, CreatedAt: row.CreatedAt}
+	}
+	return excerpts, nil
+}

@@ -4,6 +4,7 @@ package i18n
 // notification of a reply the client cannot read yet.
 
 var frChatHolds = map[string]string{
+	"This reading is paused. Send your message when it resumes.":          "La consultation est en pause. Envoyez votre message à la reprise.",
 	"This message is hidden until you top up.":                            "Ce message est masqué tant que vous n'avez pas rechargé.",
 	"%s sent you a message. Top up to read it.":                           "%s vous a envoyé un message. Rechargez pour le lire.",
 	"Someone sent you a message. Top up to read it.":                      "Vous avez reçu un message. Rechargez pour le lire.",
@@ -16,6 +17,7 @@ var frChatHolds = map[string]string{
 }
 
 var esChatHolds = map[string]string{
+	"This reading is paused. Send your message when it resumes.":          "Esta consulta está en pausa. Envía tu mensaje cuando se reanude.",
 	"This message is hidden until you top up.":                            "Este mensaje está oculto hasta que recargues.",
 	"%s sent you a message. Top up to read it.":                           "%s te ha enviado un mensaje. Recarga para leerlo.",
 	"Someone sent you a message. Top up to read it.":                      "Has recibido un mensaje. Recarga para leerlo.",

@@ -67,13 +67,13 @@ export const DEFAULT_PAYMENT_TOKENS: PaymentTokens = {
 };
 
 const TOKEN_VARIABLES: Record<keyof PaymentTokens, string> = {
-  ink: "--ink",
-  cream: "--cream",
-  creamLight: "--cream-light",
-  gold: "--gold",
-  amber: "--amber",
-  goldCta: "--gold-cta",
-  warmGray: "--warm-gray",
+  ink: "--sy-theme-text",
+  cream: "--sy-theme-bg",
+  creamLight: "--sy-theme-surface",
+  gold: "--sy-theme-accent",
+  amber: "--sy-color-amber",
+  goldCta: "--sy-color-amber",
+  warmGray: "--sy-theme-border",
   danger: "--danger",
 };
 
@@ -86,7 +86,11 @@ export function readPaymentTokens(root?: Element): PaymentTokens {
   if (!element || typeof getComputedStyle === "undefined") return tokens;
   const style = getComputedStyle(element);
   for (const key of Object.keys(TOKEN_VARIABLES) as (keyof PaymentTokens)[]) {
-    const value = style.getPropertyValue(TOKEN_VARIABLES[key]).trim();
+    // Custom properties retain light-dark() until applied to a color property.
+    // The iframe may have a different color scheme from our page.
+    const raw = style.getPropertyValue(TOKEN_VARIABLES[key]).trim();
+    const pair = /^light-dark\(\s*(#[0-9a-f]+)\s*,\s*(#[0-9a-f]+)\s*\)$/i.exec(raw);
+    const value = pair ? pair[style.colorScheme === "dark" ? 2 : 1] : raw;
     if (COLOUR.test(value)) tokens[key] = value;
   }
   return tokens;

@@ -7,7 +7,7 @@ import { useI18n } from "@/i18n/i18n-provider";
 import { track } from "@/lib/analytics";
 import type { CalculatorResult } from "@/components/calculators/calculate";
 import { useShareImage } from "@/components/calculators/use-share-image";
-import { shareCardSpec } from "@/lib/share/card-spec";
+import { shareCardSpec, type ShareCardSpec } from "@/lib/share/card-spec";
 import { canShareFile, copyText, downloadBlob, shareFile, shareFileName, shareNative, type ShareMethod } from "@/lib/share/share-actions";
 import { calculatorShareUrl } from "@/lib/share/share-url";
 import { useShareInvite } from "@/lib/referrals/use-share-invite";
@@ -56,9 +56,14 @@ type Feedback = { tone: "success" | "info" | "error"; message: string; seq: numb
  * link (the link is the calculator's page without its fragment).
  */
 export function ShareResultDialog({ result, open, onOpenChange }: { result: CalculatorResult; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { text, locale } = useI18n();
-  const kind = result.kind;
+  const { text } = useI18n();
   const spec = React.useMemo(() => shareCardSpec(result, text), [result, text]);
+  return <ShareCardDialog spec={spec} open={open} onOpenChange={onOpenChange} />;
+}
+
+export function ShareCardDialog({ spec, open, onOpenChange }: { spec: ShareCardSpec; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { text, locale } = useI18n();
+  const { kind } = spec;
   const { state, retry } = useShareImage(spec, open);
   const [feedback, setFeedbackState] = React.useState<Feedback>(null);
   const setFeedback = React.useCallback(
@@ -153,13 +158,13 @@ export function ShareResultDialog({ result, open, onOpenChange }: { result: Calc
         <div className="grid justify-items-center gap-4" aria-busy={state.status === "rendering"}>
           {state.status === "ready" ? (
             // eslint-disable-next-line @next/next/no-img-element -- an object URL of the rendered PNG
-            <img src={state.url} alt={spec.alt} width={1080} height={1920} className="aspect-[9/16] max-h-[52dvh] w-auto rounded-lg border border-gold/50 shadow-md" data-testid="share-preview" />
+            <img src={state.url} alt={spec.alt} width={1080} height={1920} className="aspect-[9/16] max-h-[52dvh] w-auto rounded-lg border border-theme-border shadow-md" data-testid="share-preview" />
           ) : state.status === "error" ? (
             <div role="alert" className="flex w-full items-start gap-2 rounded-lg border border-danger/50 bg-danger/5 p-3 text-sm" data-testid="share-error">
               <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
               <div className="grid gap-2">
                 <p>{text("We could not create your image.")}</p>
-                <Button type="button" variant="outline" size="sm" className="w-fit border-gold bg-cream" onClick={retry} data-testid="share-retry">
+                <Button type="button" variant="outlined" size="s" className="min-h-11 w-fit" onClick={retry} data-testid="share-retry">
                   {text("Try again")}
                 </Button>
               </div>
@@ -176,22 +181,22 @@ export function ShareResultDialog({ result, open, onOpenChange }: { result: Calc
           {state.status === "ready" ? (
             <div className="grid w-full gap-2">
               {nativeShare ? (
-                <Button type="button" className="gold-button h-12 w-full" onClick={() => void share()} disabled={sharing} aria-busy={sharing} data-testid="share-native">
+                <Button type="button" variant="primary" size="m" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void share()} disabled={sharing} aria-busy={sharing} data-testid="share-native">
                   <Share2 aria-hidden className="size-4" />
                   {text("Share")}
                 </Button>
               ) : null}
-              <Button type="button" variant={nativeShare ? "outline" : "default"} className={nativeShare ? "h-11 w-full border-gold bg-cream" : "gold-button h-12 w-full"} onClick={download} data-testid="share-download">
+              <Button type="button" variant={nativeShare ? "outlined" : "primary"} size="m" className="h-auto min-h-11 w-full whitespace-normal" onClick={download} data-testid="share-download">
                 <Download aria-hidden className="size-4" />
                 {text("Download image")}
               </Button>
-              <Button type="button" variant="outline" className="h-11 w-full border-gold bg-cream" onClick={() => void copy()} data-testid="share-copy">
+              <Button type="button" variant="outlined" size="m" className="h-auto min-h-11 w-full whitespace-normal" onClick={() => void copy()} data-testid="share-copy">
                 <Link2 aria-hidden className="size-4" />
                 {text("Copy link")}
               </Button>
-              {!nativeShare ? <p className="text-center text-xs font-light text-[var(--muted-ink)]">{text("This browser cannot open the share menu with an image. Download it or copy the link.")}</p> : null}
+              {!nativeShare ? <p className="text-center text-xs font-light text-[var(--sy-theme-text-muted)]">{text("This browser cannot open the share menu with an image. Download it or copy the link.")}</p> : null}
               {invite ? (
-                <p className="text-center text-xs font-light text-[var(--muted-ink)]" data-testid="share-invite-note">
+                <p className="text-center text-xs font-light text-[var(--sy-theme-text-muted)]" data-testid="share-invite-note">
                   {text("This link includes your invite code.")} {rewardSentence(invite.program, locale, text)}
                 </p>
               ) : null}
@@ -203,7 +208,7 @@ export function ShareResultDialog({ result, open, onOpenChange }: { result: Calc
               readOnly
               value={url}
               aria-label={text("Link to this calculator")}
-              className="w-full rounded-md border border-gold/60 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-md border border-theme-border bg-theme-surface px-3 py-2 text-base"
               onFocus={(event) => event.currentTarget.select()}
               data-testid="share-link-field"
             />

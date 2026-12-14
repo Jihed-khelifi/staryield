@@ -309,7 +309,7 @@ func (s *AuthService) createAccount(ctx context.Context, in newAccount) (*create
 }
 
 func newProfile(userID uuid.UUID, birth *time.Time, now time.Time) *domain.Profile {
-	return &domain.Profile{UserID: userID, BirthDate: birth, Mood: "Empowered", Theme: "Warm Beige", NotifyHoroscope: true, UpdatedAt: now}
+	return &domain.Profile{UserID: userID, BirthDate: birth, Mood: "Empowered", Theme: "light", NotifyHoroscope: true, UpdatedAt: now}
 }
 
 func (s *AuthService) throttleKey(email string) string {
@@ -946,10 +946,22 @@ func (s *AuthService) Authenticate(ctx context.Context, token string) (reqctx.Pr
 	return reqctx.Principal{UserID: userID, Role: st.Role, FamilyID: family, Age: st.Age}, nil
 }
 
-// AgeStatus returns the account's 18+ gate status from the cached
-// authorization state (one cache read; the database only on a miss). The
-// realtime gateway uses it to gate client frames.
+// AgeStatus checks the current adult gate on each client frame. The GORM
+// repository groups concurrent checks. Other repositories use the cached
+// authorization state.
 func (s *AuthService) AgeStatus(ctx context.Context, userID uuid.UUID) (domain.AgeStatus, error) {
+	if reader, ok := s.users.(interface {
+		RealtimeAge(context.Context, uuid.UUID) (domain.AgeStatus, error)
+	}); ok {
+		status, err := reader.RealtimeAge(ctx, userID)
+		if errors.Is(err, repository.ErrNotFound) {
+			return "", apperror.Unauthenticated("")
+		}
+		if err != nil {
+			return "", apperror.Internal(err)
+		}
+		return status, nil
+	}
 	st, err := s.status(ctx, userID)
 	if err != nil {
 		return "", err

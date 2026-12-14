@@ -90,37 +90,39 @@ type offSessionState struct {
 	refusal error
 }
 
-// evaluateOffSession evaluates gates 3-6 for the caller in the conversation.
-// It never mutates anything. cfg and free are read by the caller (outside any
-// transaction).
-func (c *ChatService) evaluateOffSession(ctx context.Context, userID uuid.UUID, conv *domain.Conversation, cfg OffSessionSettings, free bool, now time.Time) (offSessionState, error) {
-	asPsychic := userID == conv.PsychicID
-	limit := cfg.LimitFor(asPsychic)
-	st := offSessionState{allowance: OffSessionAllowance{Unlimited: free}}
-	a := &st.allowance
-	a.Enabled = cfg.Enabled && limit > 0
+func messageAllowance(enabled bool, limit int, free, eligible bool, cnt repository.OffSessionCount) OffSessionAllowance {
+	a := OffSessionAllowance{Unlimited: free, Eligible: eligible, Enabled: enabled && limit > 0, Used: int(cnt.Count)}
 	if a.Enabled {
 		a.Limit = limit
 	}
-	eligible, err := c.chat.HasStartedSession(ctx, conv.ID)
-	if err != nil {
-		return st, err
-	}
-	a.Eligible = eligible
-	cnt, err := c.chat.CountOffSession(ctx, conv.ID, userID, now.Add(-domain.OffSessionWindow))
-	if err != nil {
-		return st, err
-	}
-	a.Used = int(cnt.Count)
-	st.oldest = cnt.Oldest
 	if cnt.Oldest != nil {
-		r := cnt.Oldest.Add(domain.OffSessionWindow)
-		a.ResetsAt = &r
+		resets := cnt.Oldest.Add(domain.OffSessionWindow)
+		a.ResetsAt = &resets
 	}
 	a.Remaining = max(0, a.Limit-a.Used)
 	if free {
 		a.Remaining = a.Limit
 	}
+	return a
+}
+
+// evaluateOffSession evaluates gates 3-6 for the caller in the conversation.
+// It never mutates anything. cfg and free are read by the caller (outside any
+// transaction).
+func (c *ChatService) evaluateOffSession(ctx context.Context, userID uuid.UUID, conv *domain.Conversation, cfg OffSessionSettings, free bool, now time.Time) (offSessionState, error) {
+	var st offSessionState
+	eligible, err := c.chat.HasStartedSession(ctx, conv.ID)
+	if err != nil {
+		return st, err
+	}
+	cnt, err := c.chat.CountOffSession(ctx, conv.ID, userID, now.Add(-domain.OffSessionWindow))
+	if err != nil {
+		return st, err
+	}
+	limit := cfg.LimitFor(userID == conv.PsychicID)
+	st.oldest = cnt.Oldest
+	st.allowance = messageAllowance(cfg.Enabled, limit, free, eligible, cnt)
+	a := &st.allowance
 	switch {
 	case !a.Enabled:
 		st.refusal = apperror.OffSessionDisabled()
@@ -263,6 +265,22 @@ type stored struct {
 // after the idempotency lookup and the per-user rate limit. cfg and free are
 // read once by the caller.
 func (c *ChatService) storeMessage(ctx context.Context, p reqctx.Principal, conversationID uuid.UUID, spec storeSpec, cfg OffSessionSettings, free bool) (*stored, error) {
+	// A plain live text has no attachment, quote or hold to validate. The
+	// database decides under the session lock whether that route still exists.
+	if writer, ok := c.chat.(repository.LiveTextWriter); ok && spec.kind == domain.MessageText && spec.replyTo == nil && spec.attach == nil {
+		now := c.clock.Now()
+		sender := p.UserID
+		msg := &domain.Message{ID: domain.NewID(), ConversationID: conversationID, SenderID: &sender, Kind: spec.kind, Body: spec.body, ClientMsgID: spec.cmid, CreatedAt: now, UpdatedAt: now}
+		conv, cnt, err := writer.AppendLiveText(ctx, msg)
+		if err != nil {
+			return nil, err
+		}
+		if conv != nil {
+			allowance := messageAllowance(cfg.Enabled, cfg.LimitFor(sender == conv.PsychicID), free, true, cnt)
+			allowance.Live = true
+			return &stored{msg: msg, conv: conv, session: &domain.Session{ID: *msg.SessionID}, allowance: &allowance}, nil
+		}
+	}
 	var out *stored
 	var err error
 	for attempt := 0; attempt < 3; attempt++ {
@@ -357,6 +375,11 @@ func (c *ChatService) storeOnce(ctx context.Context, p reqctx.Principal, convers
 		if isLiveStatus(s.Status) {
 			if done, err := replayed(); done || err != nil {
 				return err
+			}
+			// V3 pauses both composers. Replays above still return messages
+			// accepted before the billing boundary. Never store a locked reply.
+			if s.Status == domain.SessionHeld && s.PauseOnHold {
+				return apperror.Conflict("chat_paused", "This reading is paused. Send your message when it resumes.")
 			}
 			hold, err := c.holdForMessage(ctx, s, sender, spec.kind)
 			if err != nil {

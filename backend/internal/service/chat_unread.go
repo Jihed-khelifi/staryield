@@ -20,6 +20,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/apperror"
+	"github.com/Jihed-khelifi/staryield/backend/internal/batch"
 	"github.com/Jihed-khelifi/staryield/backend/internal/cache"
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
 	"github.com/Jihed-khelifi/staryield/backend/internal/i18n"
@@ -68,14 +69,15 @@ type chatPusher interface {
 
 // chatUnread holds the optional collaborators of the unread feature.
 type chatUnread struct {
-	kv          cache.Store
-	contacts    repository.ContactRepository
-	push        chatPusher
-	frontendURL string
-	sem         chan struct{}
-	pending     chan struct{}
-	dropped     atomic.Int64
-	wg          sync.WaitGroup
+	invalidations batch.Queue[uuid.UUID, unreadChange, string]
+	kv            cache.Store
+	contacts      repository.ContactRepository
+	push          chatPusher
+	frontendURL   string
+	sem           chan struct{}
+	pending       chan struct{}
+	dropped       atomic.Int64
+	wg            sync.WaitGroup
 }
 
 // WithUnread enables the unread cache and message push notifications
@@ -177,6 +179,36 @@ func (c *ChatService) afterRead(ctx context.Context, userID uuid.UUID, asPsychic
 	c.publishUnread(ctx, userID, asPsychic, conversationID, unread)
 }
 
+type unreadChange struct{ conversation, client, psychic, sender uuid.UUID }
+
+// Snapshot the previous sender totals and invalidate both sides in two
+// cache calls for the entire group. A failed read must never skip deletion.
+func (u *chatUnread) invalidateMessages(ctx context.Context, changes []unreadChange) (map[uuid.UUID]string, error) {
+	keys := make([]string, 0, len(changes)*2)
+	senders := make([]string, 0, len(changes))
+	for _, ch := range changes {
+		keys = append(keys, unreadKey(ch.client), unreadKey(ch.psychic))
+		senders = append(senders, unreadKey(ch.sender))
+	}
+	previous := make(map[uuid.UUID]string, len(changes))
+	if getter, ok := u.kv.(cache.MultiGetter); ok {
+		if vals, found, err := getter.MGet(ctx, senders...); err == nil {
+			for i, ch := range changes {
+				if found[i] {
+					previous[ch.conversation] = vals[i]
+				}
+			}
+		}
+	} else {
+		for i, ch := range changes {
+			if v, ok, err := u.kv.Get(ctx, senders[i]); ok && err == nil {
+				previous[ch.conversation] = v
+			}
+		}
+	}
+	return previous, u.kv.Del(ctx, keys...)
+}
+
 // onMessageStored runs after a message was committed and published. The
 // cache is invalidated before the request returns; the totals event and the
 // push are produced in the background so the sender never waits for them.
@@ -208,15 +240,13 @@ func (c *ChatService) onMessageStored(ctx context.Context, v MessageView, client
 	default:
 		return
 	}
-	for i := range targets {
-		t := &targets[i]
-		if t.sender && u.kv != nil {
-			// The sender's event is only worth sending when their total moved.
-			if raw, ok, err := u.kv.Get(ctx, unreadKey(t.id)); err == nil && ok {
-				t.prev, t.hadPrev = parseUnread(raw)
-			}
-		}
-		c.invalidateUnread(ctx, t.id)
+	if !system && u.kv != nil {
+		change := unreadChange{v.ConversationID, clientID, psychicID, *v.SenderID}
+		raw, err := u.invalidations.Do(ctx, v.ConversationID, change, u.invalidateMessages)
+		warnErr(ctx, "chat: unread cache invalidate", err)
+		targets[1].prev, targets[1].hadPrev = parseUnread(raw)
+	} else {
+		c.invalidateUnread(ctx, clientID, psychicID)
 	}
 	bg := context.WithoutCancel(ctx)
 	select {
@@ -235,19 +265,39 @@ func (c *ChatService) onMessageStored(ctx context.Context, v MessageView, client
 		defer func() { <-u.sem }()
 		bg, cancel := context.WithTimeout(bg, unreadTimeout)
 		defer cancel()
-		conv, convErr := c.chat.GetConversation(bg, v.ConversationID)
+		var combined repository.MessageUnread
+		var conv *domain.Conversation
+		if reader, ok := c.chat.(repository.MessageUnreadReader); ok {
+			var err error
+			combined, err = reader.MessageUnread(bg, v.ConversationID)
+			warnErr(bg, "chat: unread snapshot", err)
+		}
+		if combined.ID == uuid.Nil {
+			conv, _ = c.chat.GetConversation(bg, v.ConversationID)
+		}
 		for _, t := range targets {
-			now, err := c.unreadFromDB(bg, t.id, t.asPsychic)
-			if err != nil {
-				warnErr(bg, "chat: unread totals", err)
-				continue
+			var now UnreadView
+			var per int64
+			switch {
+			case combined.ID == uuid.Nil:
+				var err error
+				now, err = c.unreadFromDB(bg, t.id, t.asPsychic)
+				if err != nil {
+					warnErr(bg, "chat: unread totals", err)
+					continue
+				}
+				if conv != nil {
+					per = int64(conv.UnreadFor(t.id))
+				}
+			case t.asPsychic:
+				now = UnreadView{Count: combined.PsychicCount, Conversations: combined.PsychicConversations}
+				per = combined.PsychicUnread
+			default:
+				now = UnreadView{Count: combined.ClientCount, Conversations: combined.ClientConversations}
+				per = combined.ClientUnread
 			}
 			if t.sender && t.hadPrev && t.prev == now {
 				continue
-			}
-			per := int64(0)
-			if convErr == nil {
-				per = int64(conv.UnreadFor(t.id))
 			}
 			c.emitUnread(bg, t.id, now, v.ConversationID, per)
 		}

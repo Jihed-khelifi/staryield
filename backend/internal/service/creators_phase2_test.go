@@ -200,12 +200,17 @@ func TestFreeSlotsRemoveOverlaps(t *testing.T) {
 	start := time.Date(2027, 6, 11, 8, 0, 0, 0, time.UTC)
 	grid := []slotDay{{date: "2027-06-11", slots: []time.Time{start, start.Add(30 * time.Minute), start.Add(time.Hour), start.Add(90 * time.Minute)}}}
 	taken := []domain.CreatorBooking{{StartsAt: start.Add(30 * time.Minute), DurationMinutes: 30}}
-	days := freeSlots(grid, taken, 15*time.Minute)
+	creator := uuid.New()
+	out := BookingOptions{Advisors: []PartnerAdvisor{{}}, Durations: []int{15, 30, 45, 60}}
+	out.buildCalendar(grid, creator, taken)
+	days := out.Days
 	if len(days) != 1 || len(days[0].Slots) != 3 {
 		t.Fatalf("only the booked slot disappears: %+v", days)
 	}
 	// With a 60-minute shortest reading the slot before also collides.
-	days = freeSlots(grid, taken, time.Hour)
+	out = BookingOptions{Advisors: []PartnerAdvisor{{}}, Durations: []int{60}}
+	out.buildCalendar(grid, creator, taken)
+	days = out.Days
 	if len(days[0].Slots) != 2 {
 		t.Fatalf("a long reading at 08:00 would run into the booking: %+v", days)
 	}
@@ -234,5 +239,24 @@ func TestFarmingGroupsAndSpikeRule(t *testing.T) {
 		if got := spikeExceeded(c.row, 20, 3); got != c.want {
 			t.Errorf("%s: %v", c.name, got)
 		}
+	}
+}
+
+func TestBookingCalendarReaderAndCreatorLimits(t *testing.T) {
+	a, b, creator := uuid.New(), uuid.New(), uuid.New()
+	start := time.Date(2027, 6, 11, 8, 0, 0, 0, time.UTC)
+	slots := []time.Time{start, start.Add(30 * time.Minute), start.Add(time.Hour), start.Add(90 * time.Minute)}
+	out := BookingOptions{Advisors: []PartnerAdvisor{{ID: a}, {ID: b}}, Durations: []int{15, 30, 45, 60}}
+	out.buildCalendar([]slotDay{{date: "2027-06-11", slots: slots}}, creator, []domain.CreatorBooking{
+		{PsychicID: a, StartsAt: slots[1], DurationMinutes: 30},
+		{PsychicID: uuid.New(), CreatorID: creator, StartsAt: slots[3], DurationMinutes: 30},
+	})
+	if len(out.Days) != 1 || len(out.Days[0].Slots) != 3 {
+		t.Fatalf("creator overlap: %+v", out.Days)
+	}
+	first, second := out.Advisors[0].MaxMinutes, out.Advisors[1].MaxMinutes
+	iso := func(i int) string { return slots[i].Format(time.RFC3339) }
+	if len(first) != 3 || first[iso(0)] != 30 || first[iso(1)] != 0 || first[iso(2)] != 30 || len(second) != 1 || second[iso(2)] != 30 {
+		t.Fatalf("unexpected calendar restrictions: %v %v", first, second)
 	}
 }

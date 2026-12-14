@@ -34,7 +34,7 @@ function renderIn(locale: Locale) {
 
 const SECTION = "free-tools-shared-results-and-messages";
 /** Stable anchors of the growth-release clauses (e.g. /en/disclaimer#zodiac-compatibility). */
-const CLAUSES = ["natal-chart", "tarot-birth-cards", "life-path-numbers", "zodiac-compatibility", "sharing-results-and-invitations", "informational-messages"];
+const CLAUSES = ["reader-quiz", "tarot-reading", "natal-chart", "tarot-birth-cards", "life-path-numbers", "zodiac-compatibility", "sharing-results-and-invitations", "informational-messages"];
 
 const sectionOf = (container: HTMLElement) => {
   const section = container.querySelector<HTMLElement>(`section#${SECTION}`);
@@ -47,6 +47,7 @@ const clauseText = (container: HTMLElement, id: string) => container.querySelect
 const FACTS: Record<Locale, Record<string, RegExp[]>> = {
   en: {
     [SECTION]: [/for entertainment purposes only/, /not predictions/, /medical, psychological, legal, financial, relationship or any other form of professional advice/],
+    "tarot-reading": [/at random/, /cannot predict/, /No credits are spent/],
     "natal-chart": [/full chart free of charge/, /rising sign and the houses need both a birth time and a birthplace/, /not statements of fact about you/, /do not predict events/],
     "tarot-birth-cards": [/Mary K\. Greer/, /one, two or three of the 22 Major Arcana/, /for some dates, a card in between/, /Rider–Waite–Smith/, /Golden Dawn/, /birth date alone/, /not who you are or what will happen to you/],
     "life-path-numbers": [/Pythagorean numerology/, /master numbers 11, 22 and 33/, /symbolic/],
@@ -56,6 +57,7 @@ const FACTS: Record<Locale, Record<string, RegExp[]>> = {
   },
   fr: {
     [SECTION]: [/uniquement à des fins de divertissement/, /ce ne sont pas des prédictions/, /conseil médical, psychologique, juridique, financier, relationnel/],
+    "tarot-reading": [/au hasard/, /ne peut pas prédire/, /Aucun crédit/],
     "natal-chart": [/gratuitement le thème complet/, /L’ascendant et les maisons nécessitent à la fois une heure et un lieu de naissance/, /ne prédisent aucun événement/],
     "tarot-birth-cards": [/Mary K\. Greer/, /une, deux ou trois des 22 cartes des arcanes majeurs/, /pour certaines dates, une carte intermédiaire/, /Rider–Waite–Smith/, /Golden Dawn/, /uniquement de la date de naissance/],
     "life-path-numbers": [/numérologie pythagoricienne/, /nombres maîtres 11, 22 et 33/, /symboliques/],
@@ -65,6 +67,7 @@ const FACTS: Record<Locale, Record<string, RegExp[]>> = {
   },
   es: {
     [SECTION]: [/únicamente con fines de entretenimiento/, /no son predicciones/, /asesoramiento médico, psicológico, jurídico, financiero, sentimental/],
+    "tarot-reading": [/al azar/, /No puede predecir/, /No se gastan créditos/],
     "natal-chart": [/gratis la carta completa/, /El ascendente y las casas requieren tanto la hora como el lugar de nacimiento/, /no predicen acontecimientos/],
     "tarot-birth-cards": [/Mary K\. Greer/, /una, dos o tres de las 22 cartas de los arcanos mayores/, /en algunas fechas, una carta intermedia/, /Rider–Waite–Smith/, /Golden Dawn/, /únicamente de la fecha de nacimiento/],
     "life-path-numbers": [/numerología pitagórica/, /números maestros 11, 22 y 33/, /simbólicos/],

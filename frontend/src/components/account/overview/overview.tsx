@@ -2,9 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CalendarClock, Moon, Sparkles, Sun, Zap } from "lucide-react";
+import { CalendarClock, Sun } from "lucide-react";
 
 import { useI18n } from "@/i18n/i18n-provider";
+import { useSignupFreeMinutes } from "@/lib/site-config/site-config-provider";
+import { useSession } from "@/lib/auth/session-provider";
+import { TopUpLink } from "@/components/billing/top-up/top-up-provider";
+import { AdvisorStrip } from "@/components/booking/advisor-strip";
 import { track } from "@/lib/analytics";
 import { astroApi, type MyHoroscope, type SkyEvents } from "@/lib/api/astrology";
 import type { ApiError } from "@/lib/api/errors";
@@ -82,13 +86,54 @@ function daysUntil(when: Date, now: Date) {
   return Math.max(0, Math.ceil((when.getTime() - now.getTime()) / DAY));
 }
 
-/**
- * The client's Account Overview (Figma 384:1557 desktop, 867:16324 mobile):
- * greeting, compatibility score with its label, lucky number and mood, the
- * daily horoscope, upcoming sky events and the day's focus, then orders.
- */
-export function Overview({ name, user, horoscope }: { name: string; user: User; horoscope: AsyncState<MyHoroscope> }) {
+/** The greeting and the daily panel share one horoscope request. The current
+ * moon belongs to today's date, not the client's natal chart. */
+export function PersonalBand({ name, reading, overview }: { name: string; reading: MyHoroscope | null; overview: boolean }) {
   const { text, locale } = useI18n();
+  const [now] = React.useState(() => new Date());
+  const Heading = overview ? "h1" : "p";
+  return (
+    <header className={overview ? "personal-band" : "personal-band secondary-band"}>
+      <div>
+        <p className="sy-kicker">
+          {new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(now)}
+          {reading && <> · {reading.moon_phase_name} · {reading.moon_sign_name}</>}
+        </p>
+        <Heading className="personal-greeting">{text(greeting(now.getHours()))}<em>{name}</em></Heading>
+        {reading && !reading.sun_sign_uncertain && (
+          <Link className="status-pill mt-2 inline-flex items-center gap-1.5" href={`/${locale}/profile/chart`}>
+            <Sun size={14} strokeWidth={1.5} aria-hidden />{text("Sun in {value0}", { value0: reading.sign_name })}
+          </Link>
+        )}
+      </div>
+      {reading?.affirmation && (
+        <div className="rounded-md bg-theme-band p-5 text-theme-on-band">
+          <p className="text-xs tracking-widest uppercase">{text("Affirmation of the day")}</p>
+          <p className="mt-1 text-xl leading-snug italic">{reading.affirmation}</p>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function FreeMinutes({ minutes }: { minutes: number }) {
+  const { text, locale } = useI18n();
+  const offer = useSignupFreeMinutes();
+  if (minutes <= 0) return null;
+  return (
+    <section className="sy-card free-minutes" data-testid="free-minutes">
+      <h2 className="sy-kicker">{text("Free minutes")}</h2>
+      <p className="my-2 text-xl">{minutes === 1 ? text("1 free minute left") : text("{count} free minutes left", { count: minutes })}</p>
+      {offer >= minutes && <progress value={minutes} max={offer} aria-label={text("Free minutes")} />}
+      <p className="my-3 text-sm font-light">{text("Use them with any advisor.")}</p>
+      <Button asChild variant="primary" size="m" className="h-auto min-h-11 w-full whitespace-normal"><Link href={`/${locale}/psychics`}>{text("Use my free minutes")}</Link></Button>
+    </section>
+  );
+}
+
+export function Overview({ user, horoscope }: { user: User; horoscope: AsyncState<MyHoroscope> }) {
+  const { text, locale } = useI18n();
+  const { wallet } = useSession();
   const [now] = React.useState(() => new Date());
   const h = horoscope.data;
   const tracked = React.useRef(false);
@@ -107,47 +152,17 @@ export function Overview({ name, user, horoscope }: { name: string; user: User; 
   const eventsError = horoscope.error ? fallbackEvents.error : null;
   const items = React.useMemo(() => (events ? cosmicItems(events, now, text) : []), [events, now, text]);
 
-  const longDate = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(now);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(now);
   const needsBirthDate = missingBirthDate(horoscope.error);
 
-  const stats = (
-    <dl className="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:gap-4" data-testid="overview-stats">
-      <div className="flex min-w-0 flex-col gap-[3px] rounded-[6px] bg-[rgb(214_208_188/0.2)] p-3 md:w-[177px] md:gap-2 md:rounded-[4px] md:border md:border-gold md:bg-warm-gray md:p-4">
-        <dt className="text-[9px] font-bold tracking-[0.45px] text-[var(--muted-ink)] uppercase md:text-xs md:font-light md:tracking-normal md:text-black">
-          {text("Compatibility score")}
-        </dt>
-        <dd className="flex flex-col gap-[3px] md:flex-row md:items-center md:justify-between">
-          {h ? (
-            <>
-              <span className="text-[21px] font-semibold md:text-2xl md:font-normal" data-testid="compatibility-score">
-                {text("{value0}%", { value0: h.compatibility_score })}
-              </span>
-              <span className="text-[9px] text-[var(--muted-ink)] md:rounded-[4px] md:bg-[var(--badge-gold)] md:px-2 md:py-1 md:text-[10px] md:font-bold md:text-white md:uppercase" data-testid="compatibility-label">
-                {h.compatibility_label}
-              </span>
-            </>
-          ) : horoscope.loading ? (
-            <Skeleton className="h-7 w-20" />
-          ) : (
-            <span className="text-[21px] md:text-2xl">—</span>
-          )}
-        </dd>
+  const stats = h && (
+    <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-theme-border pt-4 text-[13px] font-medium [overflow-wrap:anywhere]" data-testid="overview-stats">
+      <div>
+        <dt className="sy-kicker">{text("Compatibility score")}</dt>
+        <dd data-testid="compatibility-score">{text("{value0}%", { value0: h.compatibility_score })}</dd>
+        <dd className="text-theme-text-muted" data-testid="compatibility-label">{h.compatibility_label}</dd>
       </div>
-      <div className="flex min-w-0 flex-col gap-[3px] rounded-[6px] bg-[rgb(214_208_188/0.2)] p-3 md:w-[152px] md:gap-2 md:rounded-[4px] md:border md:border-gold md:bg-warm-gray md:p-4">
-        <dt className="text-[9px] font-bold tracking-[0.45px] text-[var(--muted-ink)] uppercase md:text-xs md:font-light md:tracking-normal md:text-black">
-          {text("Lucky number")}
-        </dt>
-        <dd className="text-[21px] font-semibold md:text-2xl md:font-normal" data-testid="lucky-number">
-          {h ? h.lucky_number : horoscope.loading ? <Skeleton className="h-7 w-10" /> : "—"}
-        </dd>
-      </div>
-      <div className="flex min-w-0 flex-col gap-[3px] rounded-[6px] bg-[rgb(214_208_188/0.2)] p-3 md:w-[208px] md:gap-2 md:rounded-[4px] md:border md:border-gold md:bg-warm-gray md:p-4">
-        <dt className="text-[9px] font-bold tracking-[0.45px] text-[var(--muted-ink)] uppercase md:text-xs md:font-light md:tracking-normal md:text-black">
-          {text("Mood")}
-        </dt>
-        <dd className="text-[13px] font-semibold break-words md:text-2xl md:font-normal">{text(user.profile.mood || h?.mood || "—")}</dd>
-      </div>
+      <div><dt className="sy-kicker">{text("Lucky number")}</dt><dd data-testid="lucky-number">{h.lucky_number}</dd></div>
+      <div><dt className="sy-kicker">{text("Mood")}</dt><dd>{text(user.profile.mood || h.mood || "—")}</dd></div>
     </dl>
   );
 
@@ -164,7 +179,7 @@ export function Overview({ name, user, horoscope }: { name: string; user: User; 
   ) : horoscope.error ? (
     <ErrorState error={horoscope.error} onRetry={horoscope.reload} compact title={text("Your horoscope could not be loaded")} />
   ) : h ? (
-    <p className="text-[13px] leading-[1.55] font-light text-[var(--muted-ink)] md:text-base md:leading-normal md:text-black" data-testid="horoscope-text">
+    <p className="text-[13px] leading-[1.55] font-light text-[var(--sy-theme-text-muted)] md:text-base md:leading-normal md:text-theme-text" data-testid="horoscope-text">
       {h.text}
     </p>
   ) : (
@@ -176,59 +191,23 @@ export function Overview({ name, user, horoscope }: { name: string; user: User; 
     </div>
   );
 
-  const horoscopeDate = h ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${h.date}T12:00:00Z`)) : "";
-
   return (
-    <div className="flex flex-col gap-5 md:gap-8" data-testid="client-overview">
-      <section className="flex flex-col gap-5 md:gap-6 lg:flex-row lg:items-start lg:justify-between">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-col gap-[3px] md:gap-1">
-            <h1 className="text-[25px] leading-[1.05] font-semibold text-[#17150f] md:text-[28px] md:font-medium md:text-black">
-              {text(greeting(now.getHours()))}
-              {name}
-            </h1>
-            <p className="text-[11px] text-[var(--muted-ink)] md:hidden">
-              {weekday} · {longDate}
-            </p>
-            <p className="hidden text-base font-light md:block">{text("Today is {value0}", { value0: longDate })}</p>
-          </div>
-          <Sun aria-hidden className="size-7 shrink-0 text-[#8a6a1f] md:hidden" strokeWidth={1.6} />
-        </div>
-        {stats}
-      </section>
-
-      {/* --- growth: e-mail verification --- */}
-      <EmailVerificationNotice />
-      {/* --- end growth: e-mail verification --- */}
-
-      {/* --- growth: lifecycle and onboarding --- */}
-      <OnboardingChecklist />
-      {/* --- end growth: lifecycle and onboarding --- */}
-
-      {/* --- growth: referrals --- */}
-      <ReferralCard />
-      {/* --- end growth: referrals --- */}
-
-      {/* Phones read the horoscope before the calendar (867:16324). */}
-      <section className="rounded-[12px] bg-[rgb(251_246_233/0.2)] p-[18px] shadow-[0_10px_28px_rgb(23_21_15/0.09)] md:hidden" aria-labelledby="horoscope-title-mobile">
-        <div className="flex items-center justify-between gap-3 border-b border-[rgb(170_142_98/0.35)] pb-3">
-          <h2 id="horoscope-title-mobile" className="text-xl font-semibold text-[#17150f]">
-            {text("Your horoscope")}
-          </h2>
-          {h ? <span className="text-[13px] tracking-wide text-[#74571a] uppercase">{h.sign_name}</span> : null}
-        </div>
-        <div className="mt-3">{horoscopeBody}</div>
-      </section>
-
-      <section aria-labelledby="cosmic-title" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <p className="text-[10px] font-medium tracking-[1.5px] text-[#74571a] uppercase md:hidden">{text("Celestial calendar")}</p>
-          <h2 id="cosmic-title" className="text-[30px] leading-[1.08] font-medium text-[#17150f] md:text-xl md:leading-normal md:font-semibold md:text-black">
-            {text("Upcoming Cosmic Events ")}
-          </h2>
-        </div>
-        <div className="flex flex-col gap-6 md:flex-row md:items-stretch md:gap-[21px]">
-          <div className="flex flex-col gap-2.5 md:w-[355px] md:shrink-0 md:justify-between md:gap-3" data-testid="cosmic-events">
+      <div className="today-grid" data-testid="client-overview">
+        <div className="today-primary">
+          <section className="sy-card" aria-labelledby="horoscope-title">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 id="horoscope-title" className="text-2xl">{text("Your horoscope")}</h2>
+              {h && <span className="sy-kicker">{h.sign_name}</span>}
+            </div>
+            {horoscopeBody}
+            {h && <p data-testid="focus-text" className="mt-4 text-sm italic"><strong>{text("What to focus on today")}</strong> · {h.focus}</p>}
+            {stats}
+          </section>
+          <section className="sy-card" aria-labelledby="cosmic-title" data-testid="cosmic-events">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 id="cosmic-title" className="text-2xl">{text("Your sky this week")}</h2>
+              <Link className="text-sm underline" href={`/${locale}/profile/chart`}>{text("Open my chart")} →</Link>
+            </div>
             {eventsError ? (
               <ErrorState error={eventsError} onRetry={fallbackEvents.reload} compact />
             ) : !events ? (
@@ -248,57 +227,27 @@ export function Overview({ name, user, horoscope }: { name: string; user: User; 
                 ))}
               </ul>
             )}
-          </div>
-          <aside
-            className="calc-olive flex flex-col gap-2 rounded-[12px] border-gold p-[18px] text-white md:min-h-[160px] md:flex-1 md:gap-3 md:rounded-[4px] md:border md:p-5"
-            data-tone="dark"
-            style={{ "--calc-texture": 0.2 } as React.CSSProperties}
-            aria-labelledby="focus-title"
-          >
-            <h2 id="focus-title" className="flex items-center gap-2 text-[10px] font-bold tracking-[0.8px] uppercase md:text-sm md:font-semibold md:tracking-normal md:normal-case">
-              <Sparkles aria-hidden className="hidden size-4 text-[#e9cf86] md:block" />
-              {text("What to focus on today")}
-            </h2>
-            {h ? (
-              <p className="text-[15px] leading-[1.45] md:text-base md:leading-6" data-testid="focus-text">
-                “{h.focus}”
-              </p>
-            ) : horoscope.error ? (
-              <p className="text-[15px] leading-[1.45] md:text-base md:leading-6">
-                {text("Take a moment to reflect on your intentions today.")}
-              </p>
-            ) : (
-              <SkeletonText lines={2} className="opacity-60" />
-            )}
-          </aside>
+          </section>
+          <ReferralCard />
+          <ClientOrders />
         </div>
-      </section>
-
-      <section className="hidden border-t border-gold pt-6 md:block" aria-labelledby="horoscope-title">
-        <div className="flex items-start gap-10">
-          <div className="w-40 shrink-0">
-            <h2 id="horoscope-title" className="text-xl font-semibold">
-              {text("Your horoscope")}
-            </h2>
-            {h ? (
-              <p className="mt-1 text-sm font-light">
-                <span className="block">{horoscopeDate}</span>
-                <span className="block text-xs tracking-wide text-[#74571a] uppercase">{h.sign_name}</span>
-              </p>
-            ) : null}
-          </div>
-          <div className="min-w-0 flex-1">{horoscopeBody}</div>
-        </div>
-      </section>
-
-      <ClientOrders />
+        <aside className="today-secondary">
+          <FreeMinutes minutes={wallet?.free_minutes ?? 0} />
+          <AdvisorStrip heading="Online now" onlineOnly className="sy-card today-advisors" />
+          <section className="sy-card">
+            <h2 className="sy-kicker">{text("Your balance")}</h2>
+            <p className="my-3 text-3xl">{wallet ? text("{value0} credits", { value0: wallet.balance.toLocaleString(locale) }) : "—"}</p>
+            <Button asChild variant="outlined" size="m"><TopUpLink href={`/${locale}/credits`}>{text("Top up credits")}</TopUpLink></Button>
+          </section>
+          <EmailVerificationNotice />
+          <OnboardingChecklist />
+        </aside>
     </div>
   );
 }
 
 function CosmicEventCard({ item, now }: { item: CosmicItem; now: Date }) {
   const { text, locale } = useI18n();
-  const Icon = item.kind === "lunar" ? Moon : Zap;
   const date = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" });
   const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
   const when = item.ongoing && item.end ? text("Until {value0}", { value0: date.format(item.end) }) : `${date.format(item.at)} • ${time.format(item.at)}`;
@@ -316,15 +265,15 @@ function CosmicEventCard({ item, now }: { item: CosmicItem; now: Date }) {
           ? text("Tomorrow")
           : text("{count} days left", { count: days });
   return (
-    <li className="flex items-center gap-3 rounded-[12px] border border-gold bg-[#d6d0bc] p-[14px] md:gap-4 md:rounded-[4px] md:bg-warm-gray md:p-4" data-kind={item.kind}>
-      <span aria-hidden className="flex size-[38px] shrink-0 items-center justify-center rounded-full border border-gold bg-sage text-[#fbf6e9] md:size-10">
-        <Icon className="size-5" strokeWidth={1.5} />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-[3px] md:gap-0.5">
-        <h3 className="text-[15px] font-semibold text-[#17150f] md:text-base md:text-black">{item.title}</h3>
-        <p className="text-[10px] text-[var(--muted-ink)] md:text-[13px] md:text-black">{when}</p>
+    <li className="flex items-center gap-3 border-b border-theme-border py-3 last:border-0" data-kind={item.kind}>
+      <time dateTime={item.at.toISOString()} className="grid size-12 shrink-0 place-content-center rounded-xl bg-theme-surface-2 text-center text-sm">
+        {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(item.at)}
+      </time>
+      <div className="min-w-0 flex-1">
+        <h3 className="font-medium">{item.title}</h3>
+        <p className="text-sm text-theme-text-muted">{when}</p>
       </div>
-      <span className="shrink-0 text-[9px] text-[var(--muted-ink)] md:text-xs md:font-light md:text-black">{left}</span>
+      <span className="max-w-[32%] rounded-full bg-theme-accent-soft px-3 py-1 text-center text-xs text-theme-accent-strong">{left}</span>
     </li>
   );
 }

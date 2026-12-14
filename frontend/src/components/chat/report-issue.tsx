@@ -114,7 +114,7 @@ function OutcomeView({ outcome, onClose }: { outcome: Outcome; onClose: () => vo
         </div>
       </div>
       {outcome.reference ? (
-        <p className="rounded-lg border border-gold/50 bg-white px-4 py-3 text-center">
+        <p className="rounded-lg border border-gold/50 bg-theme-surface px-4 py-3 text-center">
           <span className="block text-xs text-ink/75">{text("Reference")}</span>
           <span className="font-display text-xl tracking-wider [overflow-wrap:anywhere]" data-testid="report-reference">
             {outcome.reference}
@@ -132,12 +132,12 @@ function FailureNotice({ failure, onRetry, onClose, busy }: { failure: ReportFai
   let message: string;
   let cta: React.ReactNode;
   const retry = (
-    <Button type="button" size="sm" variant="outline" className="h-9 border-danger/50 bg-white" onClick={onRetry} disabled={busy} data-testid="report-retry">
+    <Button type="button" size="sm" variant="outline" className="h-9 border-danger/50 bg-theme-surface" onClick={onRetry} disabled={busy} data-testid="report-retry">
       {text(busy ? "Sending…" : "Retry")}
     </Button>
   );
   const close = (
-    <Button type="button" size="sm" variant="outline" className="h-9 border-danger/50 bg-white" onClick={onClose}>
+    <Button type="button" size="sm" variant="outline" className="h-9 border-danger/50 bg-theme-surface" onClick={onClose}>
       {text("Back to chat")}
     </Button>
   );
@@ -180,7 +180,7 @@ function FailureNotice({ failure, onRetry, onClose, busy }: { failure: ReportFai
       cta = (
         <>
           {retry}
-          <Button asChild size="sm" variant="outline" className="h-9 border-danger/50 bg-white">
+          <Button asChild size="sm" variant="outline" className="h-9 border-danger/50 bg-theme-surface">
             <Link href={`/${locale}/contact`}>{text("Contact support")}</Link>
           </Button>
         </>
@@ -286,7 +286,7 @@ function ReportForm({ target, onOutcome, onClose }: { target: ReportIssueTarget;
                   {CHAT_REPORT_REASONS.map((value) => (
                     <label
                       key={value}
-                      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-gold/50 bg-white px-3 py-2 text-sm transition-colors hover:border-gold has-data-checked:border-amber has-data-checked:bg-cream has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-gold/50 bg-theme-surface px-3 py-2 text-sm transition-colors hover:border-gold has-data-checked:border-amber has-data-checked:bg-cream has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
                     >
                       <RadioGroupItem value={value} data-testid={`report-reason-${value}`} />
                       <span>{text(chatReportReasonLabels[value])}</span>
@@ -312,7 +312,7 @@ function ReportForm({ target, onOutcome, onClose }: { target: ReportIssueTarget;
               maxLength={CHAT_REPORT_DETAILS_MAX + 200}
               disabled={busy}
               placeholder={text("What happened, and when? Please do not include passwords or card numbers.")}
-              className="min-h-24 resize-y bg-white"
+              className="min-h-24 resize-y bg-theme-surface"
               autoComplete="off"
               onFocus={(event) => {
                 // Keep the field visible above the phone keyboard.

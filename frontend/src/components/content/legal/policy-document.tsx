@@ -9,14 +9,14 @@ import { cn } from "@/lib/utils";
 const policyDate = (iso: string) => iso.split("-").reverse().join(".");
 
 const focusRing = "focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]";
-const textLink = cn("inline-flex min-h-11 items-center font-serif text-base text-[#3d332a] underline decoration-[#c29a3d] underline-offset-2 hover:text-ink", focusRing);
+const textLink = cn("inline-flex min-h-11 items-center font-serif text-base text-theme-text underline decoration-[#c29a3d] underline-offset-2 hover:text-ink", focusRing);
 
 function ContentsList({ doc }: { doc: LegalDocumentContent }) {
   return (
     <ol className="flex flex-col">
       {doc.sections.map((section) => (
         <li key={section.id}>
-          <a href={`#${section.id}`} className={cn("flex min-h-11 items-center font-serif text-base leading-normal text-[#3d332a] underline-offset-2 hover:text-ink hover:underline", focusRing)}>
+          <a href={`#${section.id}`} className={cn("flex min-h-11 items-center font-serif text-base leading-normal text-theme-text underline-offset-2 hover:text-ink hover:underline", focusRing)}>
             {`${section.n}. ${section.title}`}
           </a>
         </li>
@@ -62,7 +62,7 @@ export function PolicyDocument({ id, doc, locale }: { id: LegalDocumentId; doc: 
       <div className="w-full px-4 pt-8 pb-4 sm:px-6 md:pt-12 lg:px-12">
         <div className="mx-auto flex w-full max-w-[1184px] flex-col gap-6">
           <nav aria-label={policy.breadcrumb.current} className="lg:hidden">
-            <ol className="flex items-center gap-3 font-serif text-base text-[#3d332a]">
+            <ol className="flex items-center gap-3 font-serif text-base text-theme-text">
               <li>
                 <a href={`/${locale}`} className={cn("inline-flex min-h-11 items-center underline underline-offset-2", focusRing)}>
                   {policy.breadcrumb.home}
@@ -73,7 +73,7 @@ export function PolicyDocument({ id, doc, locale }: { id: LegalDocumentId; doc: 
             </ol>
           </nav>
           <header className="flex flex-col gap-4">
-            <p className="font-serif text-base tracking-[1px] text-[#3d332a] uppercase">
+            <p className="font-serif text-base tracking-[1px] text-theme-text uppercase">
               <span aria-hidden>✦ </span>
               {meta.badge}
             </p>
@@ -81,7 +81,7 @@ export function PolicyDocument({ id, doc, locale }: { id: LegalDocumentId; doc: 
               {meta.title}
             </h1>
           </header>
-          <p className="flex flex-col gap-2 font-serif text-base leading-relaxed text-[#3d332a] sm:flex-row sm:gap-6">
+          <p className="flex flex-col gap-2 font-serif text-base leading-relaxed text-theme-text sm:flex-row sm:gap-6">
             <span>
               {labels.effective} <time dateTime={meta.effective}>{policyDate(meta.effective)}</time>
             </span>
@@ -96,7 +96,7 @@ export function PolicyDocument({ id, doc, locale }: { id: LegalDocumentId; doc: 
       <div className="w-full px-4 pt-4 pb-16 sm:px-6 lg:px-12">
         <div className="mx-auto flex w-full max-w-[1184px] flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
           <details className="rounded-md border border-warm-gray bg-cream-light lg:hidden">
-            <summary className={cn("flex min-h-11 cursor-pointer items-center px-4 font-serif text-base font-semibold text-[#3d332a] uppercase", focusRing)}>{labels.toc}</summary>
+            <summary className={cn("flex min-h-11 cursor-pointer items-center px-4 font-serif text-base font-semibold text-theme-text uppercase", focusRing)}>{labels.toc}</summary>
             <nav id="toc-mobile" aria-label={labels.toc} className="px-4 pb-3">
               <ContentsList doc={doc} />
             </nav>
@@ -104,7 +104,7 @@ export function PolicyDocument({ id, doc, locale }: { id: LegalDocumentId; doc: 
 
           <aside className="hidden w-[232px] shrink-0 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
             <nav id="toc" aria-labelledby="legal-toc-title" className="py-6">
-              <h2 id="legal-toc-title" className="mb-3 font-serif text-base leading-snug font-semibold text-[#3d332a] uppercase">
+              <h2 id="legal-toc-title" className="mb-3 font-serif text-base leading-snug font-semibold text-theme-text uppercase">
                 {labels.toc}
               </h2>
               <ContentsList doc={doc} />
@@ -113,7 +113,7 @@ export function PolicyDocument({ id, doc, locale }: { id: LegalDocumentId; doc: 
 
           <article
             aria-labelledby="legal-title"
-            className="paper-overlay min-w-0 flex-1 rounded-md border border-warm-gray bg-cream px-5 py-10 font-serif text-base leading-[1.75] text-[#2d241e] sm:px-10 md:px-20 md:py-12 md:text-[18px] lg:max-w-[920px] print:border-0 print:px-0"
+            className="paper-overlay min-w-0 flex-1 rounded-md border border-warm-gray bg-cream px-5 py-10 font-serif text-base leading-[1.75] text-theme-text sm:px-10 md:px-20 md:py-12 md:text-[18px] lg:max-w-[920px] print:border-0 print:px-0"
           >
             <div className="relative z-10 flex flex-col gap-8 wrap-anywhere [&_h4]:mt-2 [&_h4]:mb-0 [&_h4]:text-[20px] [&_h4]:leading-snug [&_p]:my-0 [&_ul]:my-0">
               <div className="flex flex-col gap-4">
@@ -123,7 +123,7 @@ export function PolicyDocument({ id, doc, locale }: { id: LegalDocumentId; doc: 
               </div>
               {doc.sections.map((section) => (
                 <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-4 border-t border-warm-gray pt-6">
-                  <h2 id={section.id} className="scroll-mt-28 font-serif text-2xl leading-snug font-semibold text-[#1a1612]">
+                  <h2 id={section.id} className="scroll-mt-28 font-serif text-2xl leading-snug font-semibold text-theme-text">
                     {`${section.n}. ${section.title}`}
                   </h2>
                   {section.blocks.map((block, index) => (
@@ -132,7 +132,7 @@ export function PolicyDocument({ id, doc, locale }: { id: LegalDocumentId; doc: 
                 </section>
               ))}
               <nav aria-labelledby="legal-related-title" className="flex flex-col gap-3 border-t border-warm-gray pt-6">
-                <p id="legal-related-title" className="text-lg leading-snug font-semibold text-[#1a1612]">
+                <p id="legal-related-title" className="text-lg leading-snug font-semibold text-theme-text">
                   {policy.related.title}
                 </p>
                 <ul className="flex flex-col gap-1 md:flex-row md:gap-6">

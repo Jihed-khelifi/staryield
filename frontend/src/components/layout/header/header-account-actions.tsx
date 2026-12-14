@@ -9,8 +9,8 @@ import { TopUpLink } from "@/components/billing/top-up/top-up-provider"; // revi
 
 /**
  * What a signed-in user sees at the end of every site header: an advisor's
- * wallet and availability, or a client's balance (opens the top-up in place),
- * then the notification bell and the account menu. One component for the
+ * wallet and availability, or a client's notification bell and balance (opens the top-up
+ * in place), followed by the account menu. One component for the
  * public and the app header, so they cannot drift.
  */
 export function HeaderAccountActions() {
@@ -19,6 +19,7 @@ export function HeaderAccountActions() {
   if (user?.role === "psychic") return <AdvisorHeaderActions />;
   return (
     <>
+      <NotificationBell />
       {user?.role === "client" ? (
         // revisions 5.0: the balance opens the top-up in place; the href stays for middle-click and no-JS.
         <TopUpLink
@@ -26,14 +27,13 @@ export function HeaderAccountActions() {
           className="balance-pill"
           aria-label={text("Balance: {value0} credits", { value0: wallet?.balance ?? 0 })}
         >
-          <span className="lg:hidden">✦ </span>
-          <span className="hidden lg:inline">{text("Balance: ")}</span>
+          <span aria-hidden className="text-theme-accent">✦ </span>
           {(wallet?.balance ?? 0).toLocaleString(locale)}{" "}
-          <span className="balance-pill-unit md:capitalize">{text("credits")}</span>
+          <span className="balance-pill-unit">{text("credits")}</span>
+          <span className="gold-button ml-1 hidden px-2 py-0.5 text-xs min-[380px]:inline !rounded-full !font-serif !normal-case">{text("top up")}</span>
         </TopUpLink>
       ) : null}
-      <NotificationBell />
-      <UserMenu className="user-menu-trigger hidden md:flex" />
+      <UserMenu className="user-menu-trigger hidden lg:flex" />
     </>
   );
 }

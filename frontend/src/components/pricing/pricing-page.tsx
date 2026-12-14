@@ -9,7 +9,7 @@ import { PricingHero } from "@/components/pricing/pricing-hero";
 import { PricingProvider } from "@/components/pricing/pricing-context";
 
 /**
- * Public pricing (Figma 1352:2360 desktop / 1352:2361 mobile). `initial` is
+ * Public pricing (Figma 1564:34682 desktop / 1407:9480 mobile). `initial` is
  * the catalog the server fetched (null when the API was unavailable: the page
  * then renders everything but the prices, with a Retry).
  */
@@ -20,8 +20,8 @@ export function PricingPage({ initial }: { initial: PricingSummary | null }) {
         <PricingHero />
         <PackGrid />
         <CreditSteps />
-        <PricingFaq />
         <FinalCta />
+        <PricingFaq />
       </div>
     </PricingProvider>
   );

@@ -12,8 +12,8 @@ test.describe("visitors", { tag: "@responsive" }, () => {
     await page.goto("/en/about");
     const header = siteHeader(page);
     // The mobile project hides the desktop nav behind the menu sheet.
-    const desktop = await header.getByRole("navigation").getByRole("link", { name: "Psychics" }).isVisible();
-    if (desktop) await expect(header.getByRole("link", { name: "Psychics" })).toHaveAttribute("href", "/en#psychics");
+    const desktop = await header.getByRole("navigation").getByRole("link", { name: "Our Advisors" }).isVisible();
+    if (desktop) await expect(header.getByRole("link", { name: "Our Advisors" })).toHaveAttribute("href", "/en#psychics");
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Browse Psychics" })).toHaveAttribute("href", "/en#psychics");
     await page.goto("/en");
     await expect(page.getByRole("link", { name: "Explore Advisors" }).first()).toHaveAttribute("href", "/en#psychics");
@@ -91,6 +91,6 @@ test.describe("signed-in customers", () => {
     await page.goto("/en/psychics");
     await expect(page.locator("article.advisor-card").first()).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/en/psychics");
-    await expect(siteHeader(page).getByRole("link", { name: "Psychics" }).first()).toHaveAttribute("href", "/en/psychics");
+    await expect(siteHeader(page).getByRole("link", { name: "Our Advisors" }).first()).toHaveAttribute("href", "/en/psychics");
   });
 });

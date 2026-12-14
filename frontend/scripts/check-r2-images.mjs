@@ -1,3 +1,4 @@
+import { checkNoBinaries } from "./binary-assets.mjs";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { extname, join } from "node:path";
@@ -51,17 +52,9 @@ await Promise.all(Array.from({ length: 8 }, async () => {
 }));
 if (failures.length) throw new Error(failures.join("\n"));
 
-// 3. No image or sound binaries in the repository (they belong in R2).
-const imageTypes = new Set([".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".avif", ".ico", ".m4a", ".mp3", ".wav", ".ogg"]);
-async function checkNoImages(directory) {
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const file = `${directory}/${entry.name}`;
-    if (entry.isDirectory()) await checkNoImages(file);
-    else if (imageTypes.has(extname(file).toLowerCase())) throw new Error(`Binary asset remains in repository: ${file}`);
-  }
-}
+// 3. No image, sound or font binaries in the repository (they belong in R2).
 if (!process.argv.includes("--before-removal")) {
-  await checkNoImages("public");
-  await checkNoImages("src");
+  await checkNoBinaries("public");
+  await checkNoBinaries("src");
 }
-console.log(`Verified ${verified} public R2 assets (images and sounds): checksums, MIME types, cache headers, and production CORS; every asset URL in src/ is registered.`);
+console.log(`Verified ${verified} public R2 assets (images, sounds and fonts): checksums, MIME types, cache headers, and production CORS; every asset URL in src/ is registered.`);

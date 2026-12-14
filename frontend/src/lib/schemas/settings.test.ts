@@ -18,7 +18,7 @@ const valid = {
   profile: { birth_date: "1990-03-14", birth_time: "08:45", time_unknown: false, place: { id: "gn:2988507", label: "Paris, France" } as { id: string; label: string } | null },
   notifications: { email: true, push: false, marketing: false, horoscope: true, events: false, chart: false },
   privacy: { share_birth_details_with_advisors: false },
-  appearance: { theme: "Warm Beige", locale: "en", time_zone: "Europe/Paris" },
+  appearance: { theme: "light", locale: "en", time_zone: "Europe/Paris" },
 };
 
 const withProfile = (profile: Partial<typeof valid.profile>) => ({ ...valid, profile: { ...valid.profile, ...profile } });

@@ -28,9 +28,9 @@ export function EmailVerificationStatus({ verified }: { verified: boolean }) {
   }
   return (
     <div className="flex flex-col gap-2" data-testid="email-unverified">
-      <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--settings-text)]">
+      <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--sy-theme-text)]">
         {/* The gold marks the state (icon contrast 3:1); the label keeps the text colour (4.5:1 on every card background). */}
-        <MailWarning aria-hidden className="size-4 shrink-0 text-[var(--settings-gold-text)]" />
+        <MailWarning aria-hidden className="size-4 shrink-0 text-[var(--sy-theme-accent-strong)]" />
         <span>{text("Not verified")}</span>
       </p>
       {user ? <ResendVerification /> : null}

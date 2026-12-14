@@ -44,6 +44,8 @@ var ageExempt = []ageExemption{
 	{"* /api/v1/analytics/", "anonymous analytics ingestion"},
 	{"POST /api/v1/client-logs", "anonymous client error logging"},
 	{"GET /api/v1/time", "public"},
+	{"GET /api/v1/articles", "public index of published editorial content, no account or reading required"},
+	{"GET /api/v1/articles/:slug", "read-only public article, no personal data or advisor interaction"},
 	{"GET /api/v1/site/config", "public site configuration"},
 	{"GET /api/v1/consent-policy", "public"},
 	{"GET /api/v1/push/config", "public VAPID key"},

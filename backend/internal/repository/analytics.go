@@ -45,6 +45,7 @@ type NameCount struct {
 
 // AnalyticsRepository persists and aggregates analytics events.
 type AnalyticsRepository interface {
+	Quiz(context.Context, time.Time, time.Time, QuizFilter) ([]QuizRow, error)
 	InsertBatch(ctx context.Context, events []domain.AnalyticsEvent) (int64, error)
 	List(ctx context.Context, f EventFilter) ([]domain.AnalyticsEvent, error)
 	Timeseries(ctx context.Context, name string, from, to time.Time, interval string) ([]SeriesPoint, error)

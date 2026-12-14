@@ -246,11 +246,15 @@ func TestLotsPurchaseChatQuoteAndAdminRefundClawsBackOnlyThatLot(t *testing.T) {
 // (the steps of startedSessionWith, without registering or buying).
 func startedSessionOn(t *testing.T, e *env, psychic, client *client) (*client, *client, *ws, *ws, service.SessionView) {
 	t.Helper()
+	return startWithPauseMode(t, e, psychic, client, false)
+}
+func startWithPauseMode(t *testing.T, e *env, psychic, client *client, pause bool) (*client, *client, *ws, *ws, service.SessionView) {
+	t.Helper()
 	pws := psychic.goOnline()
 	cws := client.connect("")
 	var requested service.SessionView
 	client.must(http.StatusCreated, http.MethodPost, "/api/v1/chat/sessions", map[string]any{
-		"psychic_slug": psychic.slug(), "request_key": uniq("req-key-")}, &requested)
+		"psychic_slug": psychic.slug(), "request_key": uniq("req-key-"), "pause_on_hold": pause}, &requested)
 	pws.waitFor(realtime.EventSessionRequested, 5*time.Second)
 	cws.mustAck(realtime.FrameSessionJoin, map[string]any{"session_id": requested.ID})
 	psychic.must(http.StatusOK, http.MethodPost, "/api/v1/chat/sessions/"+requested.ID.String()+"/accept", nil, nil)

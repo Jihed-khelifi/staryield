@@ -49,12 +49,12 @@ describe("public header", () => {
     expect(within(drawer).getByRole("link", { name: "Pricing" }).getAttribute("href")).toBe("/en/pricing");
   });
 
-  it("lists the advisors and the tools, and leaves out pages that do not exist yet", () => {
+  it("lists the advisors, tools and articles", () => {
     renderWithI18n(<SiteHeader publicSite />);
     const nav = screen.getByRole("navigation", { name: "Menu" });
     expect(within(nav).getByRole("link", { name: "Our Advisors" }).getAttribute("href")).toBe("/en#psychics");
     expect(within(nav).getByTestId("tools-trigger")).toBeTruthy();
-    expect(within(nav).queryByRole("link", { name: "Articles" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Articles" }).getAttribute("href")).toBe("/en/articles");
   });
 
   it("opens the tools menu with the calculators and the live advisors card", async () => {
@@ -67,19 +67,18 @@ describe("public header", () => {
     expect(within(menu).getByRole("link", { name: /zodiac compatibility/i }).getAttribute("href")).toBe("/en/compatibility");
     expect(within(menu).getByRole("link", { name: /live tarot reading/i }).getAttribute("href")).toBe("/en#psychics");
     expect(within(menu).getByRole("link", { name: "MEET THE ADVISORS" })).toBeTruthy();
-    // The free tarot reading has no page yet: no dead link.
-    expect(within(menu).queryByRole("link", { name: /free tarot reading/i })).toBeNull();
+    expect(within(menu).getByRole("link", { name: /free tarot reading/i }).getAttribute("href")).toBe("/en/tarot-reading");
   });
 
-  it("shows the language in the preferences pill and never an appearance switch while the theme toggle is off", async () => {
+  it("shows the language in the preferences pill and appearance switch", async () => {
     const u = userEvent.setup();
     renderWithI18n(<SiteHeader publicSite />);
     const pill = screen.getByTestId("preferences-trigger");
     expect(pill.textContent).toContain("EN");
     await u.click(pill);
     expect(await screen.findByRole("button", { name: "Français" })).toBeTruthy();
-    expect(screen.queryByRole("radiogroup", { name: "Appearance" })).toBeNull();
-    expect(screen.queryByText("dark")).toBeNull();
+    expect(screen.getByRole("radiogroup", { name: "Appearance" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Dark" })).toBeTruthy();
   });
 
   it("shows a signed-out visitor a Sign up link in the bar itself, shown below lg only, next to the menu trigger", () => {
@@ -99,7 +98,7 @@ describe("public header", () => {
     renderWithI18n(<SiteHeader publicSite />);
     await u.click(screen.getByTestId("mobile-menu-trigger"));
     const drawer = await screen.findByRole("dialog");
-    expect(within(drawer).getByRole("link", { name: "SIGN UP · 10 MIN FREE" }).getAttribute("href")).toBe("/en/signup");
+    expect(within(drawer).getByRole("link", { name: "Sign Up" }).getAttribute("href")).toBe("/en/signup");
     expect(within(drawer).getByRole("link", { name: "LOG IN" }).getAttribute("href")).toBe("/en/login");
     const tools = within(drawer).getByRole("button", { name: "Tools" });
     expect(tools.getAttribute("aria-expanded")).toBe("false");

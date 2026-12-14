@@ -43,12 +43,19 @@ export function ChatUnreadProvider({ children }: { children: React.ReactNode }) 
     });
   }, []);
 
+  // A response started before a newer socket count must not restore an old badge.
+  const pending = React.useRef<AbortController | null>(null);
   const fetchCount = React.useCallback(
-    (signal?: AbortSignal) => {
+    () => {
       const owner = ownerRef.current;
       if (!owner) return;
-      chatApi.unreadCount(signal).then(
-        (r) => apply(owner, r),
+      pending.current?.abort();
+      const request = new AbortController();
+      pending.current = request;
+      chatApi.unreadCount(request.signal).then(
+        (r) => {
+          if (!request.signal.aborted) apply(owner, r);
+        },
         (err) => {
           const e = toApiError(err);
           if (e.code !== "aborted") logger.debug("chat unread failed", { code: String(e.code) });
@@ -60,13 +67,14 @@ export function ChatUnreadProvider({ children }: { children: React.ReactNode }) 
 
   React.useEffect(() => {
     if (!userId) return;
-    const ctrl = new AbortController();
-    fetchCount(ctrl.signal);
-    return () => ctrl.abort();
+    fetchCount();
+    return () => pending.current?.abort();
   }, [userId, fetchCount]);
 
   useRealtimeEvent<Partial<ChatUnread>>("chat.unread", (d) => {
-    if (userId && d) apply(userId, d);
+    if (!userId || !d) return;
+    pending.current?.abort();
+    apply(userId, d);
   });
   useRealtimeEvent("resync_required", () => fetchCount());
   // Every hello, the first one included: a message stored between the initial

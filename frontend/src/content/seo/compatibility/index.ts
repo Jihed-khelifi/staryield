@@ -10,6 +10,7 @@ import { zodiacIconUrl } from "@/lib/astro-icons";
 import { SKY_SEO_IMAGE } from "@/lib/seo/site";
 import {
   ALL_PAIRS,
+  zodiacRoute,
   ASPECTS,
   MODALITIES,
   aspectBetween,
@@ -45,7 +46,7 @@ export function pairRoute(a: ZodiacSign, b: ZodiacSign): string {
 }
 
 /** The zodiac glyph artwork of a sign (transparent SVG on R2, 48 × 48 box). */
-function signArtwork(sign: ZodiacSign) {
+export function signArtwork(sign: ZodiacSign) {
   return { src: zodiacIconUrl(sign) ?? "", width: 48, height: 48 };
 }
 
@@ -171,6 +172,9 @@ export function compatibilityPage(locale: Locale, slug: string): SeoPage | null 
     related: {
       heading: frame.related,
       links: [
+        ...(facts.same ? [a] : [a, b]).map((sign) => ({
+          label: SIGN_NAMES[locale][sign], href: zodiacRoute(sign),
+        })),
         ...relatedPairs(a, b).map((other) => ({
           label: frame.h1(SIGN_NAMES[locale][other.a], SIGN_NAMES[locale][other.b], other.a === other.b),
           href: pairRoute(other.a, other.b),

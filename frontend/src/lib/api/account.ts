@@ -12,7 +12,7 @@ import type { Page, SessionResponse } from "@/lib/api/types";
 
 // --- Settings (GET/PATCH /me/settings) ---------------------------------------
 
-export type ThemeName = "Warm Beige" | "Light Cream";
+export type { ThemeLabel as ThemeName } from "@/lib/theme";
 export type HouseSystem = "placidus" | "whole_sign" | "equal";
 export type ConsentCategory = "analytics" | "marketing_attribution" | "personalization";
 

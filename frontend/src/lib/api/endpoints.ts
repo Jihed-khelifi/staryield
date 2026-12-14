@@ -154,8 +154,8 @@ export const psychicsApi = {
   /** Numbered directory page; filters are optional. */
   browse: (query: DirectoryQuery = {}, signal?: AbortSignal) => api<DirectoryPage>("/api/v1/psychics", { query, signal }),
   /** Home-page selection: available advisors first, then best rated (1–6). */
-  featured: (limit?: number, signal?: AbortSignal) => api<FeaturedList>("/api/v1/psychics/featured", { query: { limit }, signal }),
-  get: (slug: string, signal?: AbortSignal) => api<Psychic>(`/api/v1/psychics/${encodeURIComponent(slug)}`, { signal }),
+  featured: (limit?: number, signal?: AbortSignal, reviews = false) => api<FeaturedList>("/api/v1/psychics/featured", { query: { limit, reviews: reviews ? 1 : undefined }, signal }),
+  get: (slug: string, signal?: AbortSignal) => api<Psychic>(`/api/v1/psychics/${encodeURIComponent(slug)}`, { signal, query: { related: 1 } }),
   setAvailability: (availability: Availability) => api<Psychic>("/api/v1/psychic/availability", { method: "PATCH", body: { availability } }),
   earnings: () => api<EarningsReport>("/api/v1/psychic/earnings"),
   /** Withdrawable earnings for the header wallet pill. */
@@ -225,7 +225,7 @@ export const chatApi = {
   markRead: (conversationId: string, messageId: string) =>
     api<void>(`/api/v1/chat/conversations/${conversationId}/read`, { method: "POST", body: { message_id: messageId }, idempotent: true }),
   start: (psychic_slug: string, request_key: string = newId()) =>
-    api<ChatSession>("/api/v1/chat/sessions", { method: "POST", body: { psychic_slug, request_key }, idempotent: true }),
+    api<ChatSession>("/api/v1/chat/sessions", { method: "POST", body: { psychic_slug, request_key, pause_on_hold: true }, idempotent: true }),
   sessions: (status?: string, cursor?: string) => api<Page<ChatSession>>("/api/v1/chat/sessions", { query: { status, cursor } }),
   session: (id: string) => api<ChatSession>(`/api/v1/chat/sessions/${id}`),
   /** Unread messages over all of the caller's conversations (§18). */

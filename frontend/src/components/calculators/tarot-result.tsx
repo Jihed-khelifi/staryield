@@ -49,7 +49,7 @@ export function TarotBirthResultView({ result, date }: { result: TarotBirthResul
                 height={355}
                 className={cn("h-auto rounded-xl border-2 border-gold shadow-md", many ? "w-[min(40vw,190px)] md:w-[210px]" : "w-[min(60vw,240px)] md:w-[260px]")}
               />
-              <p className="font-display text-2xl tracking-[2px] text-[#8a6a1f]" data-testid="birth-card-numeral">
+              <p className="font-display text-2xl tracking-[2px] text-theme-accent-strong" data-testid="birth-card-numeral">
                 {cardNumeral(card)}
               </p>
               <p className="font-display text-sm tracking-[1.6px] uppercase">{text(roleOf(index, cards.length))}</p>
@@ -106,7 +106,7 @@ export function TarotBirthResultView({ result, date }: { result: TarotBirthResul
           <p className="text-base leading-normal font-light">
             {text("We add your birth month, day and year, then keep adding the digits of the total until it is 22 or less. The cards run from your personality card to your soul card.")}
           </p>
-          <p className="font-display text-lg tracking-[0.5px] text-[#8a6a1f] md:text-xl" data-testid="tarot-steps">
+          <p className="font-display text-lg tracking-[0.5px] text-theme-accent-strong md:text-xl" data-testid="tarot-steps">
             {tarotBirthSteps(date, result)}
           </p>
           {many ? (

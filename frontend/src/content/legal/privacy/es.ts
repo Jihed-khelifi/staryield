@@ -4,9 +4,9 @@ import type { LegalDocumentContent } from "@/content/legal/types";
 
 const content: LegalDocumentContent = {
   "meta": {
-    "version": "2026-12-06",
-    "effective": "2026-12-06",
-    "lastUpdated": "2026-12-06",
+    "version": "2026-12-14",
+    "effective": "2026-12-14",
+    "lastUpdated": "2026-12-14",
     "badge": "ACUERDO DE PRIVACIDAD DE STARYIELD",
     "title": "Política de Privacidad"
   },
@@ -166,6 +166,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Datos de actividad en línea. Registramos cómo interactúa con los Servicios, por ejemplo, qué páginas y funciones utiliza, sus lecturas y pedidos, y si abre las notificaciones que le enviamos. Nuestra analítica es propia: se almacena en nuestros propios sistemas y no se comparte con redes publicitarias."
+        },
+        {
+          "type": "p",
+          "text": "Cuestionario. El navegador utiliza sus elecciones para sugerir asesores. Procesamos su fecha de nacimiento para calcular el signo solar. El registro por correo guarda su nombre y fecha de nacimiento en el perfil. Guardar el progreso o salir para iniciar sesión puede conservar las respuestas en esta pestaña durante 30 minutos. Un borrador con su tema y estilo preferido puede permanecer siete días en este dispositivo. El asesor solo lo ve si lo envía. Si la analítica está activa, registramos pasos, tiempos y acciones con identificadores aleatorios y podemos relacionarlos con registros, inicios de chat y compras durante las 24 horas posteriores a la entrada. Estos eventos excluyen respuestas y mensajes."
         },
         {
           "type": "p",
@@ -341,7 +345,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Respuestas ocultas durante una espera. Si una consulta en vivo se pone en espera porque se agotaron sus minutos gratuitos o sus Créditos (véanse nuestros [Términos de uso](/terms#free-trials-and-promotional-offers)), las respuestas que el asesor escribe entretanto se almacenan como cualquier otro mensaje, pero permanecen ocultas para usted hasta que continúe la consulta o decida revelarlas; registramos la espera, cuántas respuestas ocultó y, si las revela, el cargo correspondiente. Las respuestas ocultas se incluyen en su exportación de datos (véase la [Sección 5](#your-privacy-rights))."
+          "text": "En los nuevos chats, la espera de pago pausa la facturación y el envío para ambos participantes. Los mensajes anteriores siguen visibles. Si recarga a tiempo, la consulta se reanuda a la tarifa indicada y se cobra el minuto siguiente. En caso contrario, la consulta termina. Las reglas siguientes sobre respuestas ocultas solo se aplican a chats anteriores compatibles. Respuestas ocultas durante una espera. Si una consulta en vivo se pone en espera porque se agotaron sus minutos gratuitos o sus Créditos (véanse nuestros [Términos de uso](/terms#free-trials-and-promotional-offers)), las respuestas que el asesor escribe entretanto se almacenan como cualquier otro mensaje, pero permanecen ocultas para usted hasta que continúe la consulta o decida revelarlas; registramos la espera, cuántas respuestas ocultó y, si las revela, el cargo correspondiente. Las respuestas ocultas se incluyen en su exportación de datos (véase la [Sección 5](#your-privacy-rights))."
         },
         {
           "type": "h3",
@@ -795,6 +799,10 @@ const content: LegalDocumentContent = {
         {
           "type": "p",
           "text": "Cuando ofrecemos y protegemos el inicio de sesión con Google: permitirle usar una cuenta que ya tiene en lugar de una contraseña nueva, y garantizar que un intento de inicio de sesión solo pueda completarlo el navegador que lo inició, para que nadie más pueda completar su inicio de sesión."
+        },
+        {
+          "type": "p",
+          "text": "Cuando valora a un asesor, su puntuación se utiliza para calcular las medias públicas. Su reseña puede aparecer en el perfil del asesor con su apodo o nombre y su foto. También podemos mostrar las puntuaciones y comentarios recientes en las páginas de inicio y de reseñas con el mes y el año, sin su nombre ni su foto. Evite incluir información personal en los comentarios. Contacte con soporte para solicitar la retirada de su reseña."
         },
         {
           "type": "p",
@@ -1354,9 +1362,16 @@ const content: LegalDocumentContent = {
               "Esencial"
             ],
             [
+              "sy.app.preferences.v1",
+              "Almacenamiento local",
+              "Oculta la selección de idioma y apariencia tras configurar la aplicación instalada.",
+              "Hasta que borre los datos del sitio",
+              "Esencial"
+            ],
+            [
               "sy_theme",
               "Cookie",
-              "Recuerda su tema para que las páginas se carguen con sus colores",
+              "Recuerda su tema. El modo sistema sigue los ajustes del navegador. Al iniciar sesión, puede guardar su preferencia en su perfil.",
               "1 año",
               "Esencial"
             ],

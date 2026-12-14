@@ -26,7 +26,8 @@ import { AuthCard, AuthShell, clearSignupEmail, readSignupEmail } from "./auth-c
 import { NewPasswordFields } from "./new-password-fields";
 
 /** Step 2 of sign-up: choose a password, then the account is created. */
-export function SignupPasswordForm() {
+type QuizSignup = { email:string; name:string; birth:string; onBack:()=>void; invalid:()=>void; };
+export function SignupPasswordForm({ quiz }: {quiz?: QuizSignup}={}) {
   const { text, locale } = useI18n();
   const router = useRouter();
   const { setUser } = useSession();
@@ -55,20 +56,22 @@ export function SignupPasswordForm() {
     keepCreatorCode(value || null);
   };
 
+  const inQuiz=!!quiz;
   React.useEffect(() => {
     track("signup_step_viewed", { step: "password" });
-    if (!readSignupEmail()) router.replace(keepNext(`/${locale}/signup`, window.location.search, locale));
-  }, [locale, router]);
+    if (!inQuiz && !readSignupEmail()) router.replace(keepNext(`/${locale}/signup`, window.location.search, locale));
+  }, [locale, router, inQuiz]);
 
   async function submit(values: NewPasswordValues) {
     setEmailProblem(null);
     setCreatorCodeChecked(true);
     if (creatorCodeProblem(creatorCode)) {
+      quiz?.invalid();
       // The format is wrong: say so under the field, nothing is sent.
       document.getElementById("signup-creator-code")?.querySelector("input")?.focus();
       return;
     }
-    const input = { email: readSignupEmail(), password: values.password, accept_terms: true, locale };
+    const input = { email: quiz?.email ?? readSignupEmail(), ...(quiz && {display_name:quiz.name,birth_date:quiz.birth}), password: values.password, accept_terms: true, locale };
     if (!input.email) {
       router.replace(keepNext(`/${locale}/signup`, window.location.search, locale));
       return;
@@ -96,7 +99,7 @@ export function SignupPasswordForm() {
       forgetCreatorCode(); // creator program: so was the code
       track("signup_step_completed", { step: "password" });
       // The birth step ends sign-up and honours `?next=` (the chat the visitor came to book).
-      router.push(keepNext(`/${locale}/signup/birth`, window.location.search, locale));
+      if (!quiz) router.push(keepNext(`/${locale}/signup/birth`, window.location.search, locale));
     } catch (err) {
       const e = toApiError(err);
       if (e.code === "creator_code_unknown" || (e.code === "validation_failed" && e.fields["attribution.creator_code"])) {
@@ -109,17 +112,16 @@ export function SignupPasswordForm() {
         applyApiError(form, err, { text });
         if (e.code === "email_taken") setEmailProblem("taken");
       }
+      quiz?.invalid();
       track("error_displayed", { code: String(e.code), step: "password" });
     }
   }
 
-  return (
-    <AuthShell>
-      <ReferralWelcome placement="signup" />
+  const fields = (
       <Form {...form}>
         <AuthCard
           title="Create password"
-          onSubmit={form.handleSubmit(submit)}
+          onSubmit={form.handleSubmit(submit, quiz?.invalid)}
           pending={form.formState.isSubmitting}
           testId="signup-password-form"
         >
@@ -128,7 +130,7 @@ export function SignupPasswordForm() {
               <Link className="font-semibold underline" href={withNext(`/${locale}/login`, next)}>
                 {text("Log In")}
               </Link>
-            ) : emailProblem === "invalid" ? (
+            ) : emailProblem === "invalid" && !quiz ? (
               <Link className="font-semibold underline" href={signupUrl(locale, next)}>
                 {text("Change email")}
               </Link>
@@ -140,6 +142,7 @@ export function SignupPasswordForm() {
           </div>
         </AuthCard>
       </Form>
-    </AuthShell>
   );
+  if (quiz) return <>{fields}<button type="button" className="mt-4 underline" onClick={quiz.onBack} disabled={form.formState.isSubmitting}>{text("Change email")}</button></>;
+  return <AuthShell><ReferralWelcome placement="signup" />{fields}</AuthShell>;
 }

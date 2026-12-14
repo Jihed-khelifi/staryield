@@ -144,7 +144,7 @@ describe("SignupEmailForm with Google", () => {
     unmount();
     site.config = configured(true);
     renderWithI18n(<SignupEmailForm />);
-    expect(screen.getByTestId("auth-divider").textContent).toContain("or");
+    expect(screen.getByTestId("auth-divider").textContent).toContain("Or");
     expect(screen.getByRole("button", { name: "Sign up with Google" })).toBeTruthy();
   });
 

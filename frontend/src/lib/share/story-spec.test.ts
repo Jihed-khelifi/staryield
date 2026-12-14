@@ -54,9 +54,9 @@ describe("lifePathStory", () => {
     expect(story.number).toBe("7");
     expect(story.caption).toBe("THE SEEKER");
     expect(story.lines).toEqual([
-      { numeral: "VII", label: "life path" },
-      { numeral: "III", label: "personal year" },
-      { numeral: "IX", label: "personal month" },
+      { numeral: "VII", label: "Life path" },
+      { numeral: "III", label: "Personal year" },
+      { numeral: "IX", label: "Personal month" },
     ]);
     expect(story.closing).toBe("quiet mind · old soul");
     expect(story.footer).toBe("✦ staryield.net/life-path");

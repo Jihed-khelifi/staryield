@@ -46,6 +46,12 @@ func New(ctx context.Context, cfg config.RedisConfig, log *zap.Logger) (*redis.C
 	if cfg.PoolSize > 0 {
 		opts.PoolSize = cfg.PoolSize
 	}
+	// Keep Pub/Sub messages on the RESP2 array path. Under sustained
+	// fan-out, RESP3 also passes them through push-notification inspection
+	// before the subscriber reads them. Respect an explicit URL override.
+	if opts.Protocol == 0 {
+		opts.Protocol = 2
+	}
 	opts.ContextTimeoutEnabled = true
 	client := redis.NewClient(opts)
 

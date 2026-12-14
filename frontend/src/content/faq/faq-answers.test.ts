@@ -65,7 +65,7 @@ describe("FAQ answers", () => {
   });
 
   it("states the e-mail confirmation rules of Terms 3.8", () => {
-    const answer = SUPPORT_FAQ.find((item) => /confirm STARYIELD Website account's email/.test(item.q))!.a;
+    const answer = SUPPORT_FAQ.find((item) => /confirm Staryield website account's email/.test(item.q))!.a;
     expect(answer).toMatch(/confirm/i);
     expect(answer).toContain("works once");
     expect(answer).toContain("48 hours");
@@ -73,7 +73,7 @@ describe("FAQ answers", () => {
   });
 
   it("explains the password reset with the reset link", () => {
-    const answer = SUPPORT_FAQ.find((item) => /reset staryield Website account's password/.test(item.q))!.a;
+    const answer = SUPPORT_FAQ.find((item) => /reset Staryield website account's password/.test(item.q))!.a;
     expect(answer).toContain("reset link");
     expect(answer).toContain("works once");
   });

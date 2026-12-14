@@ -18,7 +18,7 @@ export default function ScreenDesktopFaq() {
       data-name="Screen / Desktop / FAQ"
     >
       <section
-        className="bg-[var(--cream)] border-[var(--sage)] border-b border-solid content-stretch flex flex-col gap-[24px] items-center justify-center px-[120px] py-[96px] relative shrink-0 w-full figma-section"
+        className="bg-[var(--sy-theme-bg)] border-[var(--sy-theme-text-faint)] border-b border-solid content-stretch flex flex-col gap-[24px] items-center justify-center px-[120px] py-[96px] relative shrink-0 w-full figma-section"
         data-node-id="764:1975"
         data-name="Section / FAQ Hero"
       >
@@ -125,7 +125,7 @@ export default function ScreenDesktopFaq() {
         </div>
       </section>
       <div
-        className="bg-gradient-to-b border-[var(--sage)] border-b border-solid content-stretch flex flex-col from-[var(--cream)] gap-10 lg:gap-20 items-center justify-center px-[120px] py-14 lg:py-[100px] relative shrink-0 to-[var(--warm-gray)] w-full"
+        className="bg-gradient-to-b border-[var(--sy-theme-text-faint)] border-b border-solid content-stretch flex flex-col from-[var(--sy-theme-bg)] gap-10 lg:gap-20 items-center justify-center px-[120px] py-14 lg:py-[100px] relative shrink-0 to-[var(--sy-theme-border)] w-full"
         data-node-id="764:1987"
         data-name="Container / FAQ Core Matrix"
       >
@@ -158,14 +158,14 @@ export default function ScreenDesktopFaq() {
                 />
               </div>
               <p
-                className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[20px] text-black tracking-[0.6px] whitespace-nowrap"
+                className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[20px] text-theme-text tracking-[0.6px] whitespace-nowrap"
                 data-node-id="764:2030"
               >
-                {text("STARYIELD Website Functional ")}
+                {text("Staryield website Functional ")}
               </p>
             </div>
             <p
-              className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-black w-[min-content]"
+              className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-theme-text w-[min-content]"
               data-node-id="764:2031"
             >
               {text(
@@ -174,7 +174,7 @@ export default function ScreenDesktopFaq() {
             </p>
           </section>
           <section
-            className="[word-break:break-word] content-stretch cursor-pointer flex flex-col gap-[16px] items-start relative shrink-0 text-black text-left w-[705px] whitespace-nowrap figma-section"
+            className="[word-break:break-word] content-stretch cursor-pointer flex flex-col gap-[16px] items-start relative shrink-0 text-theme-text text-left w-[705px] whitespace-nowrap figma-section"
             data-node-id="764:2032"
             data-name="Section / Right Column"
           >
@@ -182,7 +182,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start overflow-clip pb-[32px] relative shrink-0 w-[495px]"
               data-node-id="764:2033"
               data-name="Instance / State=Collapsed"
-              label="↑ Why is my astrological info wrong on STARYIELD Website? TECHNICAL EXECUTION DATA ANOMALY"
+              label="↑ Why is my astrological info wrong on Staryield website? TECHNICAL EXECUTION DATA ANOMALY"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -200,7 +200,7 @@ export default function ScreenDesktopFaq() {
                   data-node-id="I764:2033;713:370"
                 >
                   {text(
-                    "Why is my astrological info wrong on STARYIELD Website? ",
+                    "Why is my astrological info wrong on Staryield website? ",
                   )}
                 </p>
                 <p
@@ -221,7 +221,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start overflow-clip pb-[32px] relative shrink-0 w-[495px]"
               data-node-id="764:2040"
               data-name="Instance / State=Collapsed / 02"
-              label="↑ How can I log in to STARYIELD Website? TECHNICAL EXECUTION AUTHENTICATION"
+              label="↑ How can I log in to Staryield website? TECHNICAL EXECUTION AUTHENTICATION"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -238,7 +238,7 @@ export default function ScreenDesktopFaq() {
                   className="font-display not-italic relative shrink-0 tracking-[1.5px] uppercase"
                   data-node-id="I764:2040;713:370"
                 >
-                  {text("How can I log in to STARYIELD Website? ")}
+                  {text("How can I log in to Staryield website? ")}
                 </p>
                 <p
                   className="font-serif font-normal relative shrink-0 tracking-[1px]"
@@ -258,7 +258,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start overflow-clip pb-[32px] relative shrink-0 w-[495px]"
               data-node-id="764:2047"
               data-name="Instance / State=Collapsed / 03"
-              label="↑ Where can I find the settings on the STARYIELD Website? TECHNICAL EXECUTION DASHBOARD PREFERENCES"
+              label="↑ Where can I find the settings on the Staryield website? TECHNICAL EXECUTION DASHBOARD PREFERENCES"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -276,7 +276,7 @@ export default function ScreenDesktopFaq() {
                   data-node-id="I764:2047;713:370"
                 >
                   {text(
-                    "Where can I find the settings on the STARYIELD Website? ",
+                    "Where can I find the settings on the Staryield website? ",
                   )}
                 </p>
                 <p
@@ -297,7 +297,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start overflow-clip pb-[32px] relative shrink-0 w-[495px]"
               data-node-id="764:2061"
               data-name="Instance / State=Collapsed / 04"
-              label="↑ How to reset staryield Website account's password? TECHNICAL EXECUTION SECURITY"
+              label="↑ How to reset Staryield website account's password? TECHNICAL EXECUTION SECURITY"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -314,7 +314,7 @@ export default function ScreenDesktopFaq() {
                   className="font-display not-italic relative shrink-0 tracking-[1.5px] uppercase"
                   data-node-id="I764:2061;713:370"
                 >
-                  {text(`How to reset staryield Website account's password?`)}
+                  {text(`How to reset Staryield website account's password?`)}
                 </p>
                 <p
                   className="font-serif font-normal relative shrink-0 tracking-[1px]"
@@ -334,7 +334,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start overflow-clip pb-[32px] relative shrink-0 w-[495px]"
               data-node-id="764:2068"
               data-name="Instance / State=Collapsed / 05"
-              label="↑ How to confirm STARYIELD Website account's email? TECHNICAL EXECUTION VALIDATION"
+              label="↑ How to confirm Staryield website account's email? TECHNICAL EXECUTION VALIDATION"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -351,7 +351,7 @@ export default function ScreenDesktopFaq() {
                   className="font-display not-italic relative shrink-0 tracking-[1.5px] uppercase"
                   data-node-id="I764:2068;713:370"
                 >
-                  {text(`How to confirm STARYIELD Website account's email?`)}
+                  {text(`How to confirm Staryield website account's email?`)}
                 </p>
                 <p
                   className="font-serif font-normal relative shrink-0 tracking-[1px]"
@@ -371,7 +371,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start overflow-clip pb-[32px] relative shrink-0 w-[495px]"
               data-node-id="764:2075"
               data-name="Instance / State=Collapsed / 06"
-              label="↑ How can I change my personal data on STARYIELD Website? TECHNICAL EXECUTION PROFILE METADATA"
+              label="↑ How can I change my personal data on Staryield website? TECHNICAL EXECUTION PROFILE METADATA"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -389,7 +389,7 @@ export default function ScreenDesktopFaq() {
                   data-node-id="I764:2075;713:370"
                 >
                   {text(
-                    "How can I change my personal data on STARYIELD Website? ",
+                    "How can I change my personal data on Staryield website? ",
                   )}
                 </p>
                 <p
@@ -450,7 +450,7 @@ export default function ScreenDesktopFaq() {
                 />
               </div>
               <div
-                className="[word-break:break-word] font-display leading-[0] not-italic relative shrink-0 text-[20px] text-black tracking-[0.6px] whitespace-nowrap"
+                className="[word-break:break-word] font-display leading-[0] not-italic relative shrink-0 text-[20px] text-theme-text tracking-[0.6px] whitespace-nowrap"
                 data-node-id="764:2088"
               >
                 <p className="leading-[normal] mb-0 whitespace-pre">
@@ -462,7 +462,7 @@ export default function ScreenDesktopFaq() {
               </div>
             </div>
             <p
-              className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-black w-[min-content]"
+              className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-theme-text w-[min-content]"
               data-node-id="764:2089"
             >
               {text(
@@ -471,7 +471,7 @@ export default function ScreenDesktopFaq() {
             </p>
           </section>
           <section
-            className="[word-break:break-word] content-stretch cursor-pointer flex flex-col gap-[16px] items-start relative shrink-0 text-black text-left w-[705px] whitespace-nowrap figma-section"
+            className="[word-break:break-word] content-stretch cursor-pointer flex flex-col gap-[16px] items-start relative shrink-0 text-theme-text text-left w-[705px] whitespace-nowrap figma-section"
             data-node-id="764:2090"
             data-name="Section / Right Column"
           >
@@ -555,7 +555,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start pb-[32px] pt-[28px] relative shrink-0 w-[495px]"
               data-node-id="764:2105"
               data-name="Instance / State=Collapsed / 03"
-              label="☉ Why did my minutes run out so fast on staryield Website? CONSULTATION PROTOCOLS TRANSIT CHRONOLOGY"
+              label="☉ Why did my minutes run out so fast on Staryield website? CONSULTATION PROTOCOLS TRANSIT CHRONOLOGY"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -573,7 +573,7 @@ export default function ScreenDesktopFaq() {
                   data-node-id="I764:2105;713:388"
                 >
                   {text(
-                    "Why did my minutes run out so fast on staryield Website? ",
+                    "Why did my minutes run out so fast on Staryield website? ",
                   )}
                 </p>
                 <p
@@ -594,7 +594,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start pb-[32px] pt-[28px] relative shrink-0 w-[495px]"
               data-node-id="764:2112"
               data-name="Instance / State=Collapsed / 04"
-              label="☉ Why I can not send my question in chat on staryield Website? CONSULTATION PROTOCOLS PORTAL GLITCHES"
+              label="☉ Why I can not send my question in chat on Staryield website? CONSULTATION PROTOCOLS PORTAL GLITCHES"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -612,7 +612,7 @@ export default function ScreenDesktopFaq() {
                   data-node-id="I764:2112;713:388"
                 >
                   {text(
-                    "Why I can not send my question in chat on staryield Website? ",
+                    "Why I can not send my question in chat on Staryield website? ",
                   )}
                 </p>
                 <p
@@ -633,7 +633,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start pb-[32px] pt-[28px] relative shrink-0 w-[495px]"
               data-node-id="764:2119"
               data-name="Instance / State=Collapsed / 05"
-              label="☉ Where can I find my chat/answer on staryield Website? CONSULTATION PROTOCOLS TRANSCRIPTION RECORD"
+              label="☉ Where can I find my chat/answer on Staryield website? CONSULTATION PROTOCOLS TRANSCRIPTION RECORD"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -651,7 +651,7 @@ export default function ScreenDesktopFaq() {
                   data-node-id="I764:2119;713:388"
                 >
                   {text(
-                    "Where can I find my chat/answer on staryield Website? ",
+                    "Where can I find my chat/answer on Staryield website? ",
                   )}
                 </p>
                 <p
@@ -672,7 +672,7 @@ export default function ScreenDesktopFaq() {
               className="content-stretch flex flex-col gap-[8px] items-start pb-[32px] pt-[28px] relative shrink-0 w-[495px]"
               data-node-id="764:2126"
               data-name="Instance / State=Collapsed / 06"
-              label="☉ How can I use credits for chatting with advisors on staryield Website? CONSULTATION PROTOCOLS TRANSACTION MANAGEMENT"
+              label="☉ How can I use credits for chatting with advisors on Staryield website? CONSULTATION PROTOCOLS TRANSACTION MANAGEMENT"
             >
               <p
                 className="font-serif font-normal leading-[28px] relative shrink-0 text-[22px]"
@@ -690,7 +690,7 @@ export default function ScreenDesktopFaq() {
                   data-node-id="I764:2126;713:388"
                 >
                   {text(
-                    "How can I use credits for chatting with advisors on staryield Website? ",
+                    "How can I use credits for chatting with advisors on Staryield website? ",
                   )}
                 </p>
                 <p
@@ -751,14 +751,14 @@ export default function ScreenDesktopFaq() {
                 />
               </div>
               <p
-                className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[20px] text-black tracking-[0.6px] whitespace-nowrap"
+                className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[20px] text-theme-text tracking-[0.6px] whitespace-nowrap"
                 data-node-id="764:2339"
               >
                 {text("STARYIELD Astrologers ")}
               </p>
             </div>
             <p
-              className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-black w-[min-content]"
+              className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-theme-text w-[min-content]"
               data-node-id="764:2340"
             >
               {text(
@@ -767,7 +767,7 @@ export default function ScreenDesktopFaq() {
             </p>
           </section>
           <section
-            className="[word-break:break-word] content-stretch cursor-pointer flex flex-col gap-[16px] items-start relative shrink-0 text-black text-left w-[705px] whitespace-nowrap figma-section"
+            className="[word-break:break-word] content-stretch cursor-pointer flex flex-col gap-[16px] items-start relative shrink-0 text-theme-text text-left w-[705px] whitespace-nowrap figma-section"
             data-node-id="764:2341"
             data-name="Section / Right Column"
           >
@@ -1121,14 +1121,14 @@ export default function ScreenDesktopFaq() {
                 />
               </div>
               <p
-                className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[20px] text-black tracking-[0.6px] whitespace-nowrap"
+                className="[word-break:break-word] font-display leading-[normal] not-italic relative shrink-0 text-[20px] text-theme-text tracking-[0.6px] whitespace-nowrap"
                 data-node-id="764:2411"
               >
                 {text("STARYIELD Billing ")}
               </p>
             </div>
             <p
-              className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-black w-[min-content]"
+              className="[word-break:break-word] font-serif font-normal leading-[22px] min-w-full relative shrink-0 text-[14px] text-theme-text w-[min-content]"
               data-node-id="764:2412"
             >
               {text(
@@ -1137,7 +1137,7 @@ export default function ScreenDesktopFaq() {
             </p>
           </section>
           <section
-            className="[word-break:break-word] content-stretch flex flex-col gap-[16px] items-start relative shrink-0 text-black w-[705px] whitespace-nowrap figma-section"
+            className="[word-break:break-word] content-stretch flex flex-col gap-[16px] items-start relative shrink-0 text-theme-text w-[705px] whitespace-nowrap figma-section"
             data-node-id="764:2413"
             data-name="Section / Right Column"
           >

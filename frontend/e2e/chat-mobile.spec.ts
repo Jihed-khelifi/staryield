@@ -55,9 +55,14 @@ test.describe("header chat shortcut visibility", { tag: "@responsive" }, () => {
     await signIn(page, CLIENT.email, CLIENT.password);
     for (const path of ["/en", "/en/psychics", "/en/profile", "/en/credits"]) {
       await page.goto(path);
+      if (path === "/en/credits") {
+        await expect(page.getByTestId("top-up")).toBeVisible();
+        await expect(shortcut(page)).toHaveCount(0);
+        await expectNoHorizontalScroll(page);
+        continue;
+      }
       await expect(shortcut(page)).toBeVisible();
       await expect(shortcut(page)).toHaveAttribute("href", "/en/chatroom");
-      // /en/credits opens the checkout modal, which (correctly) hides the header from assistive tech.
       await expect(shortcut(page)).toHaveAttribute("aria-label", /^Chat/);
       await expectNoHorizontalScroll(page);
     }
@@ -101,8 +106,8 @@ test.describe("phone chatroom layout", { tag: "@mobile-only" }, () => {
     // Switcher: compact quick links.
     await page.getByRole("button", { name: "Open conversations" }).click();
     const quick = page.getByTestId("chat-quick-links");
-    await expect(quick.getByRole("link")).toHaveText(["Today", "Psychics", "Chat", "Profile"]);
-    await quick.getByRole("link", { name: "Psychics" }).click();
+    await expect(quick.getByRole("link")).toHaveText(["Today", "Advisors", "Chats", "My chart", "Me"]);
+    await quick.getByRole("link", { name: "Advisors" }).click();
     await page.waitForURL(/\/en\/psychics/);
   });
 

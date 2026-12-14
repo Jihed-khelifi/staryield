@@ -699,3 +699,21 @@ func TestAuthenticateChecksDeviceRevocation(t *testing.T) {
 		t.Fatalf("fresh token after the bump: %v", err)
 	}
 }
+
+func TestAppearancePreferences(t *testing.T) {
+	ctx := context.Background()
+	f := newIdentityFixture(t)
+	for _, theme := range []string{"dark", "system", "light", "Warm Beige", "Light Cream"} {
+		v, err := f.svc.Settings(ctx, f.user.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		updated, err := f.svc.UpdateSettings(ctx, f.user.ID, SettingsPatch{
+			ExpectedVersion: &v.Version,
+			Appearance:      &AppearancePatch{Theme: &theme},
+		})
+		if err != nil || updated.Appearance.Theme != theme {
+			t.Fatalf("could not save %q: %v", theme, err)
+		}
+	}
+}

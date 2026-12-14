@@ -2,14 +2,8 @@ import { expect, test } from "@playwright/test";
 import { expectNoA11yViolations } from "./a11y";
 import { expectNoHorizontalScroll } from "./helpers";
 
-/**
- * The public header (Figma "Navigation / Header"): the theme toggle stays
- * hidden while dark mode is out of scope, the Tools menu opens on desktop and
- * the phone menu carries the same links.
- */
-
 test.describe("global header, desktop", () => {
-  test("has the Tools menu and Pricing, language in Preferences, and no theme toggle", async ({ page }) => {
+  test("has the Tools menu and Pricing, language in Preferences, and persistent appearance", async ({ page }) => {
     await page.goto("/en");
     const header = page.getByTestId("site-header");
     await expect(header).toBeVisible();
@@ -22,10 +16,16 @@ test.describe("global header, desktop", () => {
 
     await page.getByTestId("preferences-trigger").click();
     await expect(page.getByRole("button", { name: "Français" })).toBeVisible();
-    // Dark mode is skipped: no appearance switch anywhere in the header.
-    await expect(page.getByRole("radiogroup", { name: /appearance/i })).toHaveCount(0);
-    await expect(header.getByRole("button", { name: /theme|dark mode|appearance/i })).toHaveCount(0);
-    await expect(page.locator("html")).not.toHaveAttribute("data-appearance", /.+/);
+    await page.getByRole("radio", { name: "dark" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.getByTestId("preferences-trigger").click();
+    await page.getByRole("radio", { name: "system" }).click();
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("html")).toHaveCSS("color-scheme", colorScheme);
+    }
   });
 
   test("switches the language from Preferences", async ({ page }) => {
@@ -42,7 +42,7 @@ test.describe("global header, desktop", () => {
 });
 
 test.describe("global header, phone", { tag: "@mobile-only" }, () => {
-  test("opens the menu sheet with the links and Tools, without a theme toggle or horizontal scroll", async ({ page }) => {
+  test("opens the menu sheet with the links and Tools, with appearance and no horizontal scroll", async ({ page }) => {
     await page.goto("/en");
     await expectNoHorizontalScroll(page);
     await page.getByTestId("mobile-menu-trigger").click();
@@ -50,7 +50,7 @@ test.describe("global header, phone", { tag: "@mobile-only" }, () => {
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole("link", { name: "Pricing" })).toBeVisible();
     await expect(sheet.getByRole("button", { name: "Tools" })).toBeVisible();
-    await expect(sheet.getByRole("radiogroup", { name: /appearance/i })).toHaveCount(0);
+    await expect(sheet.getByRole("radiogroup", { name: /appearance/i })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
   });

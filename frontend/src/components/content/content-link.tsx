@@ -19,6 +19,7 @@ export function headingAnchor(label: string) {
 export function contentDestination(label: string, psychicsPath = "/psychics") {
   const text = label.toLowerCase();
   const routes: [RegExp, string][] = [
+    [/^get started$/, "/start"],
     [/privacy/, "/privacy"],
     [/terms/, "/terms"],
     [/disclaimer/, "/disclaimer"],

@@ -60,3 +60,9 @@ export function useVisualViewport(enabled = true, onChange?: (keyboardInset: num
     };
   }, [enabled]);
 }
+
+/** One listener for page controls and dialogs, including portals outside the page. */
+export function ViewportSync() {
+  useVisualViewport();
+  return null;
+}

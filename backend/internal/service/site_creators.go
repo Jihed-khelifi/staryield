@@ -326,6 +326,15 @@ func (s *SiteService) UpdateCreatorProgram(ctx context.Context, in CreatorProgra
 	if len(fields) > 0 {
 		return nil, apperror.Validation(fields)
 	}
+	if len(p.PartnerAdvisorIDs) > 0 {
+		eligible, err := s.d.PartnerAdvisors.PartnerEligible(ctx, p.PartnerAdvisorIDs, p.PartnerMinAdvisorCommissionPct)
+		if err != nil {
+			return nil, apperror.Internal(err)
+		}
+		if len(eligible) != len(p.PartnerAdvisorIDs) {
+			return nil, apperror.Validation(map[string]string{"partner_advisor_ids": "Remove unavailable or inactive advisors and those below the minimum commission."})
+		}
+	}
 	next, err := p.toMap()
 	if err != nil {
 		return nil, apperror.Internal(err)

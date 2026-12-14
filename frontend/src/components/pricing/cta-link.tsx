@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /** The gold call to action of the pricing page (Figma "Pricing action"): a link, 48 px tall, 8 px corners. */
 export function CtaLink({ href, className, children, ...props }: Omit<React.ComponentProps<typeof Link>, "href"> & { href: string }) {
   return (
-    <Button asChild variant="cta" size="xl" className={cn("h-12 rounded-md px-6 text-base", className)}>
+    <Button asChild variant="primary" size="l" className={cn("h-auto min-h-12 rounded-md px-6 py-3 text-center text-base whitespace-normal", className)}>
       <Link href={href} {...props}>
         {children}
       </Link>

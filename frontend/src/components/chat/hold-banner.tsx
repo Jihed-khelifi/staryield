@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
  * hidden. The countdown is not a live region: the chatroom announces the hold
  * and its end once, through the feed's log.
  */
-export function HoldBanner() {
+export function HoldBanner({paused=false}:{paused?:boolean}={}) {
   const { role, hold, counterpartName, clockOffsetMs, openTopUp, continueOffered, continuing, continueReading } = useChatHold();
   const open = isHoldOpen(hold) ? hold : null;
   const seconds = useHoldSecondsLeft(open?.expires_at, clockOffsetMs);
@@ -31,7 +31,7 @@ export function HoldBanner() {
   );
 
   if (role === "psychic") {
-    const sentence =
+    const sentence = paused ? text("The reading is paused while your client tops up.") :
       open.reason === "credits_exhausted"
         ? text("{value0}'s credits ran out. Your replies are hidden from them until they top up.", { value0: counterpartName })
         : text("{value0}'s free minutes are over. Your replies are hidden from them until they top up.", { value0: counterpartName });
@@ -53,7 +53,7 @@ export function HoldBanner() {
           {text(holdReasonCopy(open.reason))} {timer}
         </p>
         <p className="hold-banner-note" data-testid="hold-banner-note">
-          {text("Top up now to keep chatting with {value0} and read their replies. Continuing costs {value1} credits per minute.", {
+          {text(paused ? "Billing is paused. Continue with {value0} for {value1} credits per minute." : "Top up now to keep chatting with {value0} and read their replies. Continuing costs {value1} credits per minute.", {
             value0: counterpartName,
             value1: open.price_credits,
           })}

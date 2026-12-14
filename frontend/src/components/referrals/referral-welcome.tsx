@@ -66,14 +66,14 @@ export function ReferralWelcome({ placement, className }: { placement: "home" | 
   return (
     <aside
       className={cn(
-        "relative flex items-start gap-3 border border-[rgb(170_142_98/0.6)] bg-[var(--cream-light)] p-4 text-left text-[#17150f]",
+        "relative flex items-start gap-3 border border-[rgb(170_142_98/0.6)] bg-[var(--sy-theme-surface)] p-4 text-left text-theme-text",
         placement === "home" ? "mx-4 my-4 rounded-[12px] md:mx-auto md:max-w-[960px] md:rounded-[4px]" : "mb-4 w-[544px] max-w-full rounded-[8px]",
         className,
       )}
       aria-labelledby="referral-welcome-title"
       data-testid="referral-welcome"
     >
-      <Gift aria-hidden className="mt-0.5 size-5 shrink-0 text-[#8a6a1f]" strokeWidth={1.6} />
+      <Gift aria-hidden className="mt-0.5 size-5 shrink-0 text-theme-accent-strong" strokeWidth={1.6} />
       <div className={cn("flex min-w-0 flex-1 flex-col gap-1", placement === "home" && "pr-6")}>
         <h2 id="referral-welcome-title" className="font-display text-base">
           {text("A friend invited you to Staryield")}
@@ -87,7 +87,7 @@ export function ReferralWelcome({ placement, className }: { placement: "home" | 
                 })
             : text("Create your free account to chat live with our psychic advisors.")}
         </p>
-        <p className="text-xs text-[var(--muted-ink)]">{text("Your friend earns free minutes when you complete your first reading.")}</p>
+        <p className="text-xs text-[var(--sy-theme-text-muted)]">{text("Your friend earns free minutes when you complete your first reading.")}</p>
         {placement === "home" ? (
           <Button asChild variant="cta" size="lg" className="mt-2 self-start px-4">
             <Link href={`/${locale}/signup`}>{text("Create my account")}</Link>
@@ -99,7 +99,7 @@ export function ReferralWelcome({ placement, className }: { placement: "home" | 
           type="button"
           onClick={dismiss}
           aria-label={text("Dismiss")}
-          className="absolute top-2 right-2 rounded p-1 text-[var(--muted-ink)] hover:text-[#17150f] focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="absolute top-2 right-2 rounded p-1 text-[var(--sy-theme-text-muted)] hover:text-theme-text focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <X aria-hidden className="size-4" strokeWidth={1.6} />
         </button>

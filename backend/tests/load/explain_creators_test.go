@@ -153,7 +153,7 @@ func creatorPlans() []creatorPlan {
 			_, _ = r.ReservedMinutes(ctx, s.busy)
 		}},
 		{"bookings: advisor slots (14 days)", 25 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
-			_, _ = r.BookedBetween(ctx, []uuid.UUID{s.psychic}, time.Now(), time.Now().AddDate(0, 0, 14))
+			_, _ = r.BookedBetween(ctx, s.busy, []uuid.UUID{s.psychic}, time.Now(), time.Now().AddDate(0, 0, 14))
 		}},
 		{"bookings: next booking", 25 * time.Millisecond, func(ctx context.Context, r *repository.GormCreatorRepository, s creatorSample) {
 			_, _ = r.NextBooking(ctx, s.busy, time.Now())

@@ -99,6 +99,9 @@ export function ReviewForm({
             />
           )}
         </FieldRow>
+        <p className="mt-2 text-xs text-theme-text-muted">
+          {text("Your review is public. Your nickname or first name and profile photo may appear on the advisor’s profile. Leave out private details.")}
+        </p>
         <FormRootError className="mt-2" />
         <Button type="submit" className="gold-button mt-3" disabled={busy} aria-busy={busy} onMouseDown={keepFocusOnPress}>
           {text(busy ? "Sending…" : "Submit review")}

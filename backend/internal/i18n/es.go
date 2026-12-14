@@ -30,6 +30,7 @@ var es = map[string]string{
 	"Choose a mood from the list.":                                            "Elige un estado de ánimo de la lista.",
 	"Choose a password different from the current one.":                       "Elige una contraseña distinta de la actual.",
 	"Choose a service.":                                                       "Elige un servicio.",
+	"Choose a sort order from the list.":                                      "Elige un orden de la lista.",
 	"Choose a theme from the list.":                                           "Elige un tema de la lista.",
 	"Choose a topic from the list.":                                           "Elige un tema de la lista.",
 	"Choose all, clients, psychics or users.":                                 "Elige todos, clientes, asesores o usuarios.",

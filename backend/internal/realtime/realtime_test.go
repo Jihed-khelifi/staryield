@@ -253,6 +253,17 @@ func TestPresenceImplementations(t *testing.T) {
 			if in, _ := p.InSession(ctx, s, u); !in {
 				t.Fatal("in session")
 			}
+			if reader, ok := p.(SessionPresenceReader); ok {
+				members := make([]SessionMember, 257)
+				for i := range members {
+					members[i] = SessionMember{uuid.New(), u}
+				}
+				members[256] = SessionMember{s, u}
+				present, err := reader.SessionsPresent(ctx, members)
+				if err != nil || len(present) != len(members) || !present[members[256]] || present[members[0]] {
+					t.Fatalf("sweep presence: %d entries, %v", len(present), err)
+				}
+			}
 			_ = p.Heartbeat(ctx, "c1", u)
 			joined, _ := p.Disconnect(ctx, "c1", u)
 			if len(joined) != 1 || joined[0] != s {

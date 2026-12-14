@@ -160,7 +160,7 @@ export function OnboardingChecklist() {
         </p>
         <Skeleton className="h-6 w-40" />
         <Skeleton className="mt-3 h-1.5 w-full rounded-full" />
-        <div className="mt-4 grid gap-2.5 md:grid-cols-2">
+        <div className="mt-4 grid gap-2.5 ">
           <Skeleton className="h-[74px] w-full rounded-[12px] md:rounded-[4px]" />
           <Skeleton className="h-[74px] w-full rounded-[12px] md:rounded-[4px]" />
         </div>
@@ -171,21 +171,22 @@ export function OnboardingChecklist() {
 
   const progress = text("{completed} of {total} done", { completed: data.completed, total: data.total });
   // The next open step stands out, so what to do now is obvious.
-  const next = data.steps.find((step) => !step.done)?.key;
+  const steps = data.steps.filter((step) => step.key !== "verify_email" || user?.email_verified !== false);
+  const next = steps.find((step) => !step.done)?.key;
   return (
     <section
       aria-labelledby="onboarding-title"
-      className="rounded-[12px] border border-gold bg-[rgb(251_246_233/0.35)] p-[18px] shadow-[0_10px_28px_rgb(23_21_15/0.06)] md:rounded-[4px] md:bg-warm-gray md:p-5 md:shadow-none"
+      className="sy-card"
       data-testid="onboarding-checklist"
       data-state="ready"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-[3px] md:gap-1">
-          <p className="text-[10px] font-medium tracking-[1.5px] text-[#74571a] uppercase md:hidden">{text("Your first steps")}</p>
-          <h2 id="onboarding-title" className="text-xl font-semibold text-[#17150f] md:text-black">
+          <p className="text-[10px] font-medium tracking-[1.5px] text-theme-accent-strong uppercase md:hidden">{text("Your first steps")}</p>
+          <h2 id="onboarding-title" className="text-xl font-semibold text-theme-text md:text-theme-text">
             {text("Get started")}
           </h2>
-          <p className="text-[13px] text-[var(--muted-ink)] md:text-sm" data-testid="onboarding-progress-text">
+          <p className="text-[13px] text-[var(--sy-theme-text-muted)] md:text-sm" data-testid="onboarding-progress-text">
             {progress}
           </p>
         </div>
@@ -193,7 +194,7 @@ export function OnboardingChecklist() {
           type="button"
           variant="ghost"
           size="sm"
-          className="shrink-0 text-[var(--muted-ink)]"
+          className="shrink-0 text-[var(--sy-theme-text-muted)]"
           onClick={() => void dismiss()}
           disabled={busy}
           aria-busy={busy || undefined}
@@ -213,10 +214,10 @@ export function OnboardingChecklist() {
         className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[rgb(170_142_98/0.25)]"
         data-testid="onboarding-progress"
       >
-        <div className="h-full rounded-full bg-[#8a6a1f] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(data.completed / data.total) * 100}%` }} />
+        <div className="h-full rounded-full bg-theme-band transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(data.completed / data.total) * 100}%` }} />
       </div>
-      <ol className="mt-4 grid gap-2.5 md:grid-cols-2 md:gap-3">
-        {data.steps.map((step) => {
+      <ol className="mt-4 grid gap-2.5  md:gap-3">
+        {steps.map((step) => {
           const copy = STEPS[step.key];
           if (!copy) return null;
           const Icon = step.done ? Check : copy.icon;
@@ -224,8 +225,8 @@ export function OnboardingChecklist() {
             <li
               key={step.key}
               className={cn(
-                "flex items-center gap-3 rounded-[12px] border border-gold p-[14px] md:gap-4 md:rounded-[4px] md:p-4",
-                step.done ? "bg-transparent" : "bg-[#d6d0bc] md:bg-[rgb(251_246_233/0.6)]",
+                "flex flex-wrap items-center gap-3 rounded-lg border border-theme-border p-3",
+                step.done ? "bg-transparent" : "bg-theme-surface-2",
               )}
               data-step={step.key}
               data-done={step.done || undefined}
@@ -235,16 +236,16 @@ export function OnboardingChecklist() {
                 aria-hidden
                 className={cn(
                   "flex size-[38px] shrink-0 items-center justify-center rounded-full border border-gold md:size-10",
-                  step.done ? "bg-[#8a6a1f] text-[#fbf6e9]" : "bg-sage text-[#fbf6e9]",
+                  step.done ? "bg-theme-band text-theme-on-band" : "bg-theme-band text-theme-on-band",
                 )}
               >
                 <Icon className="size-5" strokeWidth={1.5} />
               </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-[3px] md:gap-0.5">
-                <h3 className={cn("text-[15px] font-semibold md:text-base", step.done ? "text-[var(--muted-ink)] line-through decoration-1" : "text-[#17150f] md:text-black")}>
+              <div className="flex min-w-[8rem] flex-1 flex-col gap-[3px] md:gap-0.5">
+                <h3 className={cn("text-[15px] font-semibold md:text-base", step.done ? "text-[var(--sy-theme-text-muted)] line-through decoration-1" : "text-theme-text md:text-theme-text")}>
                   {text(copy.title)}
                 </h3>
-                <p className="text-[11px] text-[var(--muted-ink)] md:text-[13px]">{step.done ? text(copy.doneLabel) : text(copy.description)}</p>
+                <p className="text-[11px] text-[var(--sy-theme-text-muted)] md:text-[13px]">{step.done ? text(copy.doneLabel) : text(copy.description)}</p>
               </div>
               {step.done ? (
                 <span className="sr-only">{text("Completed")}</span>

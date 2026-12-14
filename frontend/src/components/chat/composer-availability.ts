@@ -3,6 +3,7 @@ import type { OffSessionAllowance } from "@/lib/api/types";
 
 /** Why the composer cannot send now (English source copy keys, translated with text()). */
 export type ComposerReason =
+  | "payment_pause"
   | "no_conversation"
   | "pending_request"
   | "not_eligible"
@@ -25,12 +26,14 @@ export function composerAvailability(input: {
   hasConversation: boolean;
   /** A live chat of this conversation is active or paused. */
   live: boolean;
+  paymentPause?: boolean;
   /** A chat request is waiting for the advisor (requested/accepted). */
   requestPending: boolean;
   allowance: OffSessionAllowance | null;
   allowanceLoading: boolean;
   allowanceError: ApiError | null;
 }): ComposerAvailability {
+  if (input.paymentPause) return { enabled:false, reason:"payment_pause", canRetry:false, canStartChat:false };
   if (input.live) return { enabled: true, offSession: false };
   const client = input.role === "client";
   const blocked = (reason: ComposerReason, extra: { canStartChat?: boolean; canRetry?: boolean } = {}): ComposerAvailability => ({
@@ -55,6 +58,8 @@ export function reasonCopy(reason: ComposerReason, role: "client" | "psychic"): 
   switch (reason) {
     case "pending_request":
       return "You can write once the live chat starts.";
+    case "payment_pause":
+      return "This reading is paused. Send your message when it resumes.";
     case "checking":
       return "Checking whether you can write…";
     case "check_failed":

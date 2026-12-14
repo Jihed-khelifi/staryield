@@ -14,7 +14,8 @@ vi.mock("next/link", () => ({
 vi.mock("next/navigation", () => ({ usePathname: () => "/en", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/lib/auth/session-provider", () => ({ useSession: () => ({ status: "anonymous" }) }));
 vi.mock("@/lib/site-config/site-config-provider", () => ({ useSignupFreeMinutes: () => 0, useSiteConfig: () => ({ config: null }) }));
-vi.mock("@/components/content/featured-advisors", () => ({ FeaturedAdvisors: () => null }));
+vi.mock("@/components/content/featured-advisors", () => ({ FeaturedSelection: () => null, FEATURED_COUNT: 3 }));
+vi.mock("@/lib/use-featured-advisors", () => ({ useFeaturedAdvisors: () => ({ data: null, loading: false }) }));
 vi.mock("@/components/content/use-scroll-to-psychics", () => ({ useScrollToPsychics: () => undefined }));
 vi.mock("@/components/reviews/trustpilot-review-collector", () => ({
   TrustpilotReviewCollector: ({ placement }: { placement: string }) => <div data-testid="trustpilot-widget" data-placement={placement} />,
@@ -27,11 +28,11 @@ import { SiteFooter } from "@/components/layout/site-footer";
 afterEach(() => cleanup());
 
 describe("Trustpilot placements", () => {
-  it("the reviews page shows the widget under the Trustpilot heading and no hard-coded figures", () => {
+  it("the reviews page shows the widget under the Staryield reviews heading and no hard-coded figures", () => {
     const { container } = renderWithI18n(<ScreenDesktopReviews />);
     const widget = screen.getByTestId("trustpilot-widget");
     expect(widget.getAttribute("data-placement")).toBe("reviews");
-    const heading = screen.getByRole("heading", { level: 1, name: "Trustpilot" });
+    const heading = screen.getByRole("heading", { level: 1, name: "Staryield reviews" });
     expect(heading.compareDocumentPosition(widget) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText("Read what people say about Staryield, or share your own experience.")).toBeTruthy();
     expect(container.textContent).not.toMatch(/17,419|4\.4 rating/);

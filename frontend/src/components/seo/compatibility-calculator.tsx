@@ -196,7 +196,7 @@ export function CompatibilityCalculator({ current, id }: { current?: string; id:
             >
               {form.formState.isSubmitting ? text("Finding your signs…") : navigating ? text("Opening your pairing…") : text("Reveal our compatibility")}
             </Button>
-            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[#6b6550]">
+            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-theme-text-muted">
               <LockKeyhole aria-hidden className="size-3 shrink-0" />
               {text(BIRTH_DATA_NOTICE)}
             </p>
@@ -240,7 +240,7 @@ export function CompatibilityCalculator({ current, id }: { current?: string; id:
                   href={calculatorResultHref(locale, "astrology", found[person].date)}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6b4f1d] underline decoration-[#c29a3d] underline-offset-2 hover:text-ink"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-theme-accent-strong underline decoration-[#c29a3d] underline-offset-2 hover:text-ink"
                 >
                   {text("Add a birth time in the zodiac sign calculator")}
                   <ExternalLink aria-hidden className="size-3.5" />
@@ -275,7 +275,7 @@ export function CompatibilityCalculator({ current, id }: { current?: string; id:
           <p className="text-base leading-normal">
             {text("Your signs are {value0} and {value1}: this is your pairing.", { value0: text(here[0]), value1: text(here[1]) })}
           </p>
-          <a href="#overview" className="mt-3 inline-block text-sm font-semibold text-[#6b4f1d] underline decoration-[#c29a3d] underline-offset-2 hover:text-ink">
+          <a href="#overview" className="mt-3 inline-block text-sm font-semibold text-theme-accent-strong underline decoration-[#c29a3d] underline-offset-2 hover:text-ink">
             {text("Read your compatibility")}
           </a>
         </div>

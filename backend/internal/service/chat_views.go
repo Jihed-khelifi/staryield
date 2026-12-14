@@ -49,6 +49,7 @@ type SessionView struct {
 	NextBillingAt     *time.Time `json:"next_billing_at,omitempty"`
 	ActiveSeconds     int64      `json:"active_seconds"`
 	BilledMinutes     int        `json:"billed_minutes"`
+	PauseOnHold       bool       `json:"pause_on_hold,omitempty"`
 	FreeMinutesUsed   int        `json:"free_minutes_used"`
 	CreditsCharged    *int64     `json:"credits_charged,omitempty"`
 	PsychicEarnings   *int64     `json:"psychic_earnings,omitempty"`
@@ -251,7 +252,7 @@ func (c *ChatService) sessionView(ctx context.Context, ps *participants, s *doma
 		DisconnectedAt: s.DisconnectedAt, DisconnectedParty: s.DisconnectedParty, GraceExpiresAt: s.GraceExpiresAt,
 		EndedAt: s.EndedAt, SettledAt: s.SettledAt, NextBillingAt: s.NextBillingAt,
 		ActiveSeconds: int64(s.ElapsedActive(now) / time.Second), BilledMinutes: s.BilledMinutes,
-		FreeMinutesUsed: s.FreeMinutesUsed, Reconnects: s.Reconnects, ServerTime: now,
+		PauseOnHold: s.PauseOnHold, FreeMinutesUsed: s.FreeMinutesUsed, Reconnects: s.Reconnects, ServerTime: now,
 		Sponsored: s.Sponsored, SponsoredMinutes: s.SponsoredMinutes, SponsoredCredits: s.SponsoredCredits, // revisions 3.0
 	}
 	if s.Status == domain.SessionRequested || s.Status == domain.SessionAccepted {

@@ -13,12 +13,13 @@ import (
 
 // ReviewFilter narrows review listings.
 type ReviewFilter struct {
-	PsychicID *uuid.UUID
-	ClientID  *uuid.UUID
-	Status    domain.ReviewStatus
-	Rating    int
-	Cursor    *Cursor
-	Limit     int
+	PublicComments bool
+	PsychicID      *uuid.UUID
+	ClientID       *uuid.UUID
+	Status         domain.ReviewStatus
+	Rating         int
+	Cursor         *Cursor
+	Limit          int
 }
 
 // RatingStats aggregates an advisor's visible reviews.
@@ -89,6 +90,13 @@ func (r *GormReviewRepository) Update(ctx context.Context, id uuid.UUID, fields 
 
 func (r *GormReviewRepository) List(ctx context.Context, f ReviewFilter) ([]domain.Review, error) {
 	q := database.Conn(ctx, r.db).Model(&domain.Review{})
+	if f.PublicComments {
+		// Select only material that can already appear on a public profile.
+		public := database.Conn(ctx, r.db).Model(&domain.Psychic{}).Select("psychics.user_id").
+			Joins("JOIN users ON users.id = psychics.user_id AND users.status = ? AND users.deleted_at IS NULL", domain.UserActive).
+			Where("psychics.listed AND psychics.user_id = psychic_reviews.psychic_id")
+		q = q.Select("id", "rating", "comment", "created_at").Where("status = ? AND btrim(comment) <> '' AND EXISTS (?)", domain.ReviewVisible, public)
+	}
 	if f.PsychicID != nil {
 		q = q.Where("psychic_id = ?", *f.PsychicID)
 	}

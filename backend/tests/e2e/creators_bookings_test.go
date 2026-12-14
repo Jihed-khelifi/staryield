@@ -105,6 +105,9 @@ func TestCreatorPartnerReadingBookingLifecycle(t *testing.T) {
 	}
 	var after service.BookingOptions
 	other.must(http.StatusOK, http.MethodGet, "/api/v1/me/creator/booking-options", nil, &after)
+	if len(after.Advisors) != 1 || after.Advisors[0].MaxMinutes[slot.Add(-30*time.Minute).Format(time.RFC3339)] != 30 {
+		t.Fatal("the preceding start should only offer durations that fit before the booking")
+	}
 	for _, d := range after.Days {
 		for _, s := range d.Slots {
 			if s == slot.Format(time.RFC3339) {

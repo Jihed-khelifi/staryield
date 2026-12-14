@@ -27,10 +27,10 @@ export function AdvisorCta({ family }: { family: SeoFamily }) {
       aria-labelledby="seo-advisor-cta"
       data-testid="seo-advisor-cta"
     >
-      <h2 id="seo-advisor-cta" className="max-w-[1000px] font-display text-[19px] leading-[1.5] tracking-[0.48px] text-black uppercase md:text-[24px]">
+      <h2 id="seo-advisor-cta" className="max-w-[1000px] font-display text-[19px] leading-[1.5] tracking-[0.48px] text-theme-text uppercase md:text-[24px]">
         {text(heading)}
       </h2>
-      <p className="max-w-[760px] text-base leading-normal text-black">{text(body)}</p>
+      <p className="max-w-[760px] text-base leading-normal text-theme-text">{text(body)}</p>
       <AdvisorStrip heading="Choose an advisor" headingLevel={3} placement={placement} className="max-w-[640px] text-left" />
       <Link href={psychicsHref} className="calc-cta-link" onClick={() => track("chat_cta_clicked", { placement })}>
         {text("Meet our advisors")}

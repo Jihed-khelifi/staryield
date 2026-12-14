@@ -1,18 +1,17 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 import { useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { CompatibilityTab } from "./compatibility-tab";
 import { useI18n } from "@/i18n/i18n-provider";
 import { SiteHeader, MobileNavigation } from "@/components/layout/site-header";
-import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth/session-provider";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { loginUrl } from "@/lib/navigation";
 import { PsychicOverview } from "@/components/psychic/psychic-overview";
 // FE-CALC: the client overview and chart tab live in their own modules.
-import { Overview, useMyHoroscope } from "@/components/account/overview/overview";
+import { Overview, PersonalBand, useMyHoroscope } from "@/components/account/overview/overview";
 import { ChartTab } from "@/components/account/chart/chart-tab";
 import { AccountSettings, SharedAccountSettings } from "@/components/account/settings/account-settings";
 import { PsychicSettings } from "@/components/psychic/settings/psychic-settings"; // advisor settings
@@ -22,7 +21,7 @@ import { accountViewNeedsReferrals, referralProgramOf } from "@/lib/referral";
 import { useSiteConfig } from "@/lib/site-config/site-config-provider";
 import { InvitePage } from "@/components/referrals/invite-page";
 
-export type AccountView = "overview" | "chart" | "settings" | "analytics" | "invite";
+export type AccountView = "overview" | "compatibility" | "chart" | "settings" | "analytics" | "invite";
 
 // Chart.js is only needed on the advisor analytics view.
 const PsychicAnalyticsView = dynamic(() => import("@/components/analytics/psychic-analytics").then((m) => m.PsychicAnalyticsView), {
@@ -42,7 +41,7 @@ function AnalyticsLoading() {
 export function Account({ view }: { view: AccountView }) {
   const { text, locale } = useI18n();
   const router = useRouter();
-  const { status, user, wallet, signOut } = useSession();
+  const { status, user } = useSession();
   const { config } = useSiteConfig();
 
   useEffect(() => {
@@ -52,10 +51,11 @@ export function Account({ view }: { view: AccountView }) {
   // Analytics are for advisors only; inviting friends is for clients only.
   useEffect(() => {
     if (view === "analytics" && user && user.role !== "psychic") router.replace(`/${locale}/profile`);
-    if (view === "invite" && user && user.role !== "client") router.replace(`/${locale}/profile`);
+    if ((view === "invite" || view === "compatibility") && user && user.role !== "client") router.replace(`/${locale}/profile`);
   }, [view, user, locale, router]);
 
-  const horoscope = useMyHoroscope(user);
+  const showBand = useMediaQuery("(min-width: 1024px)");
+  const horoscope = useMyHoroscope(view === "overview" || view === "compatibility" || showBand ? user : null);
 
   if (!user) {
     return (
@@ -70,136 +70,56 @@ export function Account({ view }: { view: AccountView }) {
   }
 
   const name = user.profile.nickname || user.display_name;
-  const affirmation = horoscope.data?.affirmation ?? "I grow spiritually when I accept responsibility for my life. ";
-  const theme = user.profile.theme === "Light Cream" ? "theme-light" : "";
+  const tabs = user.role === "psychic"
+    ? ["overview", "analytics", "settings"] as const
+    : ["overview", "chart", "compatibility", "settings"] as const;
 
   return (
-    <div className={`dashboard-page ${theme}`}>
+    <div className="dashboard-page">
       <SiteHeader />
-      <div className="account-wrap">
-        {/* Advisors go straight to their stats (Figma 1174:2294). */}
-        <div className={`affirmation ${view !== "overview" ? "account-affirmation-secondary" : ""}`} hidden={user.role === "psychic"}>
-          <div>
-            <strong>{text("Affirmation of the day")}</strong>
-            <p>{text(affirmation)}</p>
-          </div>
-          {user.role === "client" ? (
-            <div className="hidden items-center gap-4 md:flex">
-              <p className="text-xs">
-                {text("balance: ")}
-                <br />
-                <strong>{text("{value0} credits", { value0: (wallet?.balance ?? 0).toLocaleString(locale) })}</strong>
-              </p>
-              <Button asChild className="gold-button">
-                <Link href={`/${locale}/credits`}>{text("Top up credits")}</Link>
-              </Button>
-            </div>
-          ) : null}
-        </div>
-        <div className="account-body">
-          <aside className="account-sidebar">
-            <div className="py-6 text-center">
-              <div className="mx-auto flex size-10 items-center justify-center overflow-hidden rounded-full bg-gold text-white">
-                {user.profile.avatar_url ? (
-                  <img src={user.profile.avatar_url} alt={text("Your avatar")} className="size-full object-cover" />
-                ) : (
-                  name.charAt(0).toUpperCase()
-                )}
-              </div>
-              <p className="mt-2 text-sm">{name}</p>
-            </div>
-            {(user.role === "psychic"
-              ? [
-                  ["Overview", "/profile", "overview"],
-                  ["Analytics", "/profile/analytics", "analytics"],
-                  ["Settings", "/profile/settings", "settings"],
-                ]
-              : [
-                  ["Overview", "/profile", "overview"],
-                  ["Chart", "/profile/chart", "chart"],
-                  ["Invite friends", "/profile/invite", "invite"], // growth: referrals
-                  ["Settings", "/profile/settings", "settings"],
-                ]
-            ).map(([label, href, id]) => (
-              <Link key={id} className={view === id ? "active" : ""} aria-current={view === id ? "page" : undefined} href={`/${locale}${href}`}>
-                {text(label)}
-              </Link>
-            ))}
-            <button type="button" className="account-signout" onClick={() => void signOut()}>
-              <LogOut size={15} aria-hidden />
-              {text("Sign out")}
-            </button>
-          </aside>
-          <main className={`account-main account-${view}`}>
-            <ReferralProvider enabled={accountViewNeedsReferrals(view, user.role, referralProgramOf(config))}>
-              {view === "overview" ? (
-                user.role === "psychic" ? (
-                  <PsychicOverview />
-                ) : (
-                  <Overview name={name} user={user} horoscope={horoscope} />
-                )
-              ) : view === "analytics" ? (
-                <>
-                  <ProfileTabs view={view} />
-                  {user.role === "psychic" ? <PsychicAnalyticsView /> : null}
-                </>
-              ) : view === "settings" ? (
-                // Advisors get their own page (Figma 1219:1284) hosting the shared account sections.
-                // (its header actions are hidden on phones, so the tabs carry the navigation there).
-                user.role === "psychic" ? (
-                  <>
-                    <ProfileTabs view={view} />
-                    <PsychicSettings SharedProvider={SharedAccountSettings} />
-                  </>
-                ) : (
-                  <AccountSettings />
-                )
-              ) : view === "invite" ? (
-                <>
-                  <ProfileTabs view={view} />
-                  {user.role === "client" ? <InvitePage /> : null}
-                </>
+      <div className="account-wrap mx-auto max-w-[1280px]" data-role={user.role}>
+        {user.role === "client" && <PersonalBand name={name} reading={horoscope.data} overview={view === "overview"} />}
+        <nav className="account-tabs mb-6 flex flex-wrap gap-x-5 gap-y-1" aria-label={text("My Space")}>
+          {tabs.map((id) => (
+            <Link key={id} href={`/${locale}/profile${id === "overview" ? "" : "/" + id}`}
+              aria-current={view === id ? "page" : undefined}
+              className="flex min-h-11 items-center border-b-2 border-transparent text-[15px] text-theme-text-muted aria-[current]:border-theme-amber aria-[current]:font-semibold aria-[current]:text-theme-text">
+              {text(TAB_LABELS[id])}
+            </Link>
+          ))}
+        </nav>
+        <main className={`account-main account-${view}`}>
+          <ReferralProvider enabled={accountViewNeedsReferrals(view, user.role, referralProgramOf(config))}>
+            {view === "overview" ? (
+              user.role === "psychic" ? (
+                <PsychicOverview />
               ) : (
-                <>
-                  <ProfileTabs view={view} />
-                  <ChartTab name={name} user={user} />
-                </>
-              )}
-            </ReferralProvider>
-          </main>
-        </div>
+                <Overview user={user} horoscope={horoscope} />
+              )
+            ) : view === "analytics" ? (
+              user.role === "psychic" ? <PsychicAnalyticsView /> : null
+            ) : view === "settings" ? (
+              user.role === "psychic" ? <PsychicSettings SharedProvider={SharedAccountSettings} /> : <AccountSettings />
+            ) : view === "invite" ? (
+              user.role === "client" ? <InvitePage /> : null
+            ) : view === "compatibility" ? (
+              user.role === "client" ? <CompatibilityTab horoscope={horoscope} /> : null
+            ) : (
+              <ChartTab name={name} user={user} />
+            )}
+          </ReferralProvider>
+        </main>
       </div>
       <MobileNavigation />
     </div>
   );
 }
 
-function ProfileTabs({ view }: { view: AccountView }) {
-  const { text, locale } = useI18n();
-  const { user } = useSession();
-  return (
-    <div className="profile-tabs">
-      <h1>{text("Your cosmic profile")}</h1>
-      <nav>
-        {user?.role === "psychic" ? (
-          <Link href={`/${locale}/profile/analytics`} className={view === "analytics" ? "active" : ""}>
-            {text("Analytics")}
-          </Link>
-        ) : null}
-        <Link href={`/${locale}/profile/settings`} className={view === "settings" ? "active" : ""}>
-          {text("Settings ")}
-        </Link>
-        {user?.role === "psychic" ? null : (
-          <Link href={`/${locale}/profile/chart`} className={view === "chart" ? "active" : ""}>
-            {text("Astrological chart ")}
-          </Link>
-        )}
-        {user?.role === "client" ? (
-          <Link href={`/${locale}/profile/invite`} className={view === "invite" ? "active" : ""}>
-            {text("Invite friends")}
-          </Link>
-        ) : null}
-      </nav>
-    </div>
-  );
-}
+const TAB_LABELS: Record<AccountView, string> = {
+  overview: "Overview",
+  chart: "My chart",
+  analytics: "Analytics",
+  compatibility: "Compatibility",
+  invite: "Invite friends",
+  settings: "Settings",
+};

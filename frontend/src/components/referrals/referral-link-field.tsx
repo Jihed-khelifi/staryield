@@ -51,7 +51,7 @@ export function ReferralLinkField({ className, tone = "light", labelVisible = fa
           data-testid="referral-link"
           className={cn(
             "h-10 w-full min-w-0 rounded-[6px] border px-3 font-mono sm:flex-1 text-[13px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-            tone === "dark" ? "border-white/40 bg-white/10 text-white" : "border-[rgb(170_142_98/0.6)] bg-[var(--cream-light)] text-[#17150f]",
+            tone === "dark" ? "border-white/40 bg-white/10 text-white" : "border-[rgb(170_142_98/0.6)] bg-[var(--sy-theme-surface)] text-theme-text",
           )}
         />
         <div className="flex gap-2">

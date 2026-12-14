@@ -57,15 +57,25 @@ type BrowseQuery struct {
 	Status   string
 	Search   string
 	Skill    string
+	Sort     string
+}
+
+// DirectorySummary covers the complete filtered set, before pagination.
+// Unreviewed listings carry a placeholder score and have no weight.
+type DirectorySummary struct {
+	Online        int     `json:"online"`
+	Readings      int64   `json:"readings"`
+	AverageRating float64 `json:"average_rating"`
 }
 
 // BrowsePage is one numbered directory page.
 type BrowsePage struct {
-	Items      []AdvisorCard `json:"items"`
-	Page       int           `json:"page"`
-	PageSize   int           `json:"page_size"`
-	Total      int           `json:"total"`
-	TotalPages int           `json:"total_pages"`
+	Summary    DirectorySummary `json:"summary"`
+	Items      []AdvisorCard    `json:"items"`
+	Page       int              `json:"page"`
+	PageSize   int              `json:"page_size"`
+	Total      int              `json:"total"`
+	TotalPages int              `json:"total_pages"`
 }
 
 // FeaturedAdvisor is a home-page card with its call to action: "chat" when
@@ -77,6 +87,8 @@ type FeaturedAdvisor struct {
 
 // FeaturedList is the home page selection.
 type FeaturedList struct {
+	Summary     *PublicHighlights `json:"summary,omitempty"`
+	Reviews     []ReviewExcerpt   `json:"reviews,omitempty"`
 	Items       []FeaturedAdvisor `json:"items"`
 	GeneratedAt time.Time         `json:"generated_at"`
 }
@@ -91,12 +103,21 @@ type orderKey struct {
 	lastOnline   *time.Time
 }
 
+// PublicHighlights is computed with the advisor snapshot, never one query per card.
+type PublicHighlights struct {
+	Advisors      int     `json:"advisors"`
+	Readings      int64   `json:"readings"`
+	AverageRating float64 `json:"average_rating"`
+	Reviews       int     `json:"reviews"`
+}
+
 type catalogSnap struct {
-	cards   []AdvisorCard // as read; the public order is rank
-	keys    []orderKey    // parallel to cards
-	pos     map[uuid.UUID]int
-	mean    float64 // mean rating of reviewed advisors
-	builtAt time.Time
+	highlights PublicHighlights
+	cards      []AdvisorCard // as read; the public order is rank
+	keys       []orderKey    // parallel to cards
+	pos        map[uuid.UUID]int
+	mean       float64 // mean rating of reviewed advisors
+	builtAt    time.Time
 	// rank is the public order (directory and home), computed once per
 	// snapshot on first use (every status patch makes a new snapshot with a
 	// fresh cache).
@@ -104,8 +125,42 @@ type catalogSnap struct {
 }
 
 type rankCache struct {
+	once          sync.Once
+	idx           []int
+	price, rating sortedIndex
+}
+
+type sortedIndex struct {
 	once sync.Once
 	idx  []int
+}
+
+// Sorted views share the snapshot lifetime. Stable ties keep the public order.
+func (snap *catalogSnap) directoryOrder(order string) []int {
+	ranked := snap.ranked()
+	var view *sortedIndex
+	switch order {
+	case "price":
+		view = &snap.rank.price
+	case "rating":
+		view = &snap.rank.rating
+	default:
+		return ranked
+	}
+	view.once.Do(func() {
+		view.idx = slices.Clone(ranked)
+		sort.SliceStable(view.idx, func(i, j int) bool {
+			a, b := snap.cards[view.idx[i]], snap.cards[view.idx[j]]
+			if order == "price" {
+				return a.RatePerMinute < b.RatePerMinute
+			}
+			if (a.ReviewsCount > 0) != (b.ReviewsCount > 0) {
+				return a.ReviewsCount > 0
+			}
+			return a.ReviewsCount > 0 && a.Rating > b.Rating
+		})
+	})
+	return view.idx
 }
 
 // AdvisorCatalog serves the public directory and the home selection from a
@@ -167,12 +222,20 @@ func (c *AdvisorCatalog) SetStatus(psychicID uuid.UUID, st domain.PresenceStatus
 	}
 }
 
+func (c *AdvisorCatalog) fresh(snap *catalogSnap) bool {
+	return snap != nil && !c.stale.Load() && c.clock.Now().Sub(snap.builtAt) < c.ttl
+}
+
 func (c *AdvisorCatalog) current(ctx context.Context) (*catalogSnap, error) {
 	snap := c.snap.Load()
-	if snap != nil && !c.stale.Load() && c.clock.Now().Sub(snap.builtAt) < c.ttl {
+	if c.fresh(snap) {
 		return snap, nil
 	}
 	v, err, _ := c.group.Do("catalog", func() (any, error) {
+		// A concurrent build may have finished between the fast path and Do.
+		if latest := c.snap.Load(); c.fresh(latest) {
+			return latest, nil
+		}
 		// A request that is cancelled must not fail every caller waiting
 		// on the shared rebuild.
 		bctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
@@ -211,6 +274,7 @@ func (c *AdvisorCatalog) build(ctx context.Context) (*catalogSnap, error) {
 		pos: make(map[uuid.UUID]int, len(rows)), builtAt: c.clock.Now(), rank: &rankCache{}}
 	var sum float64
 	var reviewed int
+	snap.highlights.Advisors = len(rows)
 	for i, r := range rows {
 		skills := []string(r.Skills)
 		if skills == nil {
@@ -225,10 +289,16 @@ func (c *AdvisorCatalog) build(ctx context.Context) (*catalogSnap, error) {
 			YearsExperience: r.YearsExperience, RatePerMinute: r.RatePerMinute, Status: string(status), Featured: r.Featured}
 		snap.keys[i] = orderKey{featuredRank: r.FeaturedRank, sortOrder: r.SortOrder, lastOnline: r.LastOnlineAt}
 		snap.pos[r.UserID] = i
+		snap.highlights.Readings += int64(r.ReadingsCount)
+		snap.highlights.Reviews += r.ReviewsCount
+		snap.highlights.AverageRating += r.Rating * float64(r.ReviewsCount)
 		if r.ReviewsCount > 0 {
 			sum += r.Rating
 			reviewed++
 		}
+	}
+	if snap.highlights.Reviews > 0 {
+		snap.highlights.AverageRating /= float64(snap.highlights.Reviews)
 	}
 	snap.mean = 4.5
 	if reviewed > 0 {
@@ -266,6 +336,9 @@ func (c *AdvisorCatalog) Browse(ctx context.Context, q BrowseQuery) (*BrowsePage
 	if q.PageSize < 1 || q.PageSize > browseMaxSize {
 		fields["page_size"] = "Use a page size between 1 and 48."
 	}
+	if q.Sort != "" && q.Sort != "price" && q.Sort != "rating" {
+		fields["sort"] = "Choose a sort order from the list."
+	}
 	q.Status = fold(q.Status)
 	if q.Status != "" && !browseStatuses[q.Status] {
 		fields["status"] = "Choose online, busy, away or offline."
@@ -286,8 +359,10 @@ func (c *AdvisorCatalog) Browse(ctx context.Context, q BrowseQuery) (*BrowsePage
 		return nil, err
 	}
 	search, skill := fold(q.Search), fold(q.Skill)
-	matched := make([]AdvisorCard, 0, len(snap.cards))
-	for _, i := range snap.ranked() {
+	page := &BrowsePage{Page: q.Page, PageSize: q.PageSize, Items: make([]AdvisorCard, 0, min(q.PageSize, len(snap.cards)))}
+	start := (q.Page - 1) * q.PageSize
+	var stars, reviews float64
+	for _, i := range snap.directoryOrder(q.Sort) {
 		card := snap.cards[i]
 		if q.Status != "" && card.Status != q.Status {
 			continue
@@ -298,14 +373,57 @@ func (c *AdvisorCatalog) Browse(ctx context.Context, q BrowseQuery) (*BrowsePage
 		if skill != "" && !hasSkill(card.Skills, skill) {
 			continue
 		}
-		matched = append(matched, card)
+		if card.Status == "online" {
+			page.Summary.Online++
+		}
+		page.Summary.Readings += int64(card.ReadingsCount)
+		if card.ReviewsCount > 0 {
+			stars += card.Rating * float64(card.ReviewsCount)
+			reviews += float64(card.ReviewsCount)
+		}
+		if page.Total >= start && len(page.Items) < q.PageSize {
+			page.Items = append(page.Items, card)
+		}
+		page.Total++
 	}
-	page := &BrowsePage{Page: q.Page, PageSize: q.PageSize, Total: len(matched), Items: []AdvisorCard{}}
+	if reviews > 0 {
+		page.Summary.AverageRating = stars / reviews
+	}
 	page.TotalPages = (page.Total + q.PageSize - 1) / q.PageSize
-	if start := (q.Page - 1) * q.PageSize; start < len(matched) {
-		page.Items = matched[start:min(start+q.PageSize, len(matched))]
-	}
 	return page, nil
+}
+
+// Alternatives reuses the ranked public snapshot. Prefer shared specialties,
+// then fill the remaining places in the same order as the directory.
+func (c *AdvisorCatalog) Alternatives(ctx context.Context, slug string, skills []string) ([]AdvisorCard, error) {
+	snap, err := c.current(ctx)
+	if err != nil {
+		return nil, err
+	}
+	const limit = 2
+	matches, other := make([]AdvisorCard, 0, limit), make([]AdvisorCard, 0, limit)
+	for _, i := range snap.ranked() {
+		advisor := snap.cards[i]
+		if advisor.Slug == slug {
+			continue
+		}
+		shared := false
+		for _, skill := range skills {
+			if hasSkill(advisor.Skills, fold(skill)) {
+				shared = true
+				break
+			}
+		}
+		if shared {
+			matches = append(matches, advisor)
+			if len(matches) == limit {
+				break
+			}
+		} else if len(other) < limit {
+			other = append(other, advisor)
+		}
+	}
+	return append(matches, other[:min(len(other), limit-len(matches))]...), nil
 }
 
 func hasSkill(skills []string, want string) bool {
@@ -400,7 +518,8 @@ func (c *AdvisorCatalog) Featured(ctx context.Context, limit int) (*FeaturedList
 		return nil, err
 	}
 	idx := snap.ranked()
-	out := &FeaturedList{Items: make([]FeaturedAdvisor, 0, min(limit, len(idx))), GeneratedAt: snap.builtAt.UTC().Truncate(time.Second)}
+	summary := snap.highlights
+	out := &FeaturedList{Summary: &summary, Items: make([]FeaturedAdvisor, 0, min(limit, len(idx))), GeneratedAt: snap.builtAt.UTC().Truncate(time.Second)}
 	for _, i := range idx[:min(limit, len(idx))] {
 		card := snap.cards[i]
 		if len(card.Skills) > featuredSkillCount {

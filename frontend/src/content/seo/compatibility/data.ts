@@ -67,6 +67,10 @@ export const MODALITY_PAIRS: readonly ModalityPairKey[] = [
 
 export const SIGN_SLUGS: readonly string[] = SIGNS.map((sign) => sign.toLowerCase());
 
+export function zodiacRoute(sign: ZodiacSign): string {
+  return "/zodiac/" + sign.toLowerCase();
+}
+
 export function signOfSlug(slug: string): ZodiacSign | null {
   return SIGNS.find((sign) => sign.toLowerCase() === slug) ?? null;
 }
@@ -178,17 +182,17 @@ export function relatedPairs(a: ZodiacSign, b: ZodiacSign): SignPair[] {
   return result;
 }
 
-const PAIR_PATH = new RegExp(`^(/(?:${locales.join("|")}))?/compatibility/([a-z]+-and-[a-z]+)/?$`);
+const PAIR_PATH = new RegExp(`^(/(?:${locales.join("|")}))?/compatibility/([a-z]+-(?:and-)?[a-z]+)/?$`);
 
 /**
- * The canonical URL path of a reversed pair page, for a permanent redirect:
+ * The canonical URL path of a short or reversed pair page, for a permanent redirect:
  * "/compatibility/leo-and-aries" → "/compatibility/aries-and-leo" (the locale
  * prefix, when present, is kept). Null for anything else, canonical pairs included.
  */
 export function canonicalPairPath(pathname: string): string | null {
   const match = PAIR_PATH.exec(pathname);
   if (!match) return null;
-  const parsed = parsePairSlug(match[2]);
-  if (!parsed || parsed.canonical) return null;
+  const parsed = parsePairSlug(match[2].replace(/^([a-z]+)-([a-z]+)$/, "$1-and-$2"));
+  if (!parsed || match[2] === parsed.slug) return null;
   return `${match[1] ?? ""}/compatibility/${parsed.slug}`;
 }

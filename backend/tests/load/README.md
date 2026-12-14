@@ -97,10 +97,22 @@ LOAD_SCALE=2 LOAD_DURATION=1m LOAD_STRICT=1 go test -tags load ./tests/load/ -ru
 | `LOAD_DATABASE_DSN` | local `staryield` | database for `TestExplain*` |
 | `LOAD_REPORT_DIR` | `results` | JSON reports (git-ignored) |
 | `LOAD_STRICT` | off | `1` turns SLO misses into test failures |
-| `LOAD_CHAT_PAIRS` | `50` | `TestLoadChatFanout`: live sessions (advisor and client pairs of the large seed) |
-| `LOAD_CHAT_MESSAGES` | `20` | `TestLoadChatFanout`: messages each side sends, one every 250 ms |
+| `LOAD_CHAT_PAIRS` | `50` | Live sessions for message and unread delivery, one advisor and one client per pair. Strict runs require every requested pair to connect and every message or unread event to arrive. |
+| `LOAD_CHAT_PACE_MS` | unset | Optional interval between sends per participant, with staggered start times. Unset runs a synchronized burst every 250 ms after acknowledgements. |
+| `LOAD_CHAT_SETUP_CONCURRENCY` | `50` | Maximum pairs signing in and connecting simultaneously before the message exchange |
+| `LOAD_CHAT_MESSAGES` | `20` | Messages per participant for `TestLoadChatFanout`, or per pair with alternating senders for `TestLoadChatUnreadDelivery` |
 | `LOAD_LIKE_PAIRS` | `20` | `TestLoadLikeFanout`: client and advisor pairs of the large seed |
 | `LOAD_LIKE_ROUNDS` | `20` | `TestLoadLikeFanout`: like and unlike round trips per pair |
+
+### Reproducing the local chat peak
+
+On the ten-core development host used for [V3 verification](../../../docs/v3-verification.md), launch the API with these process environment variables. Keep the default Redis protocol selection. The API uses RESP2 to preserve delivery when a Pub/Sub frame arrives in multiple reads.
+
+```sh
+export STARYIELD_DATABASE_MAX_OPEN_CONNS=12 STARYIELD_DATABASE_MAX_IDLE_CONNS=12 GOGC=160
+```
+
+Run the generator separately with `LOAD_STRICT=1`, `LOAD_CHAT_PAIRS=1000`, `LOAD_CHAT_MESSAGES=5` and `LOAD_CHAT_SETUP_CONCURRENCY=16`. Leave `LOAD_CHAT_PACE_MS` unset for the synchronized test. Confirm 1,000 pairs and 10,000 deliveries in the report. A higher `GOGC` trades memory for less frequent collection. Size the pool and measure memory and latency again on each deployment host.
 
 ## What is measured
 
@@ -110,6 +122,7 @@ LOAD_SCALE=2 LOAD_DURATION=1m LOAD_STRICT=1 go test -tags load ./tests/load/ -ru
   - `TestLoadSignedInClient`: profile, settings, devices, waiting lists, wallet and ledger, conversations, notifications, the personal horoscope and chart, card transactions.
   - `TestLoadAdvisorNotes`: the notes panel (own and shared) plus note writes.
   - `TestLoadChatFanout`: real live chats. Synthetic advisors go online over WebSockets, synthetic clients with credits request sessions, both join, and each side sends messages; the objective is on the time from sending a message to its delivery to the other participant (p95 < 250 ms, p99 < 500 ms, no lost messages). It needs `LOAD_DATABASE_DSN` to pick advisors and clients without an open session.
+  - `TestLoadChatUnreadDelivery` uses the same bounded session setup. It times the recipient’s unread event, then checks the unread total over HTTP. The default thresholds match message delivery.
 - **How they run:** scenarios in one test run concurrently, like mixed real traffic. Each reports sent, ok, errors and dropped counts, p50/p90/p95/p99/max latency and throughput.
   - Dropped means more than `MaxInFlight` requests were outstanding, which is a sign of saturation.
 - **Objectives** (initial):

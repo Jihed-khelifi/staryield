@@ -189,7 +189,8 @@ export type PayoutAccountDetailsInput =
   | { country: string; currency: string; account_holder: string; iban: string; swift_bic?: string; address: Address }
   | { country: string; currency: string; account_holder: string; account_number: string; swift_bic: string; bank_name: string; bank_address?: string; address: Address };
 
-export type PartnerAdvisor = { id: string; slug: string; name: string; headline: string; image_url: string; skills: string[] };
+/** A missing slot limit allows every offered duration. Zero means the reader is busy. */
+export type PartnerAdvisor = { max_minutes?: Record<string, number>; id: string; slug: string; name: string; headline: string; image_url: string; skills: string[] };
 
 export type BookingOptions = {
   advisors: PartnerAdvisor[];

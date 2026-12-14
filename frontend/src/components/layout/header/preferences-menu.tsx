@@ -14,10 +14,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-text";
 const LABEL = "font-display text-[10px] tracking-[2px] text-theme-text-muted";
 
-const APPEARANCE_ICONS: Record<Appearance, LucideIcon> = { light: Sun, dark: Moon, auto: Monitor };
-const APPEARANCE_LABELS: Record<Appearance, string> = { light: "light", dark: "dark", auto: "auto" };
+const APPEARANCE_ICONS: Record<Appearance, LucideIcon> = { light: Sun, dark: Moon, system: Monitor };
+const APPEARANCE_LABELS: Record<Appearance, string> = { light: "light", dark: "dark", system: "system" };
 
-export type AppearanceControl = { value: Appearance; onChange: (next: Appearance) => void };
+export type AppearanceControl = { pending?: boolean; value: Appearance; onChange: (next: Appearance) => void };
 
 /** The language choices: a list in the preferences panel, a compact "EN FR ES" row in the phone menu. */
 export function LanguageOptions({ variant, onChosen }: { variant: "list" | "row"; onChosen?: () => void }) {
@@ -73,7 +73,7 @@ export function LanguageOptions({ variant, onChosen }: { variant: "list" | "row"
   );
 }
 
-function AppearanceSwitch({ control }: { control: AppearanceControl }) {
+export function AppearanceSwitch({ control }: { control: AppearanceControl }) {
   const { text } = useI18n();
   return (
     <div role="radiogroup" aria-label={text("Appearance")} className="flex gap-1 overflow-hidden rounded-[10px] bg-theme-surface-2 p-1">
@@ -86,9 +86,10 @@ function AppearanceSwitch({ control }: { control: AppearanceControl }) {
             type="button"
             role="radio"
             aria-checked={selected}
+            disabled={control.pending}
             onClick={() => control.onChange(option)}
             className={cn(
-              "flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[7px] border px-2 py-[7px] text-[13px] text-theme-text",
+              "flex min-w-0 flex-1 items-center justify-center gap-1.5 min-h-11 flex-wrap rounded-[7px] border px-1 py-[7px] text-[13px] text-theme-text",
               FOCUS,
               selected ? "border-theme-accent bg-theme-surface" : "border-transparent",
             )}
@@ -106,7 +107,7 @@ function AppearanceSwitch({ control }: { control: AppearanceControl }) {
  * The preferences pill of the header (language, and the appearance when the
  * theme toggle is enabled) with its panel (Figma 1405:6138 and 1660:13183).
  * The appearance switch renders only when `FEATURES.themeToggle` is on and an
- * `appearance` control is given: dark mode is out of scope for now.
+ * appearance control is given.
  */
 export function PreferencesMenu({ appearance, className }: { appearance?: AppearanceControl; className?: string }) {
   const { text, t } = useI18n();
@@ -135,7 +136,7 @@ export function PreferencesMenu({ appearance, className }: { appearance?: Appear
           <ChevronDown aria-hidden size={12} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="flex w-[264px] flex-col gap-3 rounded-[12px] border border-theme-border bg-theme-surface p-4 shadow-[0_10px_14px_rgba(33,26,13,0.18)]" aria-label={text("Preferences")}>
+      <PopoverContent align="end" className="flex w-[min(330px,calc(100vw-2rem))] flex-col gap-3 rounded-[12px] border border-theme-border bg-theme-surface p-4 shadow-[0_10px_14px_rgba(33,26,13,0.18)]" aria-label={text("Preferences")}>
         {showAppearance && appearance ? (
           <>
             <p className={LABEL}>{text("APPEARANCE")}</p>

@@ -79,7 +79,7 @@ export function BookPage() {
             <OptionsLoading />
           ) : (
             <React.Suspense fallback={<OptionsLoading />}>
-              <PreselectedBookingForm options={options.data} onBooked={onBooked} />
+              <PreselectedBookingForm options={options.data} onBooked={onBooked} onConflict={reloadOptions} />
             </React.Suspense>
           )}
         </div>

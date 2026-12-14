@@ -76,7 +76,7 @@ export function BirthDateJump({ calculator, id }: { calculator: Exclude<JumpCalc
           >
             {pending ? text("Opening the calculator…") : text(SUBMIT[calculator])}
           </Button>
-          <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[#6b6550]">
+          <p className="flex items-center justify-center gap-1.5 text-center text-xs text-theme-text-muted">
             <LockKeyhole aria-hidden className="size-3 shrink-0" />
             {text(BIRTH_DATA_NOTICE)}
           </p>

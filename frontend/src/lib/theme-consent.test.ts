@@ -13,15 +13,15 @@ afterEach(() => {
 
 describe("theme", () => {
   it("maps names to slugs and rejects unknown cookie values", () => {
-    expect(themeSlug("Light Cream")).toBe("light-cream");
-    expect(themeSlug("Whatever")).toBe("warm-beige");
-    expect(parseThemeCookie("<script>")).toBe("warm-beige");
-    expect(themeFromCookieHeader("a=1; sy_theme=light-cream")).toBe("light-cream");
+    expect(themeSlug("Light Cream")).toBe("light");
+    expect(themeSlug("Whatever")).toBe("light");
+    expect(parseThemeCookie("<script>")).toBe("light");
+    expect(themeFromCookieHeader("a=1; sy_theme=light-cream")).toBe("light");
   });
   it("applies to <html> and persists the cookie", () => {
-    applyTheme("light-cream");
-    expect(document.documentElement.dataset.theme).toBe("light-cream");
-    expect(document.cookie).toContain("sy_theme=light-cream");
+    applyTheme("dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.cookie).toContain("sy_theme=dark");
   });
 });
 

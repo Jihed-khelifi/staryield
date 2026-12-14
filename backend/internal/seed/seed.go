@@ -250,7 +250,7 @@ func createAccount(ctx context.Context, users *repository.GormUserRepository, wa
 	if err := users.Create(ctx, u); err != nil {
 		return nil, err
 	}
-	if err := users.CreateProfile(ctx, &domain.Profile{UserID: u.ID, BirthDate: birth, Mood: "Empowered", Theme: "Warm Beige", NotifyHoroscope: true, UpdatedAt: now}); err != nil {
+	if err := users.CreateProfile(ctx, &domain.Profile{UserID: u.ID, BirthDate: birth, Mood: "Empowered", Theme: "light", NotifyHoroscope: true, UpdatedAt: now}); err != nil {
 		return nil, err
 	}
 	if err := wallets.Create(ctx, &domain.Wallet{UserID: u.ID, FreeMinutes: freeMinutes, UpdatedAt: now}); err != nil {

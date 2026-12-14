@@ -67,7 +67,7 @@ export function BookingBar({
         <p id={nameId} className="truncate font-display text-[15px] leading-tight text-ink">
           {text(advisor.name)}
         </p>
-        <AdvisorStatusLine status={advisor.status} ratePerMinute={advisor.rate_per_minute} className="mt-0.5 text-[12px] text-[var(--muted-ink)]" />
+        <AdvisorStatusLine status={advisor.status} ratePerMinute={advisor.rate_per_minute} className="mt-0.5 text-[12px] text-[var(--sy-theme-text-muted)]" />
       </div>
       <BookButton advisor={advisor} placement="profile_bar" describedBy={nameId} className="max-w-[62%] shrink-0" onAvailable={onAvailable} inReading={inReading} />
     </BarFrame>

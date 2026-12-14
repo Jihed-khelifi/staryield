@@ -205,6 +205,7 @@ export const errorCopy: Record<string, string> = {
   invalid_token: "This link is invalid or has expired.",
   payment_failed: "Your payment was declined. No credits were added.",
   refresh_conflict: "Your session was refreshed in another tab. Please retry.",
+  chat_paused: "This reading is paused. Send your message when it resumes.",
   timeout: "The request took too long. Please try again.",
   service_unavailable: "The service is temporarily unavailable. Please try again.",
   feature_unavailable: "This feature is not available yet. Please check back soon.",

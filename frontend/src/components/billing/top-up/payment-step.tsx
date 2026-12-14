@@ -83,7 +83,7 @@ type StepProps = {
   attempt: AttemptKey;
   onBack: () => void;
   /** The credits were added (or the payment is processing): close the dialog. */
-  onPurchased: () => void;
+  onPurchased: (confirmed:boolean) => void;
   /** The Welcome Pack was refused: back to the packs with this message. */
   onOfferUnavailable: (message: string) => void;
   /** What the card statement shows (catalog `statement_descriptor`); the company's default when the API sends none. */
@@ -137,13 +137,13 @@ function PaymentForm({ pack, attempt, onBack, onPurchased, onOfferUnavailable, s
       // The response carries the new wallet; the realtime wallet.updated event says the same.
       if (purchase.wallet) setWallet(purchase.wallet);
       toast.show({ tone: "success", message: text("{value0} credits added to your balance.", { value0: purchase.credits.toLocaleString(locale) }) });
-      onPurchased();
+      onPurchased(true);
     } else if (purchase.status === "failed") {
       // Final for this key (renewed above): the next try is a new purchase.
       form.setError("root.server", { type: "declined", message: text(declineMessage(purchase.failure_reason)) });
     } else {
       toast.show({ tone: "info", message: text("Your payment is processing. Credits appear as soon as it is confirmed.") });
-      onPurchased();
+      onPurchased(false);
     }
   }
 
@@ -193,7 +193,7 @@ function PaymentForm({ pack, attempt, onBack, onPurchased, onOfferUnavailable, s
       else {
         // Timeout (it settles by webhook) or an unreadable stream: not a failure.
         toast.show({ tone: "info", message: text("Your payment is processing. Credits appear as soon as it is confirmed.") });
-        onPurchased();
+        onPurchased(false);
       }
     } catch (err) {
       const e = toApiError(err);

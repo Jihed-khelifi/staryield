@@ -44,16 +44,16 @@ export function PricingFaq() {
         {items.map((item) => (
           <div key={item.q} className="flex flex-col gap-2 border-b border-warm-gray py-4">
             <dt className="text-xl text-ink">{item.q}</dt>
-            <dd className="text-lg text-[#3f4133]">{item.a}</dd>
+            <dd className="text-lg text-theme-text-muted">{item.a}</dd>
           </div>
         ))}
         <div className="flex flex-col gap-2 border-b border-warm-gray py-4">
           <dt className="text-xl text-ink">{text("What is your refund policy?")}</dt>
-          <dd className="text-lg text-[#3f4133]">
+          <dd className="text-lg text-theme-text-muted">
             {before}
             <Link
               href={`/${locale}/refund-policy`}
-              className="inline-block min-h-11 py-2 font-semibold text-[#6b4f1d] underline decoration-[#c29a3d] underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]"
+              className="inline-block min-h-11 py-2 font-semibold text-theme-accent-strong underline decoration-[#c29a3d] underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c29a3d]"
               data-testid="faq-refund-link"
             >
               {text("Refund Policy")}

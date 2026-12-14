@@ -6,6 +6,23 @@ package i18n
 // administrator's language.
 
 var frSite = map[string]string{
+	"Choose a valid filter.": "Choisissez un filtre valide.",
+	"Article":                "Article",
+	"An existing article address cannot change.":                  "L’adresse d’un article existant ne peut pas être modifiée.",
+	"Choose a publication status.":                                "Choisissez un état de publication.",
+	"Choose a valid category.":                                    "Choisissez une catégorie valide.",
+	"Choose a valid publication date.":                            "Choisissez une date de publication valide.",
+	"Choose a valid publication status.":                          "Choisissez un état de publication valide.",
+	"Use a public Staryield R2 image.":                            "Utilisez une image publique de Staryield R2.",
+	"Use one line up to 80 characters.":                           "Utilisez une ligne de 80 caractères maximum.",
+	"Use up to 100 characters.":                                   "Utilisez 100 caractères maximum.",
+	"Reload the article and try again.":                           "Rechargez l’article et réessayez.",
+	"Shorten this text.":                                          "Raccourcissez ce texte.",
+	"This article address is already in use.":                     "Cette adresse d’article est déjà utilisée.",
+	"Use English, French and Spanish only.":                       "Utilisez uniquement l’anglais, le français et l’espagnol.",
+	"Use a single line.":                                          "Utilisez une seule ligne.",
+	"Use up to 90 lowercase letters, numbers and single hyphens.": "Utilisez au maximum 90 caractères parmi les lettres minuscules, les chiffres et les traits d’union simples.",
+
 	// Resources.
 	"Banner":  "Bannière",
 	"Setting": "Réglage",
@@ -37,6 +54,23 @@ var frSite = map[string]string{
 }
 
 var esSite = map[string]string{
+	"Choose a valid filter.": "Elige un filtro válido.",
+	"Article":                "Artículo",
+	"An existing article address cannot change.":                  "No se puede cambiar la dirección de un artículo existente.",
+	"Choose a publication status.":                                "Elige un estado de publicación.",
+	"Choose a valid category.":                                    "Elige una categoría válida.",
+	"Choose a valid publication date.":                            "Elige una fecha de publicación válida.",
+	"Choose a valid publication status.":                          "Elige un estado de publicación válido.",
+	"Use a public Staryield R2 image.":                            "Usa una imagen pública de Staryield R2.",
+	"Use one line up to 80 characters.":                           "Usa una línea de hasta 80 caracteres.",
+	"Use up to 100 characters.":                                   "Usa hasta 100 caracteres.",
+	"Reload the article and try again.":                           "Vuelve a cargar el artículo e inténtalo de nuevo.",
+	"Shorten this text.":                                          "Acorta este texto.",
+	"This article address is already in use.":                     "Esta dirección de artículo ya está en uso.",
+	"Use English, French and Spanish only.":                       "Usa solo inglés, francés y español.",
+	"Use a single line.":                                          "Usa una sola línea.",
+	"Use up to 90 lowercase letters, numbers and single hyphens.": "Usa hasta 90 caracteres entre letras minúsculas, números y guiones simples.",
+
 	// Resources.
 	"Banner":  "Anuncio",
 	"Setting": "Ajuste",

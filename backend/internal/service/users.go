@@ -115,7 +115,7 @@ type ProfileUpdate struct {
 // Allowed enumerated profile values (mirroring the settings form).
 var (
 	allowedMoods  = map[string]bool{"Empowered": true, "Hopeful": true, "Reflective": true, "Calm": true, "Curious": true}
-	allowedThemes = map[string]bool{"Warm Beige": true, "Light Cream": true}
+	allowedThemes = map[string]bool{"light": true, "dark": true, "system": true, "Warm Beige": true, "Light Cream": true}
 )
 
 // AvatarSettings controls avatar processing.
@@ -178,7 +178,7 @@ func (s *UserService) Me(ctx context.Context, userID uuid.UUID) (*UserView, erro
 		if !errors.Is(err, repository.ErrNotFound) {
 			return nil, apperror.Internal(err)
 		}
-		p = &domain.Profile{UserID: userID, Mood: "Empowered", Theme: "Warm Beige"}
+		p = &domain.Profile{UserID: userID, Mood: "Empowered", Theme: "light"}
 	}
 	view := &UserView{ID: u.ID, Email: u.Email, Role: string(u.Role), Status: string(u.Status),
 		DisplayName: u.DisplayName, Locale: u.Locale, CreatedAt: u.CreatedAt, Profile: profileView(p),

@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Jihed-khelifi/staryield/backend/internal/batch"
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/zap"
@@ -174,21 +175,28 @@ local keys = {}
 for i = 3, #KEYS do keys[#keys + 1] = KEYS[i] end
 local last = tonumber(redis.call('HGET', KEYS[1], 'last'))
 if not last then last = seq - 1 end
-redis.call('HSET', KEYS[1], 'keys', table.concat(keys, ' '))
-redis.call('PEXPIRE', KEYS[1], ARGV[6])
 if seq <= last then
   return 0
 end
 if seq > last + 1 then
+  redis.call('HSET', KEYS[1], 'keys', table.concat(keys, ' '))
   if redis.call('HSETNX', KEYS[1], 'b' .. seq, ARGV[2]) == 1 then
     redis.call('HINCRBY', KEYS[1], 'n', 1)
     if ARGV[8] ~= '' then redis.call('HSET', KEYS[1], 'o' .. seq, ARGV[8]) end
   end
   redis.call('HSET', KEYS[1], 'last', last)
+  redis.call('PEXPIRE', KEYS[1], ARGV[6])
   redis.call('ZADD', KEYS[2], 'NX', ARGV[5], ARGV[7])
   return 0
 end
 emit(ARGV[2], keys, ARGV[3], ARGV[4], decode(ARGV[8]))
+-- The common case needs no recipient list, gap timer or buffer scan.
+if tonumber(redis.call('HGET', KEYS[1], 'n') or '0') == 0 then
+  redis.call('HSET', KEYS[1], 'last', seq)
+  redis.call('PEXPIRE', KEYS[1], ARGV[6])
+  return 1
+end
+redis.call('PEXPIRE', KEYS[1], ARGV[6])
 local published = 1
 last = seq
 while true do
@@ -270,6 +278,8 @@ type userSub struct {
 // broadcast channel), so fan-out traffic scales with local connections
 // rather than with every user on the platform.
 type RedisBroker struct {
+	ephemeral batch.Queue[uuid.UUID, ephemeralFrame, error]
+	ordered   batch.Queue[uuid.UUID, OrderedPublish, orderedResult]
 	client    *redis.Client
 	prefix    string
 	maxLen    int64
@@ -304,6 +314,53 @@ func (b *RedisBroker) PublishOrdered(ctx context.Context, op OrderedPublish) (in
 	if err := op.validate(); err != nil {
 		return 0, err
 	}
+	result, err := b.ordered.Do(ctx, op.ConversationID, op, b.publishOrderedGroup)
+	if err != nil {
+		return 0, err
+	}
+	return result.n, result.err
+}
+
+type orderedResult struct {
+	n   int
+	err error
+}
+
+// Group the transport only. Every conversation keeps its own atomic Lua
+// sequence gate, durable stream and recipient-specific redaction policy.
+func (b *RedisBroker) publishOrderedGroup(ctx context.Context, ops []OrderedPublish) (map[uuid.UUID]orderedResult, error) {
+	pipe := b.client.Pipeline()
+	commands := make([]*redis.Cmd, len(ops))
+	for i, op := range ops {
+		cmd, err := b.enqueueOrdered(ctx, pipe, op)
+		if err != nil {
+			return nil, err
+		}
+		commands[i] = cmd
+	}
+	_, _ = pipe.Exec(ctx) // read each result, including a partial pipeline failure
+	results := make(map[uuid.UUID]orderedResult, len(ops))
+	for i, cmd := range commands {
+		n, err := cmd.Int()
+		if err != nil && redis.HasErrorPrefix(err, "NOSCRIPT") {
+			// Script cache flush. Only a command known not to have run is retried.
+			if _, loadErr := orderedScript.Load(ctx, b.client).Result(); loadErr != nil {
+				err = loadErr
+			} else {
+				retry, retryErr := b.enqueueOrdered(ctx, b.client, ops[i])
+				if retryErr != nil {
+					err = retryErr
+				} else {
+					n, err = retry.Int()
+				}
+			}
+		}
+		results[ops[i].ConversationID] = orderedResult{n, err}
+	}
+	return results, nil
+}
+
+func (b *RedisBroker) enqueueOrdered(ctx context.Context, client redis.Scripter, op OrderedPublish) (*redis.Cmd, error) {
 	keys := make([]string, 0, 2+2*len(op.UserIDs))
 	keys = append(keys, b.gateKey(op.ConversationID), b.gapsKey())
 	for _, u := range op.UserIDs {
@@ -322,14 +379,13 @@ func (b *RedisBroker) PublishOrdered(ctx context.Context, op OrderedPublish) (in
 		if len(byKey) > 0 {
 			raw, err := json.Marshal(byKey)
 			if err != nil {
-				return 0, err
+				return nil, err
 			}
 			perUser = string(raw)
 		}
 	}
-	n, err := orderedScript.Run(ctx, b.client, keys, op.Seq, string(op.Payload), b.maxLen, b.streamTTL.Milliseconds(),
-		op.Now.UnixMilli(), GateTTL.Milliseconds(), op.ConversationID.String(), perUser).Int()
-	return n, err
+	return orderedScript.EvalSha(ctx, client, keys, op.Seq, string(op.Payload), b.maxLen, b.streamTTL.Milliseconds(),
+		op.Now.UnixMilli(), GateTTL.Milliseconds(), op.ConversationID.String(), perUser), nil
 }
 
 // FlushGaps implements Broker.
@@ -359,7 +415,30 @@ func (b *RedisBroker) FlushGaps(ctx context.Context, cutoff time.Time) (int, err
 
 // PublishEphemeral implements Broker.
 func (b *RedisBroker) PublishEphemeral(ctx context.Context, userID uuid.UUID, payload []byte) error {
-	return b.client.Publish(ctx, b.userChan(userID), string(kindEvent)+"|"+string(payload)).Err()
+	result, err := b.ephemeral.Do(ctx, userID, ephemeralFrame{userID, payload}, b.publishEphemeralGroup)
+	if err != nil {
+		return err
+	}
+	return result
+}
+
+type ephemeralFrame struct {
+	user    uuid.UUID
+	payload []byte
+}
+
+func (b *RedisBroker) publishEphemeralGroup(ctx context.Context, frames []ephemeralFrame) (map[uuid.UUID]error, error) {
+	pipe := b.client.Pipeline()
+	cmds := make([]*redis.IntCmd, len(frames))
+	for i, f := range frames {
+		cmds[i] = pipe.Publish(ctx, b.userChan(f.user), string(kindEvent)+"|"+string(f.payload))
+	}
+	_, _ = pipe.Exec(ctx)
+	results := make(map[uuid.UUID]error, len(frames))
+	for i, f := range frames {
+		results[f.user] = cmds[i].Err()
+	}
+	return results, nil
 }
 
 // Broadcast implements Broker.

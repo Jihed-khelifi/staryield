@@ -35,12 +35,12 @@ export function CreditSteps() {
       </h2>
       <ol className="grid grid-cols-1 gap-6 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-3" data-testid="credit-steps">
         {steps.map((step, index) => (
-          <li key={index} className="flex flex-col gap-4 rounded-md bg-warm-gray px-7 py-6 font-serif leading-normal">
+          <li key={index} className="flex flex-col gap-4 rounded-md border border-theme-border bg-cream-light px-7 py-6 font-serif leading-normal">
             <span aria-hidden className="text-3xl text-ink/70">
               {String(index + 1).padStart(2, "0")}
             </span>
             <h3 className="text-2xl text-ink">{step.title}</h3>
-            <p className="text-lg text-[#3f4133]">{step.body}</p>
+            <p className="text-lg text-theme-text-muted">{step.body}</p>
           </li>
         ))}
       </ol>

@@ -33,6 +33,8 @@ func TestLoadDirectoryUnderStatusChurn(t *testing.T) {
 	scenarios := []Scenario{
 		{Name: "GET /psychics", Rate: cfg.Rate(150), Duration: cfg.Duration, Do: get("/api/v1/psychics?page_size=24"), SLO: fast},
 		{Name: "GET /psychics (online)", Rate: cfg.Rate(100), Duration: cfg.Duration, Do: get("/api/v1/psychics?status=online"), SLO: fast},
+		{Name: "GET /psychics (price)", Rate: cfg.Rate(50), Duration: cfg.Duration, Do: get("/api/v1/psychics?sort=price&page=2"), SLO: fast},
+		{Name: "GET /psychics (rating)", Rate: cfg.Rate(50), Duration: cfg.Duration, Do: get("/api/v1/psychics?sort=rating"), SLO: fast},
 		{Name: "GET /psychics/featured", Rate: cfg.Rate(200), Duration: cfg.Duration, Do: get("/api/v1/psychics/featured"), SLO: fast},
 		{Name: "PATCH /psychic/availability", Rate: cfg.Rate(2), Duration: cfg.Duration, SLO: flips,
 			Do: func(ctx context.Context, c *Client, i int64) (int, error) {

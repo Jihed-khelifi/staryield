@@ -2,18 +2,20 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import { APPEARANCE_STORAGE_KEY, parseAppearance, useAppearance } from "@/lib/appearance";
+import { applyTheme } from "@/lib/theme";
+import { parseAppearance, useAppearance } from "@/lib/appearance";
 
 afterEach(() => {
   cleanup();
-  window.localStorage.clear();
-  delete document.documentElement.dataset.appearance;
+  document.cookie = "sy_theme=; max-age=0; path=/";
+  delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.systemTheme;
 });
 
 describe("appearance", () => {
-  it("accepts only light, dark and auto, light otherwise", () => {
+  it("accepts only light, dark and system, light otherwise", () => {
     expect(parseAppearance("dark")).toBe("dark");
-    expect(parseAppearance("auto")).toBe("auto");
+    expect(parseAppearance("system")).toBe("system");
     expect(parseAppearance("sepia")).toBe("light");
     expect(parseAppearance(null)).toBe("light");
   });
@@ -22,9 +24,9 @@ describe("appearance", () => {
     const first = renderHook(() => useAppearance());
     const second = renderHook(() => useAppearance());
     expect(first.result.current.appearance).toBe("light");
-    act(() => first.result.current.setAppearance("auto"));
-    expect(window.localStorage.getItem(APPEARANCE_STORAGE_KEY)).toBe("auto");
-    expect(document.documentElement.dataset.appearance).toBe("auto");
-    expect(second.result.current.appearance).toBe("auto");
+    act(() => applyTheme("system"));
+    expect(document.cookie).toContain("sy_theme=system");
+    expect(document.documentElement.hasAttribute("data-system-theme")).toBe(true);
+    expect(second.result.current.appearance).toBe("system");
   });
 });

@@ -146,7 +146,7 @@ export function DatePartsInput({
       aria-label={aria["aria-label"]}
       aria-labelledby={aria["aria-labelledby"]}
       aria-describedby={aria["aria-describedby"]}
-      className={cn("flex w-full gap-2", className)}
+      className={cn("flex w-full flex-wrap gap-2", className)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onBlur?.()
       }}
@@ -156,7 +156,8 @@ export function DatePartsInput({
           key={part}
           className={cn(
             "flex min-w-0 flex-col gap-1 text-[11px] font-semibold tracking-wide uppercase",
-            part === "year" ? "flex-[1.4]" : "flex-1"
+            // Keep HH:MM legible. On narrow cards the time moves to its own line.
+            part === "time" ? "flex-[1_1_5.5rem]" : part === "year" ? "flex-[1_1_4.25rem]" : "flex-[1_1_3.25rem]"
           )}
         >
           <span>{labels[part]}</span>
@@ -182,7 +183,7 @@ export function DatePartsInput({
             onChange={(event) => update(part, event.target.value)}
             onPaste={onPaste}
             onKeyDown={(event) => onKeyDown(part, event)}
-            className="h-10 w-full min-w-0 rounded-lg border border-gold bg-cream-light px-3 text-[15px] font-normal tracking-normal text-ink tabular-nums normal-case outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-50 aria-invalid:border-danger"
+            className="h-10 w-full min-w-0 rounded-lg border border-gold bg-cream-light px-1.5 text-base font-normal tracking-normal text-ink tabular-nums normal-case outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-50 aria-invalid:border-danger"
           />
         </label>
       ))}

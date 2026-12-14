@@ -51,16 +51,16 @@ export function PlanetRow({ position, mobileAlign, desktopAlign }: { position: A
         data-testid={`planet-row-${position.body}`}
       >
         <span className={cn("flex min-w-0 flex-col gap-1 md:gap-2", end)}>
-          <span aria-hidden="true" className="chart-glyph text-[18px] leading-7 text-[#1a1a1a] md:text-[22px]">
+          <span aria-hidden="true" className="chart-glyph text-[18px] leading-7 text-theme-text md:text-[22px]">
             {PLANET_GLYPHS[position.body]}
           </span>
           <span className={cn("flex flex-col gap-px text-[9px] leading-normal font-normal md:gap-[2px]", end)}>
-            <span className="font-display tracking-[1.5px] text-[#1a1a1a] uppercase">{text(position.body)}</span>
-            <span className="tracking-[1px] text-[#555] uppercase">
+            <span className="font-display tracking-[1.5px] text-theme-text uppercase">{text(position.body)}</span>
+            <span className="tracking-[1px] text-theme-text-muted uppercase">
               {text(position.sign)}, {position.degree}°{position.minute}′{position.second}″
               {position.retrograde ? <span className="ml-1 normal-case">{text("℞ retrograde")}</span> : null}
             </span>
-            {position.house ? <span className="font-semibold tracking-[1.5px] text-[#555] uppercase">{text(houseLabel(position.house))}</span> : null}
+            {position.house ? <span className="font-semibold tracking-[1.5px] text-theme-text-muted uppercase">{text(houseLabel(position.house))}</span> : null}
           </span>
         </span>
       </AccordionTrigger>

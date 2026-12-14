@@ -21,7 +21,7 @@ function StripRow({ advisor, placement, onAvailable }: { advisor: FeaturedAdviso
   const { text } = useI18n();
   const nameId = useId();
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[16px] bg-[#e0d5c3] p-4 text-ink" data-testid="advisor-strip-item">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[16px] bg-theme-bg p-4 text-ink" data-testid="advisor-strip-item">
       <div className="relative size-12 shrink-0 overflow-hidden rounded-full bg-warm-gray">
         {advisor.image_url ? <img alt="" className="absolute inset-0 size-full object-cover" src={advisor.image_url} loading="lazy" decoding="async" /> : null}
       </div>
@@ -40,7 +40,7 @@ function StripSkeleton() {
   return (
     <ul className="flex flex-col gap-3" aria-hidden>
       {Array.from({ length: STRIP_COUNT }, (_, i) => (
-        <li key={i} className="flex items-center gap-4 rounded-[16px] bg-[#e0d5c3] p-4">
+        <li key={i} className="flex items-center gap-4 rounded-[16px] bg-theme-bg p-4">
           <Skeleton className="size-12 rounded-full" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-5 w-1/3" />
@@ -68,6 +68,7 @@ export function AdvisorStrip({
   headingLevel = 2,
   className,
   excludeSlug,
+  onlineOnly = false,
 }: {
   /** The section heading (English source copy, translated here). */
   heading: string;
@@ -81,6 +82,7 @@ export function AdvisorStrip({
    * (no heading) while loading, on failure or when nobody else is online.
    */
   excludeSlug?: string;
+  onlineOnly?: boolean;
 }) {
   const { text } = useI18n();
   const headingId = useId();
@@ -89,9 +91,9 @@ export function AdvisorStrip({
   // With an exclusion the strip is the "online now" suggestion: only advisors who can chat, never the excluded one.
   const items = useMemo(() => {
     const all = featured.data?.items ?? [];
-    const shown = excludeSlug ? all.filter((a) => a.slug !== excludeSlug && a.status === "online") : all;
+    const shown = excludeSlug || onlineOnly ? all.filter((a) => a.slug !== excludeSlug && a.status === "online") : all;
     return sortByStatusTier(shown).slice(0, STRIP_COUNT);
-  }, [featured.data, excludeSlug]);
+  }, [featured.data, excludeSlug, onlineOnly]);
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
   // An optional suggestion never shows an orphan heading, a skeleton or an error.
@@ -115,7 +117,7 @@ export function AdvisorStrip({
             </>
           )
         ) : items.length === 0 ? (
-          <p className="font-serif text-[15px] text-[var(--muted-ink)]">{text("No advisors are listed right now.")}</p>
+          <p className="font-serif text-[15px] text-[var(--sy-theme-text-muted)]">{text(onlineOnly ? "No advisors are online right now." : "No advisors are listed right now.")}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {items.map((advisor) => (

@@ -15,7 +15,8 @@ test.describe("tablet layout", () => {
     await signIn(page, CLIENT.email, CLIENT.password);
     for (const path of ["/en/profile", "/en/credits", "/en/chatroom", "/en/support/requests"]) {
       await page.goto(path);
-      await expect(siteHeader(page)).toBeVisible();
+      if (path === "/en/credits") await expect(page.getByTestId("top-up")).toBeVisible();
+      else await expect(siteHeader(page)).toBeVisible();
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 1024 });
         await expectNoHorizontalScroll(page);

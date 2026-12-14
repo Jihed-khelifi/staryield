@@ -324,8 +324,18 @@ func TestSeededAdvisorRatingSurvivesNewReview(t *testing.T) {
 	client.must(http.StatusOK, http.MethodPost, "/api/v1/chat/sessions/"+sid+"/end", nil, nil)
 	cws.drain()
 	pws.drain()
-	client.must(http.StatusCreated, http.MethodPost, "/api/v1/chat/sessions/"+sid+"/review", map[string]any{"rating": 1}, nil)
-
+	client.must(http.StatusCreated, http.MethodPost, "/api/v1/chat/sessions/"+sid+"/review", map[string]any{"rating": 1, "comment": "A public review from a session."}, nil)
+	var featured struct {
+		Reviews []map[string]any `json:"reviews"`
+	}
+	e.client().must(http.StatusOK, http.MethodGet, "/api/v1/psychics/featured?limit=3&reviews=1", nil, &featured)
+	if len(featured.Reviews) == 0 || len(featured.Reviews) > 3 {
+		t.Fatalf("expected 1 to 3 review excerpts, got %d", len(featured.Reviews))
+	}
+	excerpt := featured.Reviews[0]
+	if len(excerpt) != 3 || excerpt["comment"] != "A public review from a session." || excerpt["rating"] != float64(1) || excerpt["created_at"] == nil {
+		t.Fatalf("unexpected public review fields: %v", excerpt)
+	}
 	var after service.PsychicView
 	e.client().must(http.StatusOK, http.MethodGet, "/api/v1/psychics/theo", nil, &after)
 	n := float64(before.ReviewsCount)

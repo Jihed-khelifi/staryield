@@ -7,7 +7,8 @@ import { LogOut } from "lucide-react";
 
 import { PUBLIC_NAV_AFTER_TOOLS, PUBLIC_NAV_BEFORE_TOOLS, resolveTarget, type NavLinkSpec } from "@/config/navigation";
 import { useI18n } from "@/i18n/i18n-provider";
-import { useAppearance } from "@/lib/appearance";
+import { useSignupFreeMinutes } from "@/lib/site-config/site-config-provider";
+import { useAppearanceControl } from "@/components/layout/theme-sync";
 import { useSession } from "@/lib/auth/session-provider";
 import { PromoBanner } from "@/components/layout/promo-banner";
 import { ChatShortcut } from "@/components/layout/chat-shortcut";
@@ -38,13 +39,14 @@ export function usePublicNavEntries(): HeaderNavEntry[] {
  * The header of every public page (Figma "Navigation / Header" and
  * "Navigation / Header / Mobile"): promo bar, brand, the tools dropdown, the
  * preferences pill and the sign-up call to action; a signed-in visitor gets
- * the account actions instead. The appearance switch stays hidden behind
+ * the account actions instead. The appearance switch follows
  * FEATURES.themeToggle.
  */
 export function PublicHeader({ promo = false }: { promo?: boolean }) {
   const { text, t, locale } = useI18n();
   const { status, user, signOut } = useSession();
-  const { appearance, setAppearance } = useAppearance();
+  const control = useAppearanceControl();
+  const minutes = useSignupFreeMinutes();
   const entries = usePublicNavEntries();
   const accountLinks = useAccountLinks();
   const signedIn = status === "authenticated" && Boolean(user);
@@ -57,7 +59,7 @@ export function PublicHeader({ promo = false }: { promo?: boolean }) {
       actions={
         <>
           <PreferencesMenu
-            appearance={{ value: appearance, onChange: setAppearance }}
+            appearance={control}
             className={signedIn ? "max-md:hidden" : "max-lg:hidden"}
           />
           {/* revisions 3.0: chat shortcut with unread badge, every header, signed-in users only. */}
@@ -108,7 +110,7 @@ export function PublicHeader({ promo = false }: { promo?: boolean }) {
                 <>
                   <Button asChild variant="primary" size="l" className="w-full">
                     <Link onClick={close} href={`/${locale}/signup`}>
-                      {text("SIGN UP · 10 MIN FREE")}
+                      {minutes > 0 ? text("SIGN UP · {value0} MIN FREE", { value0: minutes }) : text("Sign Up")}
                     </Link>
                   </Button>
                   <Button asChild variant="outlined" size="l" className="w-full">

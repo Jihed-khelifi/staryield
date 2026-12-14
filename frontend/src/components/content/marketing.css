@@ -1,0 +1,658 @@
+/* Shared V3 marketing layout. Content establishes the height in every locale. */
+.marketing {
+  --ink: var(--sy-theme-text);
+  --edge: var(--sy-theme-accent);
+  --paper: var(--sy-theme-surface);
+  --sand: var(--sy-theme-bg);
+  --parchment: var(--sy-theme-surface-2);
+  --shade: var(--sy-theme-band);
+  --light: var(--sy-theme-on-band);
+  width: 100%;
+  color: var(--ink);
+  background: var(--sand);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.marketing .mk-section {
+  padding: clamp(48px, 6vw, 96px) max(20px, env(safe-area-inset-right)) clamp(48px, 6vw, 96px)
+    max(20px, env(safe-area-inset-left));
+  scroll-margin-top: 110px;
+}
+.mk-inner {
+  margin-inline: auto;
+  max-width: 1200px;
+  width: 100%;
+  min-width: 0;
+}
+.mk-inner > * {
+  min-width: 0;
+}
+.marketing :is(h1, h2, .mk-label, .mk-number, .mk-outline) {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+}
+.marketing h1 {
+  font-size: clamp(28px, 7.9vw, 46px);
+  line-height: 1.09;
+  margin: 22px 0;
+  text-wrap: balance;
+}
+.marketing h2 {
+  font-size: clamp(24px, 5.3vw, 36px);
+  line-height: 1.17;
+  margin: 16px 0;
+  text-wrap: balance;
+}
+.marketing h3 {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.marketing p + p,
+.mk-inner h3 + p {
+  margin-top: 14px;
+}
+.marketing .mk-label {
+  font-size: 12px;
+  letter-spacing: 0.095em;
+  line-height: 1.4;
+}
+.mk-hero .mk-label::first-letter,
+.mk-values article > span,
+.mk-stars {
+  color: var(--sy-theme-accent-strong);
+}
+.marketing .mk-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 28px;
+}
+.marketing [data-slot="button"],
+.mk-outline {
+  white-space: normal;
+  line-height: 1.35;
+  text-align: center;
+  min-height: 52px;
+  height: auto;
+  padding: 12px 22px;
+  max-width: 100%;
+  flex-shrink: 1;
+}
+.mk-actions [data-slot="button"],
+.mk-outline {
+  width: 100%;
+}
+.mk-outline {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid;
+  border-radius: 6px;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+.mk-hero .mk-inner,
+.mk-review-top .mk-inner,
+.mk-mission .mk-inner,
+.mk-overview .mk-inner,
+.mk-tail .mk-inner {
+  display: grid;
+  align-items: center;
+  gap: 38px;
+}
+.mk-hero {
+  overflow: clip;
+}
+.mk-hero .mk-inner {
+  max-width: 1280px;
+}
+.mk-hero .mk-inner > div:first-child > p:not(.mk-label) {
+  max-width: 580px;
+  font-size: clamp(17px, 1.42vw, 20px);
+  line-height: 1.33;
+}
+.mk-fan {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  justify-self: center;
+  aspect-ratio: 1.4;
+}
+.mk-fan .tarot-stack-card {
+  position: absolute;
+  width: 33%;
+  aspect-ratio: 0.61;
+  top: 16%;
+  filter: drop-shadow(2px 6px 6px #2b1b1640);
+}
+.mk-fan img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6%;
+  border: 1.5px solid var(--edge);
+}
+.mk-fan .tarot-stack-card:first-child {
+  left: 8%;
+  rotate: -16deg;
+}
+.mk-fan .tarot-stack-card:nth-child(2) {
+  right: 8%;
+  rotate: 16deg;
+}
+.mk-fan .tarot-stack-card:last-child {
+  left: 32%;
+  top: 0;
+  width: 36%;
+}
+.mk-online {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  border: 1px solid var(--edge);
+  border-radius: 50px;
+  background: var(--paper);
+  padding: 8px 18px 8px 10px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.mk-online > span:first-child,
+.mk-stars {
+  display: flex;
+}
+.mk-online img,
+.mk-people img {
+  border-radius: 50%;
+  object-fit: cover;
+  aspect-ratio: 1;
+}
+.mk-online img {
+  width: 42px;
+  max-width: none;
+  border: 2px solid var(--paper);
+}
+.mk-online img + img {
+  margin-left: -13px;
+}
+.mk-sage {
+  background: light-dark(#776f50, #494531);
+  text-align: center;
+  color: #fffcf5;
+}
+.mk-sage .mk-label,
+.mk-overview .mk-label {
+  border: 1px solid currentColor;
+  border-radius: 30px;
+  display: inline-block;
+  padding: 6px 13px;
+}
+.mk-intro {
+  max-width: 600px;
+  margin: 0 auto 44px;
+}
+.mk-sage article {
+  text-align: left;
+  color: var(--ink);
+}
+.mk-sage [data-testid="featured-advisor"] {
+  background: var(--sand);
+}
+.mk-night {
+  color: #faf5eb;
+  background: var(--shade);
+}
+.mk-night .mk-label {
+  color: #e2c98d;
+}
+.mk-night .mk-actions [data-variant="outlined"] {
+  color: #faf5eb;
+  border-color: #faf5eb;
+}
+.mk-sky {
+  position: relative;
+  isolation: isolate;
+}
+.mk-sky .mk-inner {
+  position: relative;
+}
+.mk-sky form {
+  max-width: 795px;
+}
+.mk-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("https://assets.staryield.net/assets/marketing/gold-line-wheel-1cf3cae629.svg")
+    right -285px center / 622px auto no-repeat;
+  opacity: 0.15;
+  pointer-events: none;
+}
+.mk-sentence {
+  display: flex;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 20px;
+  font-size: clamp(28px, 3.2vw, 46px);
+  font-weight: 300;
+}
+.mk-sentence > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.mk-section .mk-sentence input {
+  height: 58px;
+  font-size: clamp(18px, 2.25vw, 34px);
+  font-style: italic;
+  font-weight: 300;
+  color: #f9f4ea;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #caac72;
+}
+.mk-section .mk-sentence input::placeholder {
+  color: #d7bd8c;
+}
+.mk-date label > span {
+  color: #e0cfac;
+}
+.mk-sky .mk-actions > p,
+.mk-notice {
+  font-size: 14px;
+  max-width: 455px;
+}
+.mk-notice {
+  margin: 16px 0;
+  color: #efe3ce;
+}
+.mk-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mk-links a {
+  font-size: 14px;
+  border: 1px solid #d7bd8c;
+  border-radius: 25px;
+  padding: 8px 14px;
+}
+.mk-links a:hover {
+  text-decoration: underline;
+}
+.mk-error {
+  padding: 8px 0;
+  color: #ffd3be;
+  font-weight: 600;
+}
+.mk-paper {
+  background:
+    linear-gradient(light-dark(#f9f4eabe, #2c2822e8), light-dark(#f9f4eabe, #2c2822e8)),
+    url("https://assets.staryield.net/assets/figma/fb9ee.jpg") center/cover;
+}
+.mk-path,
+.mk-reviews {
+  background: light-dark(#c1bba9, #39332a);
+}
+.mk-path {
+  padding: clamp(20px, 2.4vw, 42px);
+  border-radius: 22px;
+}
+.mk-path p,
+.mk-overview li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 12px;
+}
+.mk-path svg,
+.mk-overview svg {
+  flex-shrink: 0;
+  color: var(--sy-theme-accent-strong);
+}
+.marketing .mk-path p + p {
+  border-top: 1px solid var(--ink);
+  margin: 0;
+}
+.mk-overview ul {
+  margin-top: 18px;
+}
+.mk-reviews .mk-inner,
+.mk-clients .mk-inner {
+  display: grid;
+  gap: 32px;
+}
+.mk-quote {
+  max-width: 790px;
+  margin: auto;
+  text-align: center;
+}
+.mk-quote blockquote,
+.mk-mission blockquote {
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.35;
+}
+.mk-quote .mk-stars {
+  justify-content: center;
+}
+.mk-quote figcaption,
+.mk-grid figcaption {
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.mk-stars {
+  gap: 3px;
+  margin-bottom: 12px;
+}
+.mk-pager button {
+  width: 40px;
+  height: 42px;
+}
+.mk-pager button:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.mk-pager button[aria-pressed="true"]:before {
+  background: currentColor;
+}
+.mk-stats {
+  display: grid;
+  gap: 22px;
+  text-align: center;
+  padding: 30px 22px;
+  margin: auto;
+  max-width: 1280px;
+}
+.mk-reviews .mk-stats {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.mk-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+}
+.mk-stats dt {
+  font-size: 15px;
+}
+.mk-stats dd {
+  font-size: clamp(29px, 3vw, 42px);
+  line-height: 1.25;
+}
+.mk-grid {
+  display: grid;
+  gap: 20px;
+  text-align: left;
+  color: var(--ink);
+  grid-template-columns: minmax(0, 1fr);
+}
+.mk-grid > * {
+  background: var(--paper);
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mk-steps {
+  margin: 40px 0;
+}
+.mk-steps li {
+  background: var(--sand);
+}
+.mk-grid h3 {
+  margin-top: 16px;
+}
+.mk-about,
+.mk-values,
+.mk-standards {
+  background: var(--parchment);
+}
+.mk-mission .mk-inner > div:first-child {
+  padding-left: 24px;
+  border-left: 3px solid var(--edge);
+}
+.mk-mission blockquote {
+  font-style: italic;
+  margin-top: 16px;
+}
+.mk-values {
+  text-align: center;
+}
+.mk-values h2 {
+  max-width: 860px;
+  margin: 22px auto 36px;
+}
+.mk-people {
+  margin-top: 22px;
+}
+.mk-people a {
+  align-items: center;
+  display: flex;
+  gap: 20px;
+  padding: 14px 20px;
+}
+.mk-people h3 {
+  margin: 0;
+}
+.mk-people h3 + p {
+  font-size: 14px;
+  margin: 3px 0 0;
+}
+.mk-people a:hover h3 {
+  text-decoration: underline;
+}
+.marketing .mk-tail {
+  text-align: left;
+  padding-block: 54px;
+}
+.mk-tail .mk-actions {
+  margin: 0;
+}
+.mk-tail h2 {
+  font: 400 clamp(26px, 2.2vw, 34px) / 1.2 var(--font-serif);
+}
+.mk-review-top {
+  background: linear-gradient(var(--parchment), var(--sand));
+}
+.mk-review-top aside {
+  display: grid;
+  text-align: center;
+  gap: 8px;
+  padding: 28px;
+  border-radius: 12px;
+}
+.mk-review-top strong {
+  font-size: 42px;
+}
+.marketing .mk-clients {
+  padding-top: 0;
+}
+.mk-clients h2,
+.mk-guide h2 {
+  font: 600 24px/1.24 var(--font-serif);
+  margin: 0;
+}
+.marketing .mk-guide {
+  padding-top: 22px;
+}
+.mk-guide .mk-inner {
+  display: grid;
+  gap: 20px;
+}
+.mk-guide nav a {
+  display: block;
+  margin-top: 12px;
+  font-size: 16px;
+}
+.mk-guide nav a:hover {
+  text-decoration: underline;
+}
+.mk-guide nav > div {
+  display: none;
+}
+.mk-guide details {
+  padding: 15px;
+  background: var(--paper);
+  border-radius: 8px;
+}
+.mk-guide summary {
+  cursor: pointer;
+}
+.mk-guide article {
+  padding: clamp(20px, 4.5vw, 68px);
+  border-radius: 12px;
+  border: 1px solid var(--sy-theme-border);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.mk-guide article section {
+  scroll-margin-top: 110px;
+}
+.mk-guide article section + section {
+  margin-top: 42px;
+}
+.mk-guide article h2 {
+  margin-bottom: 18px;
+}
+.mk-guide article h3,
+.mk-guide article li {
+  margin-top: 14px;
+}
+.mk-guide article img,
+.mk-standards img {
+  margin: 35px auto;
+  max-width: 100%;
+  height: auto;
+}
+.mk-process .mk-grid {
+  margin-top: 35px;
+}
+.mk-number {
+  color: var(--sy-theme-accent-strong);
+  font-size: 36px;
+}
+@media (min-width: 640px) {
+  .mk-actions [data-slot="button"],
+  .mk-outline {
+    width: auto;
+  }
+  .mk-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mk-stats {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0;
+  }
+  .mk-stats > div + div {
+    border-left: 1px solid var(--edge);
+  }
+}
+@media (min-width: 850px) {
+  .mk-grid:not(.mk-steps) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mk-hero .mk-inner,
+  .mk-mission .mk-inner {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 30px;
+  }
+  .mk-hero .mk-inner {
+    grid-template-rows: auto auto;
+    row-gap: 28px;
+  }
+  .mk-hero .mk-inner > .mk-fan {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .mk-hero:has(.mk-online) .mk-inner > div:first-child {
+    align-self: end;
+  }
+  .mk-online {
+    align-self: start;
+  }
+  .mk-overview .mk-inner {
+    grid-template-columns: 0.84fr 1.16fr;
+    gap: 7%;
+  }
+  .mk-guide .mk-inner {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 44px;
+  }
+  .mk-guide nav > div {
+    display: block;
+    position: sticky;
+    top: 120px;
+  }
+  .mk-guide details {
+    display: none;
+  }
+  .mk-review-top .mk-inner,
+  .mk-tail .mk-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(265px, auto);
+  }
+  .mk-review-top .mk-inner > div {
+    max-width: 700px;
+  }
+  .mk-tail .mk-actions {
+    max-width: 470px;
+    justify-content: end;
+  }
+  .mk-sky .mk-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 29%;
+    align-items: center;
+  }
+  .mk-sky::before {
+    background-position: right -14vw center;
+    background-size: 46vw auto;
+    opacity: 0.85;
+  }
+}
+@media (min-width: 1024px) {
+  .mk-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .mk-steps li {
+    min-height: 248px;
+  }
+  .mk-hero:first-child {
+    min-height: 560px;
+    display: grid;
+    align-items: center;
+  }
+  .mk-hero:not(.mk-about, .mk-standards) {
+    min-height: clamp(630px, 51.8vw, 746px);
+  }
+  .mk-hero:not(.mk-about, .mk-standards) h1 {
+    font-size: clamp(36px, 3.95vw, 58px);
+  }
+  .marketing .mk-section {
+    padding-inline: 5.55%;
+  }
+  .mk-review-top,
+  .mk-about {
+    padding-block: 60px;
+  }
+  .mk-hero.mk-about .mk-inner,
+  .mk-hero.mk-standards .mk-inner {
+    max-width: 1200px;
+    grid-template-rows: auto;
+  }
+  .mk-sky::before {
+    background-position: calc(50% + min(39vw, 530px)) center;
+    background-size: min(46vw, 640px) auto;
+  }
+}

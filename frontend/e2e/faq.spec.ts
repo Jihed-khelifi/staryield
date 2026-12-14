@@ -21,7 +21,7 @@ async function faqQuestions(page: Page): Promise<Question[]> {
 test.describe("FAQ answers", () => {
   test("How to reset password? opens on an answer about the reset link", async ({ page }) => {
     await page.goto("/en/faq");
-    const item = page.locator("details.faq-item", { hasText: "How to reset staryield Website account's password?" });
+    const item = page.locator("details.faq-item", { hasText: "How to reset Staryield website account's password?" });
     await item.locator("summary").click();
     await expect(item).toHaveAttribute("open", "");
     const answer = item.locator("summary + p");
@@ -69,7 +69,7 @@ test.describe("FAQ answers", () => {
     expect(questions.every((question) => question["@type"] === "Question" && question.acceptedAnswer.text.length > 80)).toBe(true);
     expect(new Set(questions.map((question) => question.name)).size).toBe(questions.length);
     for (const question of questions) await expect(page.getByText(question.name, { exact: true }).first()).toBeAttached();
-    const reset = questions.find((question) => question.name.includes("reset staryield Website account's password"));
+    const reset = questions.find((question) => question.name.includes("reset Staryield website account's password"));
     expect(reset?.acceptedAnswer.text).toContain("reset link");
     expect(reset?.acceptedAnswer.text).not.toContain("](");
   });
@@ -81,7 +81,7 @@ test.describe("FAQ answers", () => {
       expect(questions.length).toBeGreaterThanOrEqual(26);
       await expect(page.locator("main")).not.toContainText(/For help with this question|contact our support team/i);
       // The first question is translated, not the English source text.
-      expect(questions[0].name).not.toBe("Why is my astrological info wrong on STARYIELD Website?");
+      expect(questions[0].name).not.toBe("Why is my astrological info wrong on Staryield website?");
     });
   }
 

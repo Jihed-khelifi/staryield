@@ -37,7 +37,7 @@ export type NavLinkSpec = { id: string; label: string; target: NavTarget };
 /** The top-level links of the public header, in order; the tools dropdown opens between advisors and articles. */
 export const PUBLIC_NAV_BEFORE_TOOLS: readonly NavLinkSpec[] = [{ id: "advisors", label: "Our Advisors", target: { type: "psychics" } }];
 export const PUBLIC_NAV_AFTER_TOOLS: readonly NavLinkSpec[] = [
-  { id: "articles", label: "Articles", target: { type: "soon" } },
+  { id: "articles", label: "Articles", target: path("/articles") },
   { id: "pricing", label: "Pricing", target: path("/pricing") },
 ];
 
@@ -67,8 +67,8 @@ export const TOOLS_GROUPS: readonly ToolGroup[] = [
         description: "pull the cards yourself or with a real reader",
         target: null,
         subLinks: [
-          { id: "free-tarot", label: "free tarot reading", target: { type: "soon" } },
-          { id: "live-tarot", label: "live tarot reading", target: { type: "psychics" }, badge: "10 min free" },
+          { id: "free-tarot", label: "free tarot reading", target: path("/tarot-reading") },
+          { id: "live-tarot", label: "live tarot reading", target: { type: "psychics" }, badge: "{value0} min free" },
         ],
       },
     ],
@@ -78,7 +78,7 @@ export const TOOLS_GROUPS: readonly ToolGroup[] = [
 /** The dark promo card at the end of the tools menu. */
 export const TOOLS_PROMO = {
   kicker: "LIVE ADVISORS",
-  title: "your first 10 minutes are on us",
+  title: "{value0} min free",
   body: "real astrologers, tarot readers and numerologists, online now.",
   cta: "MEET THE ADVISORS",
   target: { type: "psychics" } satisfies NavTarget,
@@ -87,6 +87,6 @@ export const TOOLS_PROMO = {
 /** The footer row of the tools menu. */
 export const TOOLS_FOOTER = {
   allTools: "see all free tools →",
-  allToolsTarget: { type: "soon" } satisfies NavTarget,
+  allToolsTarget: path("/tools"),
   note: "all tools are free, no sign up needed for your first result",
 } as const;

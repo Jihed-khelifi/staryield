@@ -1,4 +1,5 @@
 "use client";
+import { AdvisorStrip } from "@/components/booking/advisor-strip";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,6 @@ import { shouldToastOtherConversation } from "@/lib/chat/chat-alerts";
 import { useChatUnread } from "@/lib/chat/chat-unread-provider";
 import { useNotifications } from "@/lib/notifications/notifications-provider";
 import { useBlockStrayFileDrops, useFileDrop } from "@/lib/use-file-drop";
-import { useVisualViewport } from "@/lib/use-visual-viewport";
 import { useFreeMode } from "@/lib/site-config/site-config-provider";
 import { logger } from "@/lib/logger";
 import { usePagedList } from "@/lib/use-paged-list";
@@ -56,6 +56,8 @@ import { ReviewDialog } from "@/components/reviews/review-form";
 // revisions 6.0 (§26.1): free-trial hold
 import { ChatHoldProvider, type ChatHoldValue } from "@/components/chat/chat-hold-context";
 import { PartnerMinutesBanner } from "@/components/chat/partner-badge";
+import { TrialWarning, isLastFreeMinute } from "./trial-warning";
+import { chatQuiz } from "@/lib/quiz-analytics";
 import { HoldBanner } from "@/components/chat/hold-banner";
 import { HoldRevealDialog } from "@/components/chat/hold-reveal-dialog";
 import { useChatHoldState } from "@/components/chat/use-chat-hold";
@@ -130,7 +132,6 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
   const meId = user?.id ?? "";
   const freeMode = useFreeMode();
   // The composer stays above the phone keyboard (iOS Safari does not resize the layout).
-  useVisualViewport();
   const chatUnread = useChatUnread();
   const notifications = useNotifications();
 
@@ -185,6 +186,7 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
     role,
     hasConversation: Boolean(activeConvId),
     live: inLiveChat,
+    paymentPause: liveSession?.status === "held" && liveSession.pause_on_hold,
     requestPending,
     allowance: allowance.allowance,
     allowanceLoading: allowance.loading,
@@ -440,6 +442,7 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
             session: {
               ...cur.session,
               billed_minutes: b.minute,
+              free_minutes_used: b.free && !b.sponsored ? b.minute : cur.session.free_minutes_used,
               active_seconds: b.active_seconds,
               next_billing_at: b.next_billing_at,
               server_time: new Date().toISOString(),
@@ -556,6 +559,9 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
   const conversationRow = inbox.items.find((c) => c.id === activeConvId);
   const myRead = Math.max(reads.conv === activeConvId ? reads.mine : 0, conversationRow?.read_seq ?? 0);
   const peerRead = Math.max(reads.conv === activeConvId ? reads.peer : 0, conversationRow?.peer_read_seq ?? 0);
+  // The inbox wrapper changes every render. Only the stable patch function
+  // belongs in the receipt timer, or unrelated renders can starve it.
+  const patchInbox = inbox.patch;
   const newestIncoming = newestIncomingSeq(timeline.messages, meId);
   React.useEffect(() => {
     if (!activeConvId || !visible || !atBottom || newestIncoming <= myRead) return;
@@ -569,13 +575,13 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
         (res) => {
           const readSeq = res?.read_seq ?? seq;
           setReads((r) => mergeReads(r, conv, readSeq, undefined));
-          inbox.patch((list) => list.map((c) => (c.id === conv ? { ...c, unread: res?.unread ?? 0, read_seq: Math.max(c.read_seq ?? 0, readSeq) } : c)));
+          patchInbox((list) => list.map((c) => (c.id === conv ? { ...c, unread: res?.unread ?? 0, read_seq: Math.max(c.read_seq ?? 0, readSeq) } : c)));
         },
         (err) => logger.debug("mark read failed", { code: String(toApiError(err).code) }),
       );
     }, READ_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [activeConvId, visible, atBottom, newestIncoming, myRead, realtime, inbox]);
+  }, [activeConvId, visible, atBottom, newestIncoming, myRead, realtime, patchInbox]);
 
   // --- actions ---------------------------------------------------------------
   async function act<T>(fn: () => Promise<T>, after?: (v: T) => void) {
@@ -792,11 +798,20 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
   const earnings = role === "psychic" ? sessionEarnings(session) : null;
   const earned = useEarningsLabel(earnings && session && session.status !== "requested" ? earnings : null);
   // revisions 5.0: the top-up opens in place (the chat keeps running) and knows this advisor's rate (§24.7).
-  const topUp = role === "client" && counterpart && rateView.rate > 0 ? { advisorName: counterpart.name, ratePerMinute: rateView.rate } : undefined;
+  const topUp = role === "client" && counterpart && rateView.rate > 0 ? { advisorName: counterpart.name, advisorSlug: counterpart.slug, advisorImage: counterpart.avatar_url, ratePerMinute: rateView.rate } : undefined;
 
   // --- revisions 6.0 (§26.1): free-trial hold ---------------------------------------
   const holdState = useChatHoldState(session);
   const { hold } = holdState;
+  const pausedSession = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (role !== "client" || !liveSession || !slug) return;
+    if (liveSession.status === "held") pausedSession.current = liveSession.id;
+    if (liveSession.status === "active" && pausedSession.current === liveSession.id) {
+      pausedSession.current = null;
+      chatQuiz(meId,slug,"resume");
+    }
+  }, [role,meId,liveSession,slug]);
   const clockOffsetMs = snap ? clockOffset(snap) : 0;
   const lockedInfo = React.useMemo(() => lockedSummary(timeline.messages), [timeline.messages]);
   const openHoldTopUp = () => topUpApi.open(topUp ? { ...topUp, hold: toTopUpHold(hold, clockOffsetMs) } : undefined);
@@ -892,6 +907,7 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
   const activity = Math.max(0, chatUnread.count - unreadHere) > 0 || notifications.unread > 0;
   const free = wallet?.free_minutes ?? 0;
   const freeChat = freeMode || Boolean(session?.sponsored);
+  const lastMinute = role === "client" && !freeChat && liveSession && isLastFreeMinute(liveSession,free);
   const a = allowance.allowance;
   // Outside a live chat the note shows the allowance instead of the rate.
   const offSessionNote = !inLiveChat && a && a.enabled && a.eligible && !a.live ? a : null;
@@ -1022,7 +1038,7 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
                 </button>
               </p>
             ) : null}
-            {lowBalance !== null && session?.status === "active" && !freeChat ? (
+            {!lastMinute && lowBalance !== null && session?.status === "active" && !freeChat ? (
               <p className="chat-connection-banner" role="alert">
                 {text("About {value0} minutes of credit left.", { value0: lowBalance })}{" "}
                 <TopUpLink className="underline" href={`/${locale}/credits?next=${encodeURIComponent(returnPath)}`} {...topUp}>
@@ -1093,7 +1109,8 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
               </ChatFeed>
             )}
             {/* revisions 6.0 (§26.1): the countdown and "Top up" while the reading is held. */}
-            <HoldBanner />
+            {lastMinute && slug && <TrialWarning key={liveSession.id} userId={meId} slug={slug} rate={liveSession.rate_per_minute} onRefill={openHoldTopUp}/>}
+            <HoldBanner paused={liveSession?.pause_on_hold}/>
             {role === "psychic" ? <PartnerMinutesBanner partner={session?.partner} /> : null}
             <ChatPushPrompt userId={meId} hasSent={hasSent} role={role} />
             <MessageComposer
@@ -1125,16 +1142,17 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
         ) : inbox.status === "loading" ? (
           <>
             <ChatroomTopBar onOpenInbox={() => setInboxOpen(true)} activity={activity} />
-            <div className="grid flex-1 place-items-center p-8 text-center text-sm">
+            <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4 text-center text-sm lg:p-8">
               <p role="status">{text("Loading your conversations…")}</p>
             </div>
           </>
         ) : (
           <>
             <ChatroomTopBar onOpenInbox={() => setInboxOpen(true)} activity={activity} />
-            <div className="grid flex-1 place-items-center p-8 text-center text-sm">
+            <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4 text-center text-sm lg:p-8">
               <div className="flex flex-col items-center gap-3">
                 <p>{text(role === "psychic" ? "Chat requests from clients appear here while you are online." : "Choose an advisor to start a conversation.")}</p>
+                {role === "client" && <AdvisorStrip heading="Online now" onlineOnly className="max-w-xl text-left" />}
                 {role === "client" ? (
                   <Button asChild variant="cta" className="px-5">
                     <Link href={`/${locale}/psychics`}>{text("Browse all advisors")}</Link>

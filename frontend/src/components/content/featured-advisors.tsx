@@ -36,7 +36,7 @@ export function reviewCountLabel(count: number, locale: Locale): string {
 
 function CardSkeleton() {
   return (
-    <div className={cn("flex w-full max-w-[330px] flex-col gap-5 justify-self-center rounded-[16px] bg-[#e0d5c3] p-6", LONE_LAST_CARD)} aria-hidden>
+    <div className={cn("flex w-full max-w-[330px] flex-col gap-5 justify-self-center rounded-[16px] bg-theme-bg p-6", LONE_LAST_CARD)} aria-hidden>
       <div className="flex items-center justify-between">
         <Skeleton className="size-12 rounded-full" />
         <Skeleton className="h-6 w-20" />
@@ -62,7 +62,7 @@ function FeaturedCard({ advisor, onAvailable }: { advisor: FeaturedAdvisor; onAv
   return (
     <article
       className={cn(
-        "relative row-span-5 grid w-full max-w-[330px] grid-rows-subgrid gap-y-5 justify-self-center rounded-[16px] bg-[#e0d5c3] p-6",
+        "relative row-span-5 grid w-full max-w-[330px] grid-rows-subgrid gap-y-5 justify-self-center rounded-[16px] bg-theme-bg p-6",
         LONE_LAST_CARD,
       )}
       data-testid="featured-advisor"
@@ -86,14 +86,14 @@ function FeaturedCard({ advisor, onAvailable }: { advisor: FeaturedAdvisor; onAv
         </div>
         <FreeChatBadge />
       </div>
-      <div className="flex w-full flex-col gap-1 text-black" data-testid="featured-advisor-intro">
+      <div className="flex w-full flex-col gap-1 text-theme-text" data-testid="featured-advisor-intro">
         <h3 id={nameId} className="font-serif text-[22px] font-semibold">
           {text(advisor.name)}
         </h3>
         <p className="font-serif text-[14px] font-light">{text(advisor.headline)}</p>
       </div>
       <img alt="" aria-hidden className="block h-px w-full" src={imgDivider} data-testid="featured-advisor-divider" />
-      <dl className="flex w-full flex-col gap-2 font-serif text-[13px] text-black">
+      <dl className="flex w-full flex-col gap-2 font-serif text-[13px] text-theme-text">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-0.5">
           <dt className="font-light">{text("Consultation Rate ")}</dt>
           <dd className="min-w-0 font-semibold">
@@ -118,10 +118,10 @@ function FeaturedCard({ advisor, onAvailable }: { advisor: FeaturedAdvisor; onAv
   );
 }
 
-function FeaturedCards() {
+function FeaturedCards({ featured }: { featured: ReturnType<typeof useFeaturedAdvisors> }) {
   const { text } = useI18n();
   // Refreshed while visible, re-sorted and refetched on live status changes.
-  const featured = useFeaturedAdvisors(FEATURED_COUNT);
+
   const { reload, markOnline } = featured;
 
   const list = featured.data;
@@ -137,7 +137,7 @@ function FeaturedCards() {
       {list === null ? (
         featured.error && !featured.loading ? (
           <ErrorState
-            className="col-span-full w-full max-w-md justify-self-center bg-[#e0d5c3]"
+            className="col-span-full w-full max-w-md justify-self-center bg-theme-bg"
             error={featured.error}
             onRetry={reload}
             title={text("We couldn't load the advisors.")}
@@ -171,9 +171,14 @@ function FeaturedCards() {
  * provider.
  */
 export function FeaturedAdvisors() {
+  const featured = useFeaturedAdvisors(FEATURED_COUNT);
+  return <FeaturedSelection featured={featured} />;
+}
+
+export function FeaturedSelection({ featured }: { featured: ReturnType<typeof useFeaturedAdvisors> }) {
   return (
     <WaitlistProvider>
-      <FeaturedCards />
+      <FeaturedCards featured={featured} />
     </WaitlistProvider>
   );
 }

@@ -45,7 +45,7 @@ type socket struct {
 	done  chan struct{}
 }
 
-func dialSocket(ctx context.Context, c *Client, onMessage func(realtime.Envelope)) (*socket, error) {
+func dialSocket(ctx context.Context, c *Client, onMessage func(*socket, realtime.Envelope)) (*socket, error) {
 	var tk struct {
 		Ticket string `json:"ticket"`
 	}
@@ -80,7 +80,7 @@ func dialSocket(ctx context.Context, c *Client, onMessage func(realtime.Envelope
 				}
 			}
 			if env.Type == realtime.EventMessageCreated && onMessage != nil {
-				onMessage(env)
+				onMessage(s, env)
 			}
 			if ch, ok := s.types.LoadAndDelete(env.Type); ok {
 				ch.(chan realtime.Envelope) <- env
@@ -130,87 +130,87 @@ func (s *socket) request(typ string, data any) error {
 func (s *socket) close() { _ = s.conn.Close(); <-s.done }
 
 type chatPair struct {
-	advisor, client     *Client
-	advisorWS, clientWS *socket
-	slug                string
-	session             string
+	advisor, client       *Client
+	advisorWS, clientWS   *socket
+	slug                  string
+	session, conversation string
 }
 
-// TestLoadChatFanout runs live chats between synthetic advisors and clients
-// of the large seed: LOAD_CHAT_PAIRS sessions (default 50) exchange
-// LOAD_CHAT_MESSAGES messages per side (default 20). The SLO is on the time
-// from sending a message to its delivery on the other side.
-func TestLoadChatFanout(t *testing.T) {
-	cfg := LoadConfig()
-	RequireAPI(t, cfg)
-	pairs, perSide := envInt("LOAD_CHAT_PAIRS", 50), envInt("LOAD_CHAT_MESSAGES", 20)
+func (p *chatPair) close(ctx context.Context) {
+	if p.session != "" {
+		_, _ = p.client.Do(ctx, http.MethodPost, "/api/v1/chat/sessions/"+p.session+"/end", nil, nil)
+	}
+	if p.clientWS != nil {
+		p.clientWS.close()
+	}
+	if p.advisorWS != nil {
+		_, _ = p.advisor.Do(ctx, http.MethodPatch, "/api/v1/psychic/availability", map[string]any{"availability": "offline"}, nil)
+		p.advisorWS.close()
+	}
+}
+
+func closeChatPairs(ctx context.Context, ps []*chatPair) {
+	for _, p := range ps {
+		if p != nil {
+			p.close(ctx)
+		}
+	}
+}
+
+type chatFixture struct {
+	reverse   bool
+	onMessage func(*socket, realtime.Envelope)
+}
+
+func (fixture chatFixture) connect(t *testing.T, ctx context.Context, cfg Config, pairs int, fail func(string, ...any)) []*chatPair {
+	t.Helper()
 	db, err := gorm.Open(postgres.Open(cfg.DSN), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatalf("database: %v", err)
 	}
+	if pool, err := db.DB(); err == nil {
+		defer pool.Close()
+	}
+	// Pick opposite ends of the fixture so adjacent tests can run on
+	// the same seed without reusing the sessions they just closed.
+	order := "ASC"
+	if fixture.reverse {
+		order = "DESC"
+	}
 	// Synthetic advisors and clients with no open session; clients with
 	// enough credits for a few minutes.
 	var advisors []struct{ Email, Slug string }
-	db.Raw(`SELECT u.email, p.slug FROM psychics p JOIN users u ON u.id = p.user_id
+	if err := db.Raw(`SELECT u.email, p.slug FROM psychics p JOIN users u ON u.id = p.user_id
 		WHERE u.email LIKE ? AND u.status = 'active' AND p.listed
 		  AND NOT EXISTS (SELECT 1 FROM chat_sessions s WHERE s.psychic_id = p.user_id AND s.status IN ('requested','accepted','active','disconnected'))
-		ORDER BY u.email LIMIT ?`, "load-%@"+seed.LoadEmailDomain, pairs).Scan(&advisors)
+		ORDER BY u.email `+order+` LIMIT ?`, "load-%@"+seed.LoadEmailDomain, pairs).Scan(&advisors).Error; err != nil {
+		t.Fatalf("select synthetic advisors: %v", err)
+	}
 	var clients []string
-	db.Raw(`SELECT u.email FROM users u JOIN wallets w ON w.user_id = u.id
+	if err := db.Raw(`SELECT u.email FROM users u JOIN wallets w ON w.user_id = u.id
 		WHERE u.email LIKE ? AND u.role = 'client' AND u.status = 'active' AND w.balance >= 2000
 		  AND NOT EXISTS (SELECT 1 FROM chat_sessions s WHERE s.client_id = u.id AND s.status IN ('requested','accepted','active','disconnected'))
-		ORDER BY u.email LIMIT ?`, "load-%@"+seed.LoadEmailDomain, pairs).Scan(&clients)
+		ORDER BY u.email `+order+` LIMIT ?`, "load-%@"+seed.LoadEmailDomain, pairs).Scan(&clients).Error; err != nil {
+		t.Fatalf("select synthetic clients: %v", err)
+	}
 	n := min(len(advisors), len(clients))
+	if cfg.Strict && n < pairs {
+		t.Fatalf("requested %d pairs, only %d eligible advisors and %d eligible clients. Replenish the synthetic fixtures before measuring", pairs, len(advisors), len(clients))
+	}
 	if n == 0 {
 		t.Skip("no synthetic advisors/clients available (run cmd/seed -profile=large)")
 	}
-	t.Logf("chat fan-out: %d pairs, %d messages per side", n, perSide)
-
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
-	defer cancel()
-	var (
-		sentAt    sync.Map // client_msg_id -> time.Time
-		latMu     sync.Mutex
-		latencies []time.Duration
-		delivered atomic.Int64
-		errs      atomic.Int64
-		samples   []string
-		sampleMu  sync.Mutex
-	)
-	fail := func(format string, args ...any) {
-		errs.Add(1)
-		sampleMu.Lock()
-		if len(samples) < 10 {
-			samples = append(samples, fmt.Sprintf(format, args...))
-		}
-		sampleMu.Unlock()
-	}
-	onMessage := func(e realtime.Envelope) {
-		var p struct {
-			Message struct {
-				ClientMsgID string `json:"client_msg_id"`
-			} `json:"message"`
-		}
-		if json.Unmarshal(e.Data, &p) != nil || p.Message.ClientMsgID == "" {
-			return
-		}
-		// Each message is delivered to both participants; count the
-		// counterpart's copy only (the sender's echo also arrives).
-		if at, ok := sentAt.LoadAndDelete(p.Message.ClientMsgID); ok {
-			latMu.Lock()
-			latencies = append(latencies, time.Since(at.(time.Time)))
-			latMu.Unlock()
-			delivered.Add(1)
-		}
-	}
-
-	// Set up every pair concurrently.
+	// Bound simultaneous password hashes during ramp-up independently of
+	// the number of live WebSocket pairs in the measured exchange.
+	setup := make(chan struct{}, max(1, envInt("LOAD_CHAT_SETUP_CONCURRENCY", 50)))
 	ps := make([]*chatPair, n)
 	var wg sync.WaitGroup
 	for i := 0; i < n; i++ {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
+			setup <- struct{}{}
+			defer func() { <-setup }()
 			p := &chatPair{advisor: NewClient(cfg.API, cfg.Origin), client: NewClient(cfg.API, cfg.Origin), slug: advisors[i].Slug}
 			if err := p.advisor.Login(ctx, advisors[i].Email, seed.LoadPassword); err != nil {
 				fail("advisor login: %v", err)
@@ -221,7 +221,13 @@ func TestLoadChatFanout(t *testing.T) {
 				return
 			}
 			var err error
-			if p.advisorWS, err = dialSocket(ctx, p.advisor, onMessage); err != nil {
+			defer func() {
+				if ps[i] != nil {
+					return
+				}
+				p.close(ctx)
+			}()
+			if p.advisorWS, err = dialSocket(ctx, p.advisor, fixture.onMessage); err != nil {
 				fail("advisor socket: %v", err)
 				return
 			}
@@ -229,18 +235,24 @@ func TestLoadChatFanout(t *testing.T) {
 				fail("advisor online: %v", err)
 				return
 			}
-			if p.clientWS, err = dialSocket(ctx, p.client, onMessage); err != nil {
+			if p.clientWS, err = dialSocket(ctx, p.client, fixture.onMessage); err != nil {
 				fail("client socket: %v", err)
 				return
 			}
 			var sess struct {
-				ID string `json:"id"`
+				ID             string `json:"id"`
+				ConversationID string `json:"conversation_id"`
 			}
 			if _, err := p.client.Do(ctx, http.MethodPost, "/api/v1/chat/sessions", map[string]any{"psychic_slug": p.slug, "request_key": uuid.NewString()}, &sess); err != nil {
 				fail("request session: %v", err)
 				return
 			}
 			p.session = sess.ID
+			p.conversation = sess.ConversationID
+			if p.conversation == "" {
+				fail("missing conversation in session")
+				return
+			}
 			startedC, startedA := p.clientWS.expect(realtime.EventSessionStarted), p.advisorWS.expect(realtime.EventSessionStarted)
 			if err := p.clientWS.request(realtime.FrameSessionJoin, map[string]any{"session_id": sess.ID}); err != nil {
 				fail("client join: %v", err)
@@ -267,27 +279,105 @@ func TestLoadChatFanout(t *testing.T) {
 	}
 	wg.Wait()
 
-	// Exchange messages: both sides send, one message every 250 ms.
+	return ps
+}
+
+// TestLoadChatFanout runs live chats between synthetic advisors and clients
+// of the large seed: LOAD_CHAT_PAIRS sessions (default 50) exchange
+// LOAD_CHAT_MESSAGES messages per side (default 20). The SLO is on the time
+// from sending a message to its delivery on the other side.
+func TestLoadChatFanout(t *testing.T) {
+	cfg := LoadConfig()
+	RequireAPI(t, cfg)
+	pairs, perSide := envInt("LOAD_CHAT_PAIRS", 50), envInt("LOAD_CHAT_MESSAGES", 20)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	type delivery struct {
+		recipient *socket
+		id        string
+	}
+	var (
+		sentAt    sync.Map // delivery -> time.Time
+		latMu     sync.Mutex
+		latencies []time.Duration
+		delivered atomic.Int64
+		errs      atomic.Int64
+		samples   []string
+		sampleMu  sync.Mutex
+	)
+	fail := func(format string, args ...any) {
+		errs.Add(1)
+		sampleMu.Lock()
+		if len(samples) < 10 {
+			samples = append(samples, fmt.Sprintf(format, args...))
+		}
+		sampleMu.Unlock()
+	}
+	onMessage := func(recipient *socket, e realtime.Envelope) {
+		var p struct {
+			Message struct {
+				ClientMsgID string `json:"client_msg_id"`
+			} `json:"message"`
+		}
+		if json.Unmarshal(e.Data, &p) != nil || p.Message.ClientMsgID == "" {
+			return
+		}
+		// Each message is delivered to both participants; count the
+		// counterpart's copy only (the sender's echo also arrives).
+		if at, ok := sentAt.LoadAndDelete(delivery{recipient, p.Message.ClientMsgID}); ok {
+			latMu.Lock()
+			latencies = append(latencies, time.Since(at.(time.Time)))
+			latMu.Unlock()
+			delivered.Add(1)
+		}
+	}
+
+	ps := chatFixture{onMessage: onMessage}.connect(t, ctx, cfg, pairs, fail)
+	n := len(ps)
+	t.Logf("chat fan-out: %d pairs, %d messages per side", n, perSide)
+	var wg sync.WaitGroup
+
+	// No interval override means a synchronised burst. For paced runs, space
+	// participants evenly across the first interval to avoid an initial spike.
+	paceMS := envInt("LOAD_CHAT_PACE_MS", 0)
+	interval := 250 * time.Millisecond
+	if paceMS > 0 {
+		interval = time.Duration(paceMS) * time.Millisecond
+	}
+	t.Logf("message interval %v, staggered=%t", interval, paceMS > 0)
 	started := time.Now()
-	var sent atomic.Int64
-	for _, p := range ps {
+	var sent, sendErrors atomic.Int64
+	setupErrors := errs.Load()
+	for i, p := range ps {
 		if p == nil {
 			continue
 		}
-		for _, side := range []*socket{p.clientWS, p.advisorWS} {
+		for j, side := range []*socket{p.clientWS, p.advisorWS} {
 			wg.Add(1)
 			go func(p *chatPair, s *socket) {
 				defer wg.Done()
+				if paceMS > 0 {
+					time.Sleep(interval * time.Duration(2*i+j) / time.Duration(2*n))
+				}
 				for k := 0; k < perSide; k++ {
 					id := uuid.NewString()
-					sentAt.Store(id, time.Now())
+					recipient := p.clientWS
+					if s == p.clientWS {
+						recipient = p.advisorWS
+					}
+					key := delivery{recipient, id}
+					sentAt.Store(key, time.Now())
 					sent.Add(1)
-					if err := s.request(realtime.FrameMessageSend, map[string]any{"session_id": p.session,
+					if err := s.request(realtime.FrameMessageSend, map[string]any{"conversation_id": p.conversation,
 						"body": fmt.Sprintf("load message %d", k), "client_msg_id": id}); err != nil {
-						sentAt.Delete(id)
+						if _, pending := sentAt.LoadAndDelete(key); pending {
+							sendErrors.Add(1)
+						}
 						fail("send: %v", err)
 					}
-					time.Sleep(250 * time.Millisecond)
+					if k+1 < perSide {
+						time.Sleep(interval)
+					}
 				}
 			}(p, side)
 		}
@@ -295,26 +385,17 @@ func TestLoadChatFanout(t *testing.T) {
 	wg.Wait()
 	// Let the last deliveries arrive.
 	deadline := time.Now().Add(5 * time.Second)
-	for delivered.Load()+errs.Load() < sent.Load() && time.Now().Before(deadline) {
+	for delivered.Load()+sendErrors.Load() < sent.Load() && time.Now().Before(deadline) {
 		time.Sleep(50 * time.Millisecond)
 	}
 	elapsed := time.Since(started)
 
-	// End the sessions and go offline.
-	for _, p := range ps {
-		if p == nil {
-			continue
-		}
-		_, _ = p.client.Do(ctx, http.MethodPost, "/api/v1/chat/sessions/"+p.session+"/end", nil, nil)
-		_, _ = p.advisor.Do(ctx, http.MethodPatch, "/api/v1/psychic/availability", map[string]any{"availability": "offline"}, nil)
-		p.clientWS.close()
-		p.advisorWS.close()
-	}
+	closeChatPairs(ctx, ps)
 
 	lost := sent.Load() - delivered.Load()
 	sort.Slice(latencies, func(a, b int) bool { return latencies[a] < latencies[b] })
-	res := Result{Name: fmt.Sprintf("chat delivery (%d sessions)", n), Rate: int(float64(sent.Load()) / max(elapsed.Seconds(), 1)),
-		Duration: elapsed, Sent: sent.Load(), OK: delivered.Load(), Errors: errs.Load() + max(lost-errs.Load(), 0),
+	res := Result{Name: fmt.Sprintf("chat delivery (%d sessions)", int64(n)-setupErrors), Rate: int(float64(sent.Load()) / max(elapsed.Seconds(), 1)),
+		Duration: elapsed, Sent: sent.Load(), OK: delivered.Load(), Errors: setupErrors + max(lost, errs.Load()-setupErrors),
 		Status: map[int]int64{}, ErrorSamples: samples,
 		SLO: SLO{P95: 250 * time.Millisecond, P99: 500 * time.Millisecond, MaxErrRate: 0.001}}
 	if len(latencies) > 0 {
@@ -323,5 +404,11 @@ func TestLoadChatFanout(t *testing.T) {
 		res.Throughput = float64(len(latencies)) / elapsed.Seconds()
 	}
 	res.Check()
+	if lost > 0 {
+		res.Violations = append(res.Violations, fmt.Sprintf("%d messages did not reach the recipient", lost))
+	}
+	if setupErrors > 0 {
+		res.Violations = append(res.Violations, fmt.Sprintf("%d pairs failed to connect", setupErrors))
+	}
 	Report(t, cfg, "chat-fanout", []Result{res})
 }

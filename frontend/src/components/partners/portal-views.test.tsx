@@ -24,6 +24,7 @@ vi.mock("@/lib/auth/session-provider", () => ({
 import { PartnerBadge, PartnerMinutesBanner } from "@/components/chat/partner-badge";
 import { CreatorCodeBox } from "@/components/billing/top-up/creator-code-box";
 import { CreatorCodeDisclosure } from "@/components/creators/creator-code-field";
+import { BookingForm } from "@/components/partners/book/booking-form";
 import { PartnerDashboard } from "@/components/partners/dashboard/dashboard";
 import { EarningsPage } from "@/components/partners/earnings/earnings-page";
 import { CreatorPortalProvider, useCreatorPortal } from "@/lib/creators/portal-provider";
@@ -57,26 +58,26 @@ const line = (n: number, over: Partial<PortalLedgerLine> = {}): PortalLedgerLine
 describe("PartnerDashboard", () => {
   it("renders the welcome, link and code, funnel, earnings, milestone and credits", async () => {
     renderWithI18n(<CreatorPortalProvider><Loaded><PartnerDashboard /></Loaded></CreatorPortalProvider>);
-    expect(await screen.findByText("hi Luna")).toBeTruthy();
+    expect(await screen.findByText("Hi Luna")).toBeTruthy();
     expect(screen.getByTestId("founding-badge")).toBeTruthy();
     expect(screen.getAllByText("staryield.net/r/luna").length).toBeGreaterThan(0);
-    expect(screen.getByText(/your funnel/)).toBeTruthy();
-    expect(screen.getByText("next bonus")).toBeTruthy();
-    expect(screen.getByText("reading credits")).toBeTruthy();
+    expect(screen.getByText(/Your funnel/)).toBeTruthy();
+    expect(screen.getByText("Next bonus")).toBeTruthy();
+    expect(screen.getByText("Reading credits")).toBeTruthy();
     // The tax form is missing: the banner asks for the required form.
     expect(screen.getByText(/upload my W-8BEN/i)).toBeTruthy();
   });
 
   it("asks for the dashboard of another range when a tab is chosen", async () => {
     renderWithI18n(<CreatorPortalProvider><Loaded><PartnerDashboard /></Loaded></CreatorPortalProvider>);
-    await screen.findByText("hi Luna");
+    await screen.findByText("Hi Luna");
     fireEvent.click(within(screen.getByTestId("range-tabs")).getByRole("button", { name: "7 days" }));
     await waitFor(() => expect(mocks.api.dashboard.mock.calls.at(-1)?.[0]).toBe("7d"));
   });
 
   it("has no serious accessibility violations", async () => {
     const { container } = renderWithI18n(<CreatorPortalProvider><Loaded><PartnerDashboard /></Loaded></CreatorPortalProvider>);
-    await screen.findByText("hi Luna");
+    await screen.findByText("Hi Luna");
     expect(await axeViolations(container)).toEqual([]);
   });
 });
@@ -165,5 +166,42 @@ describe("advisor side", () => {
     expect(screen.queryByTestId("partner-minutes-banner")).toBeNull();
     rerender(<PartnerMinutesBanner partner={{ minutes_left: 8, minutes_total: 15, booking_id: "b1" }} />);
     expect(screen.getByTestId("partner-minutes-banner").textContent).toBe("Partner reading: 8 of 15 minutes left.");
+  });
+});
+
+describe("partner booking availability", () => {
+  const early = "2027-01-11T12:00:00Z";
+  const late = "2027-01-11T12:30:00Z";
+  const reader = { id: "a", name: "Alba", slug: "alba", image_url: "", skills: [], headline: "" };
+  const options = {
+    advisors: [{ ...reader, max_minutes: { [early]: 30, [late]: 0 } }, { ...reader, id: "b", slug: "luna", name: "Luna" }],
+    days: [{ date: "2027-01-11", slots: [early, late] }],
+    durations: [15, 30, 45, 60],
+    timezone: "Europe/Rome" as const,
+    minutes_left: 60,
+  };
+  it("filters starts and durations by reader and requires a new time on switch", () => {
+    renderWithI18n(<BookingForm options={options} onConflict={vi.fn()} onBooked={vi.fn()} />);
+    expect(screen.queryByTestId(`slot-${late}`)).toBeNull();
+    fireEvent.click(screen.getByTestId(`slot-${early}`));
+    expect(screen.queryByTestId("duration-45")).toBeNull();
+    expect(screen.getByTestId("booking-confirm").hasAttribute("disabled")).toBe(false);
+    fireEvent.click(screen.getByTestId("reader-luna"));
+    expect(screen.getByTestId("booking-confirm").hasAttribute("disabled")).toBe(true);
+    fireEvent.click(screen.getByTestId(`slot-${late}`));
+    expect(screen.getByTestId("duration-60")).toBeTruthy();
+  });
+  it("prevents submitting a choice removed in a fresh snapshot", () => {
+    const props = { initialAdvisorId: "b", onBooked: vi.fn(), onConflict: vi.fn() };
+    const { rerender } = baseRender(<BookingForm options={options} {...props} />);
+    fireEvent.click(screen.getByTestId(`slot-${late}`));
+    fireEvent.click(screen.getByTestId("duration-60"));
+    rerender(<BookingForm options={{ ...options, minutes_left: 30 }} {...props} />);
+    expect(screen.getByTestId("booking-confirm").hasAttribute("disabled")).toBe(true);
+    fireEvent.click(screen.getByTestId("duration-30"));
+    expect(screen.getByTestId("booking-confirm").hasAttribute("disabled")).toBe(false);
+    rerender(<BookingForm options={{ ...options, days: [] }} {...props} />);
+    expect(screen.getByTestId("booking-confirm").hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByTestId("booking-summary")).toBeNull();
   });
 });
