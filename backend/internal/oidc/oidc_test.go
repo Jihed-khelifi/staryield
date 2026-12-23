@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -203,8 +204,46 @@ func exchange(c *Client) (*Identity, error) {
 	return c.Exchange(context.Background(), ExchangeParams{Code: "code-1", CodeVerifier: "verifier-1", Nonce: testNonce})
 }
 
+type peopleTransport func(*http.Request) (*http.Response, error)
+
+func (f peopleTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestBirthdayLookup(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		want   string
+	}{{200, "1999-12-31"}, {403, ""}, {503, ""}} {
+		c := &Client{hc: &http.Client{Transport: peopleTransport(func(r *http.Request) (*http.Response, error) {
+			if r.URL.Host != "people.googleapis.com" || r.URL.Path != "/v1/people/me" || r.URL.Query().Get("personFields") != "birthdays" || r.Header.Get("Authorization") != "Bearer temporary" {
+				t.Fatal("unexpected People API request")
+			}
+			return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(`{"birthdays":[{"metadata":{"primary":true},"date":{"year":1999,"month":12,"day":31}}]}`))}, nil
+		})}}
+		if got := c.birthday(context.Background(), "temporary"); got != tc.want {
+			t.Errorf("status %d got %q", tc.status, got)
+		}
+	}
+}
+
+func TestPrimaryBirthday(t *testing.T) {
+	for raw, want := range map[string]string{
+		`{"birthdays":[{"metadata":{"primary":true},"date":{"year":2000,"month":2,"day":29}}]}`: "2000-02-29",
+		`{"birthdays":[{"metadata":{"primary":true},"date":{"month":2,"day":20}}]}`:             "",
+		`{"birthdays":[{"metadata":{"primary":true},"date":{"year":2001,"month":2,"day":29}}]}`: "",
+		`{"birthdays":[{"date":{"year":2000,"month":2,"day":29}}]}`:                             "",
+	} {
+		if got := primaryBirthday([]byte(raw)); got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}
+
 func TestValidFlow(t *testing.T) {
 	m := newMock(t)
+	m.claims = func(c jwt.MapClaims) {
+		c["name"] = "Ada Example"
+		c["picture"] = "https://lh3.googleusercontent.com/a/photo"
+	}
 	c := m.client()
 
 	verifier, err := NewVerifier()
@@ -220,7 +259,7 @@ func TestValidFlow(t *testing.T) {
 	if u.Scheme+"://"+u.Host+u.Path != m.srv.URL+"/auth" {
 		t.Errorf("authorization endpoint: %s", raw)
 	}
-	want := map[string]string{"response_type": "code", "client_id": testClientID, "redirect_uri": testRedirect, "scope": "openid email",
+	want := map[string]string{"response_type": "code", "client_id": testClientID, "redirect_uri": testRedirect, "scope": "openid email profile",
 		"state": "st", "nonce": testNonce, "code_challenge": Challenge(verifier), "code_challenge_method": "S256",
 		"prompt": "select_account", "hl": "fr"}
 	for k, v := range want {
@@ -236,7 +275,7 @@ func TestValidFlow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if id.Subject != "1234567890" || id.Email != "person@example.com" {
+	if id.Name != "Ada Example" || id.Picture != "https://lh3.googleusercontent.com/a/photo" || id.Subject != "1234567890" || id.Email != "person@example.com" {
 		t.Fatalf("identity %+v", id)
 	}
 	form := m.tokenForm

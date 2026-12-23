@@ -55,10 +55,12 @@ type User struct {
 	TermsAcceptedAt time.Time `gorm:"not null"`
 	// TokenVersion is embedded in access tokens; incrementing it revokes
 	// every outstanding access token of the user immediately.
-	TokenVersion    int `gorm:"not null"`
-	LastLoginAt     *time.Time
-	StatusReason    string `gorm:"not null"`
-	StatusChangedAt *time.Time
+	TokenVersion            int `gorm:"not null"`
+	ProviderProfileImported bool
+	SignInMethod            string `gorm:"not null;default:password"`
+	LastLoginAt             *time.Time
+	StatusReason            string `gorm:"not null"`
+	StatusChangedAt         *time.Time
 	// DeactivatedBy is "self" when the user paused their own account (they
 	// reactivate by signing in again), "admin" for staff action, else "".
 	DeactivatedBy string `gorm:"not null"`

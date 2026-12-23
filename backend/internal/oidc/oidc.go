@@ -90,7 +90,8 @@ type Identity struct {
 	// identifies the person.
 	Subject string
 	// Email is lower-case and always verified when returned.
-	Email string
+	Email                   string
+	Name, Picture, Birthday string
 }
 
 // Provider is an OpenID Connect provider as the sign-in service uses it.
@@ -104,6 +105,7 @@ type Provider interface {
 
 // Config configures a Client.
 type Config struct {
+	ReadBirthday bool
 	Issuer       string
 	ClientID     string
 	ClientSecret string
@@ -436,7 +438,11 @@ func (c *Client) AuthorizationURL(ctx context.Context, p AuthParams) (string, er
 	q.Set("response_type", "code")
 	q.Set("client_id", c.cfg.ClientID)
 	q.Set("redirect_uri", c.cfg.RedirectURL)
-	q.Set("scope", "openid email")
+	scope := "openid email profile"
+	if c.cfg.ReadBirthday && c.cfg.Issuer == GoogleIssuer {
+		scope += " " + birthdayScope
+	}
+	q.Set("scope", scope)
 	q.Set("state", p.State)
 	q.Set("nonce", p.Nonce)
 	q.Set("code_challenge", p.CodeChallenge)
@@ -477,8 +483,10 @@ func (c *Client) Exchange(ctx context.Context, p ExchangeParams) (*Identity, err
 		return nil, err
 	}
 	var tok struct {
-		IDToken string `json:"id_token"`
-		Error   string `json:"error"`
+		IDToken     string `json:"id_token"`
+		AccessToken string `json:"access_token"`
+		Scope       string `json:"scope"`
+		Error       string `json:"error"`
 	}
 	_ = json.Unmarshal(body, &tok)
 	switch {
@@ -490,11 +498,18 @@ func (c *Client) Exchange(ctx context.Context, p ExchangeParams) (*Identity, err
 	default:
 		return nil, fmt.Errorf("%w: token endpoint answered %d", ErrUnavailable, status)
 	}
-	// The access token (if any) was never decoded and is dropped here.
+	// Only the verified identity can initiate a one-time birthday lookup.
 	if tok.IDToken == "" || len(tok.IDToken) > 16<<10 {
 		return nil, fmt.Errorf("%w: no id_token in the token response", ErrInvalidToken)
 	}
-	return c.verify(ctx, tok.IDToken, p.Nonce)
+	id, err := c.verify(ctx, tok.IDToken, p.Nonce)
+	if err != nil {
+		return nil, err
+	}
+	if c.cfg.ReadBirthday && c.cfg.Issuer == GoogleIssuer && tok.AccessToken != "" && strings.Contains(" "+tok.Scope+" ", " "+birthdayScope+" ") {
+		id.Birthday = c.birthday(ctx, tok.AccessToken)
+	}
+	return id, nil
 }
 
 // safeCode keeps a provider error code short and printable for logs.
@@ -519,6 +534,8 @@ type idClaims struct {
 	AuthorizedParty string `json:"azp"`
 	Nonce           string `json:"nonce"`
 	Email           string `json:"email"`
+	Name            string `json:"name"`
+	Picture         string `json:"picture"`
 	EmailVerified   any    `json:"email_verified"`
 }
 
@@ -589,7 +606,7 @@ func (c *Client) verify(ctx context.Context, raw, nonce string) (*Identity, erro
 	if !emailVerified(claims.EmailVerified) {
 		return nil, ErrEmailUnverified
 	}
-	return &Identity{Subject: claims.Subject, Email: email}, nil
+	return &Identity{Subject: claims.Subject, Email: email, Name: claims.Name, Picture: claims.Picture}, nil
 }
 
 // emailVerified accepts the boolean true (and Google's legacy string

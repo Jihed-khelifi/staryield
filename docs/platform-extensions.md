@@ -2083,14 +2083,22 @@ New error codes:
 
 ### 23.1 Sign in / sign up with Google
 
-Server-side OpenID Connect authorization-code flow (Google "OpenID Connect"
-guide), chosen over the Google Identity Services script so that **no Google
-JavaScript, cookie or request exists on any Staryield page** until the person
-presses the button and is navigated to Google. Scope is `openid email` only
-(no `profile`): the display name defaults to the e-mail's local part exactly
-as for e-mail sign-up. No Google access or refresh token is stored; the
-access token is discarded right after the exchange and `access_type` is not
-sent (online).
+The server uses OpenID Connect with PKCE and requests `openid email profile`.
+A verified Google identity supplies a display name and HTTPS Google avatar when
+available. Existing Google-only accounts can fill their default name and empty
+avatar once. A different linked email never verifies the local email.
+
+Enable the People API and configure `https://www.googleapis.com/auth/user.birthday.read`
+in Google Cloud before setting `STARYIELD_GOOGLE_READ_BIRTHDAY=true`. Complete any
+required verification first. With consent, the server reads the primary birthday
+once per Google exchange. Only the age decision is kept. A missing year, refusal
+or API failure leaves the local age gate in charge. A restriction requires
+manual review. A provider birthday is self-reported and does not prove identity.
+No Google access or refresh tokens are stored.
+
+`sign_in_method` in /me and admin user records identifies the most recent
+login or signup (password or provider key). Legacy mixed accounts report
+an empty value until the next login. `sign_in_methods` lists available credentials.
 
 Security properties (each has a test):
 - `state`: 32 random bytes, single use (`GETDEL`), TTL
@@ -2128,10 +2136,10 @@ Security properties (each has a test):
 - `next` must be a locale-less same-site path (same rules as the web app's
   `safeNext`), else it is dropped.
 
-Storage (`0022_auth_identities.sql`):
+Storage (`0022_auth_identities.sql` and `0053_sign_in_method.sql`):
 
 ```sql
-user_identities(id uuid PK, user_id → users ON DELETE CASCADE, provider text CHECK (provider IN ('google')),
+user_identities(id uuid PK, user_id → users ON DELETE CASCADE, provider text,
   subject text (1..255), email text (≤254, lower-case), created_at, updated_at, last_login_at,
   UNIQUE (provider, subject), UNIQUE (user_id, provider))
 ```

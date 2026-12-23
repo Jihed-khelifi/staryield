@@ -538,7 +538,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger, ov Overrides)
 	identities := repository.NewIdentityRepository(db)
 	googleProvider := ov.Google
 	if googleProvider == nil && cfg.Google.Enabled() {
-		googleProvider, err = oidc.NewClient(oidc.Config{Issuer: cfg.Google.Issuer, ClientID: cfg.Google.ClientID,
+		googleProvider, err = oidc.NewClient(oidc.Config{ReadBirthday: cfg.Google.ReadBirthday, Issuer: cfg.Google.Issuer, ClientID: cfg.Google.ClientID,
 			ClientSecret: cfg.Google.ClientSecret, RedirectURL: cfg.Google.RedirectURL,
 			AllowLoopbackHTTP: cfg.Google.Issuer != config.GoogleDefaultIssuer && !cfg.IsProduction(), Now: clk.Now})
 		if err != nil {

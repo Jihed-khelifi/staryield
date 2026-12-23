@@ -53,6 +53,7 @@ export type User = {
   wallet?: Wallet;
   psychic?: PsychicSelf;
   /** revisions 5.0: advisors and admins are always "adult". */
+  sign_in_method?: string;
   age_status: AgeStatus;
   /** Growth: the address was confirmed through the e-mailed link (or by Google). */
   email_verified?: boolean;

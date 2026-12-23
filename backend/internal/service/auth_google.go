@@ -146,7 +146,33 @@ type googleState struct {
 }
 
 // googlePending is what the sy_oa cookie is waiting for.
+// Only the age decision survives the callback. No provider birth date is
+// cached, exported or used to generate a chart.
+type googleProfile struct {
+	Name    string           `json:"name,omitempty"`
+	Picture string           `json:"picture,omitempty"`
+	Age     domain.AgeStatus `json:"age,omitempty"`
+}
+
+func googleProfileFor(id *oidc.Identity, now time.Time, minimum int) googleProfile {
+	var p googleProfile
+	if name := CleanLine(id.Name); len([]rune(name)) <= 80 {
+		p.Name = name
+	}
+	if u, err := url.Parse(id.Picture); err == nil && u.Scheme == "https" && u.User == nil && u.Port() == "" && strings.HasSuffix(u.Hostname(), ".googleusercontent.com") && len(id.Picture) <= 2048 {
+		p.Picture = u.String()
+	}
+	if date, _ := ParseBirthDate(id.Birthday, now, 0); date != nil {
+		p.Age = domain.AgeAdult
+		if UnderMinimumAge(id.Birthday, now, max(18, minimum)) {
+			p.Age = domain.AgeRestricted
+		}
+	}
+	return p
+}
+
 type googlePending struct {
+	Profile     googleProfile     `json:"profile"`
 	Kind        string            `json:"kind"`
 	Subject     string            `json:"sub,omitempty"`
 	Email       string            `json:"email,omitempty"`
@@ -324,6 +350,7 @@ type GoogleCallbackOutcome struct {
 
 // googleIdentity is a validated Google identity within its attempt.
 type googleFlow struct {
+	Profile     googleProfile
 	Subject     string
 	Email       string
 	Intent      string
@@ -409,7 +436,7 @@ func (g *GoogleAuth) Callback(ctx context.Context, in GoogleCallbackInput) *Goog
 		logger.FromContext(ctx).Warn("google: unusable identity")
 		return fail(GoogleResultStateInvalid)
 	}
-	f := &googleFlow{Subject: idn.Subject, Email: email, Intent: rec.Intent, AcceptTerms: rec.AcceptTerms, Locale: rec.Locale,
+	f := &googleFlow{Profile: googleProfileFor(idn, g.now(), g.d.Auth.cfg.MinimumAge), Subject: idn.Subject, Email: email, Intent: rec.Intent, AcceptTerms: rec.AcceptTerms, Locale: rec.Locale,
 		Next: rec.Next, Attribution: rec.Attribution, UserID: rec.UserID, Family: rec.Family, Cookie: in.Cookie}
 	if rec.Intent == GoogleIntentLink {
 		g.link(ctx, f, out)
@@ -474,7 +501,7 @@ func (g *GoogleAuth) resolve(ctx context.Context, f *googleFlow, out *GoogleCall
 		return err
 	}
 	if f.Intent != GoogleIntentSignup || !f.AcceptTerms {
-		return g.park(ctx, f, out, &googlePending{Kind: googlePendingConsent, Subject: f.Subject, Email: f.Email}, GoogleResultSignupConsent)
+		return g.park(ctx, f, out, &googlePending{Kind: googlePendingConsent, Profile: f.Profile, Subject: f.Subject, Email: f.Email}, GoogleResultSignupConsent)
 	}
 	acct, err := g.createFromGoogle(ctx, f)
 	if err != nil {
@@ -515,19 +542,63 @@ func (g *GoogleAuth) signInKnown(ctx context.Context, ident *domain.UserIdentity
 	now := g.now()
 	var res *AuthResult
 	err = g.d.Auth.tx.WithinTx(ctx, func(ctx context.Context) error {
-		if err := g.d.Users.Updates(ctx, u.ID, map[string]any{"last_login_at": now}); err != nil {
+		locked, err := g.d.Users.GetForUpdate(ctx, u.ID)
+		if err != nil {
+			return err
+		}
+		if !locked.Active() || locked.Role == domain.RoleAdmin {
+			return errRaced
+		}
+		u = locked
+		fields := map[string]any{"last_login_at": now, "sign_in_method": domain.ProviderGoogle}
+		if u.EmailVerifiedAt == nil && u.Email == f.Email {
+			fields["email_verified_at"] = now
+		}
+		if u.Role == domain.RoleClient {
+			if u.AgeRestrictedAt == nil {
+				switch f.Profile.Age {
+				case domain.AgeRestricted:
+					fields["age_restricted_at"] = now
+					u.AgeRestrictedAt = &now
+				case domain.AgeAdult:
+					if u.AdultConfirmedAt == nil {
+						fields["adult_confirmed_at"] = now
+						u.AdultConfirmedAt = &now
+					}
+				}
+			}
+			// Upgrade legacy Google-only accounts once, preserving custom profiles.
+			if !u.HasPassword() && !u.ProviderProfileImported {
+				fields["provider_profile_imported"] = true
+				if f.Profile.Name != "" && u.DisplayName == defaultDisplayName(u.Email) {
+					fields["display_name"] = f.Profile.Name
+				}
+				if f.Profile.Picture != "" {
+					profile, err := g.d.Users.GetProfile(ctx, u.ID)
+					if err != nil {
+						return err
+					}
+					if profile.AvatarKey == "" && profile.AvatarURL == "" {
+						if err := g.d.Users.UpdateProfile(ctx, u.ID, map[string]any{"avatar_url": f.Profile.Picture}); err != nil {
+							return err
+						}
+					}
+				}
+			}
+		}
+		if err := g.d.Users.Updates(ctx, u.ID, fields); err != nil {
 			return err
 		}
 		if err := g.d.Identities.Touch(ctx, ident.ID, f.Email, now); err != nil {
 			return err
 		}
-		var err error
 		res, err = g.d.Auth.issueSession(ctx, u, uuid.Nil)
 		return err
 	})
 	if err != nil {
 		return err
 	}
+	g.d.Auth.InvalidateStatus(ctx, u.ID)
 	out.Result, out.Auth, out.UserID = GoogleResultSignedIn, res, u.ID
 	g.d.Auth.tracker.Track(reqctx.WithPrincipal(ctx, reqctx.Principal{UserID: u.ID, Role: u.Role}), "user.logged_in",
 		map[string]any{"role": string(u.Role), "method": "google"})
@@ -545,8 +616,13 @@ func (g *GoogleAuth) canReactivate(u *domain.User) bool {
 // same code path as POST /auth/register (no password, verified address).
 func (g *GoogleAuth) createFromGoogle(ctx context.Context, f *googleFlow) (*createdAccount, error) {
 	now := g.now()
+	name := f.Profile.Name
+	if name == "" {
+		name = defaultDisplayName(f.Email)
+	}
 	acct, err := g.d.Auth.createAccount(ctx, newAccount{
-		Email: f.Email, PasswordHash: "", DisplayName: defaultDisplayName(f.Email), Locale: f.Locale, EmailVerified: true,
+		AvatarURL: f.Profile.Picture, ProviderAge: f.Profile.Age,
+		Email: f.Email, PasswordHash: "", DisplayName: name, Locale: f.Locale, EmailVerified: true,
 		Provider: domain.ProviderGoogle,
 		InTx: func(ctx context.Context, user *domain.User) error {
 			return g.d.Identities.Create(ctx, &domain.UserIdentity{ID: domain.NewID(), UserID: user.ID, Provider: domain.ProviderGoogle,
@@ -606,7 +682,21 @@ func (g *GoogleAuth) link(ctx context.Context, f *googleFlow, out *GoogleCallbac
 			return
 		}
 	}
-	result, err := g.linkIdentity(ctx, u, f.Subject, f.Email)
+	var result string
+	err = g.d.Auth.tx.WithinTx(ctx, func(ctx context.Context) error {
+		locked, err := g.d.Users.GetForUpdate(ctx, u.ID)
+		if err != nil {
+			return err
+		}
+		if !locked.Active() || locked.Role == domain.RoleAdmin {
+			return errRaced
+		}
+		result, err = g.linkIdentity(ctx, locked, f.Subject, f.Email)
+		if err != nil || result != GoogleResultLinked {
+			return err
+		}
+		return g.verifyMatchedEmail(ctx, locked, f.Email)
+	})
 	if err != nil {
 		g.internalFailure(ctx, out, err)
 		return
@@ -803,7 +893,7 @@ func (g *GoogleAuth) Complete(ctx context.Context, in GoogleCompleteInput) (*Goo
 	if in.Attribution != nil {
 		attribution = in.Attribution
 	}
-	f := &googleFlow{Subject: p.Subject, Email: p.Email, Locale: locale, Attribution: attribution}
+	f := &googleFlow{Profile: p.Profile, Subject: p.Subject, Email: p.Email, Locale: locale, Attribution: attribution}
 	acct, err := g.createFromGoogle(ctx, f)
 	if errors.Is(err, errRaced) {
 		// Another request created this identity (or the address was
@@ -866,11 +956,30 @@ func (g *GoogleAuth) takeLink(ctx context.Context, u *domain.User, cookie string
 	return &googleLink{Subject: p.Subject, Email: p.Email}
 }
 
+// Called with a locked user. A linked Google identity can have a different
+// email, in which case it proves nothing about the local address.
+func (g *GoogleAuth) verifyMatchedEmail(ctx context.Context, u *domain.User, email string) error {
+	if u.EmailVerifiedAt != nil || u.Email != email {
+		return nil
+	}
+	return g.d.Users.Updates(ctx, u.ID, map[string]any{"email_verified_at": g.now()})
+}
+
 // linkInTx links the identity inside the sign-in transaction.
 func (g *GoogleAuth) linkInTx(ctx context.Context, u *domain.User, l *googleLink) error {
+	locked, err := g.d.Users.GetForUpdate(ctx, u.ID)
+	if err != nil {
+		return err
+	}
+	if locked.Email != l.Email || !locked.Active() || locked.Role == domain.RoleAdmin {
+		return errRaced
+	}
 	now := g.now()
-	return g.d.Identities.Create(ctx, &domain.UserIdentity{ID: domain.NewID(), UserID: u.ID, Provider: domain.ProviderGoogle,
-		Subject: l.Subject, Email: l.Email, LastLoginAt: &now, CreatedAt: now, UpdatedAt: now})
+	if err := g.d.Identities.Create(ctx, &domain.UserIdentity{ID: domain.NewID(), UserID: u.ID, Provider: domain.ProviderGoogle,
+		Subject: l.Subject, Email: l.Email, LastLoginAt: &now, CreatedAt: now, UpdatedAt: now}); err != nil {
+		return err
+	}
+	return g.verifyMatchedEmail(ctx, locked, l.Email)
 }
 
 // ---------------------------------------------------------------------------

@@ -32,7 +32,7 @@ func (s *ExportService) collect(ctx context.Context, userID uuid.UUID) (*ExportB
 	// Account, profile and preferences.
 	account := map[string]any{"id": u.ID, "email": u.Email, "display_name": u.DisplayName, "role": u.Role, "status": u.Status,
 		"locale": u.Locale, "email_verified_at": u.EmailVerifiedAt, "terms_accepted_at": u.TermsAcceptedAt,
-		"last_login_at": u.LastLoginAt, "created_at": u.CreatedAt}
+		"sign_in_method": u.SignInMethod, "last_login_at": u.LastLoginAt, "created_at": u.CreatedAt}
 	doc := map[string]any{"account": account}
 	// Sign-in methods (revisions 4.0): the provider, its e-mail and when it
 	// was linked; never the provider's subject id.

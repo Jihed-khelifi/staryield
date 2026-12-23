@@ -61,7 +61,7 @@ func (f *fakeGoogle) AuthorizationURL(_ context.Context, p oidc.AuthParams) (str
 		return "", oidc.ErrUnavailable
 	}
 	f.attempts[p.State] = p
-	q := url.Values{"response_type": {"code"}, "client_id": {"test-client"}, "scope": {"openid email"}, "state": {p.State},
+	q := url.Values{"response_type": {"code"}, "client_id": {"test-client"}, "scope": {"openid email profile"}, "state": {p.State},
 		"nonce": {p.Nonce}, "code_challenge": {p.CodeChallenge}, "code_challenge_method": {"S256"}, "prompt": {"select_account"}, "hl": {p.Locale}}
 	return "https://accounts.example.test/o/oauth2/v2/auth?" + q.Encode(), nil
 }
@@ -405,7 +405,7 @@ func TestGoogleSignUpWithTermsCreatesTheAccountThroughTheRegisterPath(t *testing
 
 	var me service.UserView
 	c.must(http.StatusOK, http.MethodGet, "/api/v1/me", nil, &me)
-	if me.Email != strings.ToLower(email) || me.Role != "client" || me.Locale != "fr" || me.DisplayName != strings.Split(strings.ToLower(email), "@")[0] ||
+	if me.SignInMethod != "google" || me.AgeStatus != domain.AgeBirthDateRequired || me.Email != strings.ToLower(email) || me.Role != "client" || me.Locale != "fr" || me.DisplayName != strings.Split(strings.ToLower(email), "@")[0] ||
 		me.Wallet == nil || me.Wallet.FreeMinutes != 4 {
 		t.Fatalf("new account: %+v", me)
 	}
@@ -433,6 +433,30 @@ func TestGoogleSignUpWithTermsCreatesTheAccountThroughTheRegisterPath(t *testing
 	c.must(http.StatusOK, http.MethodPatch, "/api/v1/me/profile", map[string]any{"nickname": "Moon"}, nil)
 	// The access token is real: realtime tickets work.
 	c.must(http.StatusOK, http.MethodPost, "/api/v1/realtime/ticket", nil, nil)
+}
+
+func TestGoogleAgeAndProfileOnReturn(t *testing.T) {
+	e, f := newGoogleEnv(t)
+	c := e.gbrowser()
+	id := gid(uniq("google-age") + "@example.com")
+	id.Birthday = e.clock.Now().AddDate(-17, 0, 0).Format("2006-01-02")
+	id.Name = "Original Name"
+	id.Picture = "https://lh3.googleusercontent.com.evil.test/photo"
+	c.mustResult(f, id, map[string]any{"intent": "signup", "accept_terms": true}, "signed_up")
+	var me service.UserView
+	c.must(http.StatusOK, http.MethodGet, "/api/v1/me", nil, &me)
+	if me.AgeStatus != domain.AgeRestricted || me.Profile.AvatarURL != "" || me.DisplayName != id.Name {
+		t.Fatalf("initial profile: %+v", me)
+	}
+	id.Name = "Replacement"
+	id.Birthday = "1990-01-01"
+	id.Picture = "https://lh3.googleusercontent.com/a/new"
+	other := e.gbrowser()
+	other.mustResult(f, id, map[string]any{"intent": "signin"}, "signed_in")
+	other.must(http.StatusOK, http.MethodGet, "/api/v1/me", nil, &me)
+	if me.AgeStatus != domain.AgeRestricted || me.Profile.AvatarURL != "" || me.DisplayName != "Original Name" {
+		t.Fatalf("overwrote profile or restriction: %+v", me)
+	}
 }
 
 func TestGoogleSignInOfALinkedAccount(t *testing.T) {
@@ -475,6 +499,9 @@ func TestGoogleSignInWithAFlippedIntentOnAnUnknownAccountAsksForConsent(t *testi
 	c := e.gbrowser()
 	email := uniq("gconsent") + "@example.com"
 	id := gid(email)
+	id.Name = "Ada Example"
+	id.Picture = "https://lh3.googleusercontent.com/a/photo"
+	id.Birthday = "1990-01-01"
 	out := c.mustResult(f, id, map[string]any{"intent": "signin"}, "signup_consent")
 	if hasSessionCookies(out.set) || cookieCleared(out.set, "sy_oa") || len(e.userByEmail(email)) != 0 {
 		t.Fatalf("nothing may be created or signed in before consent: %+v", out)
@@ -509,7 +536,7 @@ func TestGoogleSignInWithAFlippedIntentOnAnUnknownAccountAsksForConsent(t *testi
 	}
 	r := c.must(http.StatusCreated, http.MethodPost, "/api/v1/auth/google/complete", map[string]any{"accept_terms": true, "locale": "es",
 		"attribution": map[string]any{"utm_source": "consent"}}, &sess)
-	if sess.User == nil || sess.User.Email != email || sess.User.Locale != "es" || sess.User.Wallet == nil || sess.User.Wallet.FreeMinutes != 4 ||
+	if sess.User == nil || sess.User.DisplayName != id.Name || sess.User.Profile.AvatarURL != id.Picture || sess.User.SignInMethod != "google" || !sess.User.EmailVerified || sess.User.AgeStatus != domain.AgeAdult || sess.User.Email != email || sess.User.Locale != "es" || sess.User.Wallet == nil || sess.User.Wallet.FreeMinutes != 4 ||
 		sess.Linked != "" {
 		t.Fatalf("complete: %s", r.body)
 	}
@@ -617,6 +644,11 @@ func TestGoogleExistingEmailMustProveThePasswordOnceToLink(t *testing.T) {
 	if m := c.methods(); !m.Password || m.Google == nil {
 		t.Fatalf("methods: %+v", m)
 	}
+	var linkedUser service.UserView
+	c.must(http.StatusOK, http.MethodGet, "/api/v1/me", nil, &linkedUser)
+	if !linkedUser.EmailVerified || linkedUser.SignInMethod != "password" {
+		t.Fatal("matching provider address must be verified after password proof")
+	}
 	// Audit, in-app notification (masked e-mail) and the security e-mail.
 	if e.auditCount("auth.google.linked", acct.user.ID) != 1 {
 		t.Fatal("link not audited")
@@ -673,6 +705,9 @@ func TestGoogleLinkFromSettings(t *testing.T) {
 	}
 
 	// The signed-in browser links an unrelated Google account.
+	if err := e.app.DB.Model(&domain.User{}).Where("id = ?", acct.user.ID).Update("email_verified_at", nil).Error; err != nil {
+		t.Fatal(err)
+	}
 	b := e.gbrowser()
 	b.http.Jar = acct.http.Jar
 	b.csrf, b.user = acct.csrf, acct.user
@@ -714,7 +749,13 @@ func TestGoogleLinkFromSettings(t *testing.T) {
 		t.Fatal("a Google account was linked to two users")
 	}
 	// ...nor sign up with it.
-	e.gbrowser().mustResult(f, id, map[string]any{"intent": "signup", "accept_terms": true}, "signed_in")
+	signed := e.gbrowser()
+	signed.mustResult(f, id, map[string]any{"intent": "signup", "accept_terms": true}, "signed_in")
+	var me service.UserView
+	signed.must(http.StatusOK, http.MethodGet, "/api/v1/me", nil, &me)
+	if me.EmailVerified || me.SignInMethod != "google" {
+		t.Fatal("Google sign-in must not verify an unrelated local email")
+	}
 }
 
 func TestGoogleDisconnectNeedsThePassword(t *testing.T) {
@@ -810,6 +851,11 @@ func TestGoogleOnlyAccountCannotDisconnectGoogleNorUsePasswordGatedActions(t *te
 	// (The lockout window is real time in Redis; clear it for the next sign-in.)
 	e.app.Redis.Del(context.Background(), e.app.Config.Redis.KeyPrefix+"auth:fail:"+security.HashToken(c.user.Email)[:32])
 	p := e.login(c.user.Email, first)
+	var changed service.UserView
+	p.must(http.StatusOK, http.MethodGet, "/api/v1/me", nil, &changed)
+	if changed.SignInMethod != "password" || !changed.EmailVerified {
+		t.Fatalf("first password login: %+v", changed)
+	}
 	if m := p.methods(); !m.Password || m.Google == nil {
 		t.Fatalf("methods after reset: %+v", m)
 	}

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/Jihed-khelifi/staryield/backend/internal/domain"
+	"github.com/Jihed-khelifi/staryield/backend/internal/oidc"
 )
 
 func TestSanitizeNext(t *testing.T) {
@@ -97,6 +98,15 @@ func TestSanitizeNext(t *testing.T) {
 	for _, tc := range cases {
 		if got := SanitizeNext(tc.in); got != tc.want {
 			t.Errorf("SanitizeNext(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestGoogleAgeBoundary(t *testing.T) {
+	now := time.Date(2026, 12, 23, 0, 0, 0, 0, time.UTC)
+	for input, want := range map[string]domain.AgeStatus{"2008-12-23": domain.AgeAdult, "2008-12-24": domain.AgeRestricted, "": "", "2099-12-01": "", "2008-02-30": ""} {
+		if got := googleProfileFor(&oidc.Identity{Birthday: input}, now, 18).Age; got != want {
+			t.Errorf("birthday %q got %q want %q", input, got, want)
 		}
 	}
 }

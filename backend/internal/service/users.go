@@ -74,16 +74,17 @@ type PsychicSelfView struct {
 
 // UserView is the signed-in user ("/me").
 type UserView struct {
-	ID          uuid.UUID        `json:"id"`
-	Email       string           `json:"email"`
-	Role        string           `json:"role"`
-	Status      string           `json:"status"`
-	DisplayName string           `json:"display_name"`
-	Locale      string           `json:"locale"`
-	CreatedAt   time.Time        `json:"created_at"`
-	Profile     ProfileView      `json:"profile"`
-	Wallet      *WalletView      `json:"wallet,omitempty"`
-	Psychic     *PsychicSelfView `json:"psychic,omitempty"`
+	SignInMethod string           `json:"sign_in_method"`
+	ID           uuid.UUID        `json:"id"`
+	Email        string           `json:"email"`
+	Role         string           `json:"role"`
+	Status       string           `json:"status"`
+	DisplayName  string           `json:"display_name"`
+	Locale       string           `json:"locale"`
+	CreatedAt    time.Time        `json:"created_at"`
+	Profile      ProfileView      `json:"profile"`
+	Wallet       *WalletView      `json:"wallet,omitempty"`
+	Psychic      *PsychicSelfView `json:"psychic,omitempty"`
 	// AgeStatus is the 18+ gate status (revisions 5.0, §24.6):
 	// "adult", "birth_date_required" or "restricted".
 	AgeStatus domain.AgeStatus `json:"age_status"`
@@ -182,7 +183,7 @@ func (s *UserService) Me(ctx context.Context, userID uuid.UUID) (*UserView, erro
 	}
 	view := &UserView{ID: u.ID, Email: u.Email, Role: string(u.Role), Status: string(u.Status),
 		DisplayName: u.DisplayName, Locale: u.Locale, CreatedAt: u.CreatedAt, Profile: profileView(p),
-		AgeStatus: u.AgeStatus(), EmailVerified: u.EmailVerifiedAt != nil}
+		SignInMethod: u.SignInMethod, AgeStatus: u.AgeStatus(), EmailVerified: u.EmailVerifiedAt != nil}
 	if u.EmailVerifiedAt == nil && s.pendingVerification != nil {
 		if view.EmailVerification, err = s.pendingVerification(ctx, userID); err != nil {
 			return nil, apperror.Internal(err)

@@ -223,6 +223,8 @@ type newAccount struct {
 	DisplayName  string
 	Locale       string
 	Birth        *time.Time
+	AvatarURL    string
+	ProviderAge  domain.AgeStatus
 	// EmailVerified stamps email_verified_at (Google vouches for the address).
 	EmailVerified bool
 	// Provider names the sign-up method for analytics ("" = password).
@@ -249,10 +251,18 @@ func (s *AuthService) createAccount(ctx context.Context, in newAccount) (*create
 		DisplayName: in.DisplayName, Locale: normalizeLocale(in.Locale), TermsAcceptedAt: now,
 		CreatedAt: now, UpdatedAt: now,
 	}
+	user.ProviderProfileImported = in.Provider != ""
+	user.SignInMethod = in.Provider
+	if user.SignInMethod == "" {
+		user.SignInMethod = "password"
+	}
+	if in.ProviderAge == domain.AgeRestricted {
+		user.AgeRestrictedAt = &now
+	}
 	if in.EmailVerified {
 		user.EmailVerifiedAt = &now
 	}
-	if in.Birth != nil {
+	if in.Birth != nil || in.ProviderAge == domain.AgeAdult {
 		user.AdultConfirmedAt = &now // revisions 5.0: the birth date met the minimum age (§24.6)
 	}
 	var result *AuthResult
@@ -267,7 +277,9 @@ func (s *AuthService) createAccount(ctx context.Context, in newAccount) (*create
 			}
 			return err
 		}
-		if err := s.users.CreateProfile(ctx, newProfile(user.ID, in.Birth, now)); err != nil {
+		profile := newProfile(user.ID, in.Birth, now)
+		profile.AvatarURL = in.AvatarURL
+		if err := s.users.CreateProfile(ctx, profile); err != nil {
 			return err
 		}
 		if err := s.wallets.Create(ctx, &domain.Wallet{UserID: user.ID, FreeMinutes: signupMinutes, UpdatedAt: now}); err != nil {
@@ -438,7 +450,8 @@ func (s *AuthService) VerifyCredentials(ctx context.Context, rawEmail, password 
 	_ = s.kv.Del(ctx, key)
 
 	now := s.clock.Now()
-	fields := map[string]any{"last_login_at": now}
+	user.SignInMethod = "password"
+	fields := map[string]any{"last_login_at": now, "sign_in_method": user.SignInMethod}
 	if needsRehash {
 		if h, err := s.hasher.HashContext(ctx, password); err == nil {
 			fields["password_hash"] = h

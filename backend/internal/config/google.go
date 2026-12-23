@@ -15,6 +15,7 @@ const GoogleDefaultIssuer = "https://accounts.google.com"
 // server-side OpenID Connect authorization-code flow. The feature is on only
 // when the client id, secret and redirect URL are all set.
 type GoogleConfig struct {
+	ReadBirthday bool   `env:"read_birthday"`
 	ClientID     string `env:"client_id"`
 	ClientSecret string `env:"client_secret"`
 	// RedirectURL is exactly the authorised redirect URI of the OAuth client

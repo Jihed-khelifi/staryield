@@ -25,6 +25,7 @@ import (
 
 // AdminUserRow is a user in admin listings.
 type AdminUserRow struct {
+	SignInMethod string     `json:"sign_in_method"`
 	ID           uuid.UUID  `json:"id"`
 	Email        string     `json:"email"`
 	Role         string     `json:"role"`
@@ -237,7 +238,7 @@ func (s *AdminService) record(ctx context.Context, action, targetType, targetID 
 
 func adminUserRow(u *domain.User) AdminUserRow {
 	return AdminUserRow{ID: u.ID, Email: u.Email, Role: string(u.Role), Status: string(u.Status), StatusReason: u.StatusReason,
-		DisplayName: u.DisplayName, Locale: u.Locale, CreatedAt: u.CreatedAt, LastLoginAt: u.LastLoginAt, AgeStatus: u.AgeStatus(),
+		DisplayName: u.DisplayName, Locale: u.Locale, CreatedAt: u.CreatedAt, LastLoginAt: u.LastLoginAt, SignInMethod: u.SignInMethod, AgeStatus: u.AgeStatus(),
 		EmailVerifiedAt: u.EmailVerifiedAt}
 }
 
