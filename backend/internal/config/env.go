@@ -34,7 +34,7 @@ var aliases = map[string][]string{
 
 // unmanagedPrefixes are STARYIELD_* variables read elsewhere (seed accounts,
 // test infrastructure), not by Load.
-var unmanagedPrefixes = []string{EnvPrefix + "SEED_", EnvPrefix + "TEST_", EnvPrefix + "E2E"}
+var unmanagedPrefixes = []string{EnvPrefix + "BREVO_", EnvPrefix + "SEED_", EnvPrefix + "TEST_", EnvPrefix + "E2E"}
 
 // Variable describes one configuration setting.
 type Variable struct {

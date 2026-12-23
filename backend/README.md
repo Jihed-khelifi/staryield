@@ -249,3 +249,15 @@ DATABASE_URL='<DATABASE_PUBLIC_URL>' STARYIELD_SEED_ADMIN_EMAIL=you@staryield.ne
   * campaigns, short links, bot-filtered click tracking, sign-up attribution and funnel reports; audience, engagement, retention and user insights
   * private chat images (EXIF stripped, participants only), formatting preservation, the advisor's client card and presence, ratings and moderation
   * realtime notifications and broadcasts (online-only, targeted, localized), advisor analytics and withdrawals, localized errors over HTTP and WebSocket
+
+### Brevo campaign audience
+
+Use a dedicated Brevo list for Staryield clients. Leave list-entry automations off during setup. Check the numeric attribute `LIFE_PATH` and the text attributes `FIRSTNAME` and `LIFE_PATH_CHALLENGE` used by welcome template #4. The command updates these shared contact fields, including existing names. It uses the first word of the display name, the calculator result and a short English challenge. Missing text uses empty strings and missing numbers use JSON null for template fallbacks. Birth dates stay on the server. This sync does not populate transactional `params`. Check the template's actual variables and unsubscribe link before sending.
+
+Run the one-shot command with the API's database and encryption configuration. Inject `STARYIELD_BREVO_API_KEY` and `STARYIELD_BREVO_LIST_ID` into the command environment. The list ID is independent of the template ID. The image includes `/usr/local/bin/brevo-sync` as a separate executable. Override the API entrypoint for this job.
+
+1. Run `go run ./cmd/brevo-sync` from backend to review counts. The dry run looks up addresses in Brevo but makes no writes.
+2. Verify the list ID and removal count. Run `go run ./cmd/brevo-sync -apply` to remove stale list memberships and upsert eligible contacts. This can trigger existing Brevo automations.
+3. Run again before each campaign. If the job fails, hold the campaign and rerun after correcting the error. Earlier writes may already have succeeded. Verify the final audience and preview as a known contact before a test send.
+
+Eligible clients are active, verified, confirmed adults with email and marketing enabled. The job excludes closing, deleted, age-restricted, locally suppressed and calculator-unsubscribed addresses. It skips Brevo blocklisted and list-unsubscribed recipients and never clears blocklists. It does not send campaigns or replace transactional mail. Preference changes after the snapshot require another sync.
