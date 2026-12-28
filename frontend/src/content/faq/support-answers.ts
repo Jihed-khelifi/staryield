@@ -19,7 +19,7 @@ import type { FaqEntry } from "@/content/faq/live-readings";
 export const WEBSITE_FAQ: readonly FaqEntry[] = [
   {
     q: "Why is my astrological info wrong on Staryield website?",
-    a: "Your astrological details, such as your sun, moon and rising signs, your houses and your daily horoscope, are calculated automatically from the birth date, birth time and birth city saved in your profile, so a wrong entry there gives wrong results. Open [Settings](/profile/settings), go to Account Information, correct your date of birth, time of birth or birth city and select Save Changes. If you do not know your birth time we use noon, which keeps your rising sign and houses hidden. Other websites may use different methods, for example another house system, so their results can differ from ours. Like the rest of Staryield, these results are for entertainment purposes only.",
+    a: "Your astrological details, such as your sun, moon and rising signs, your houses and your daily horoscope, are calculated automatically from the birth date, birth time and birth city saved in your profile, so a wrong entry there gives wrong results. Open [Settings](/profile/settings), go to Account Information, correct your date of birth, time of birth or birth city and select Save Changes. If you do not know your birth time we use noon, which keeps your rising sign and houses hidden. Other websites may use different methods, for example another house system, so their results can differ from ours.",
   },
   {
     q: "How can I log in to Staryield website?",
@@ -51,7 +51,7 @@ export const CHATTING_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "How can I choose the right advisor?",
-    a: "Open [Our advisors](/psychics): each card shows the advisor's specialties, rating and number of reviews (new advisors are marked as new), the price in credits per minute and whether they are online, in a reading, away or offline. Select View full profile to read about the advisor and their approach before you decide. Advisors are independent and the choice is yours, so use your own judgment, and remember that readings are for entertainment purposes only. If your preferred advisor is busy or offline, join their waiting list and we will let you know once when they come online.",
+    a: "Open [Our advisors](/psychics): each card shows the advisor's specialties, rating and number of reviews (new advisors are marked as new), the price in credits per minute and whether they are online, in a reading, away or offline. Select View full profile to read about the advisor and their approach before you decide. Advisors are independent and the choice is yours, so use your own judgment. If your preferred advisor is busy or offline, join their waiting list and we will let you know once when they come online.",
   },
   {
     q: "Why did my minutes run out so fast on Staryield website?",
@@ -79,7 +79,7 @@ export const ASTROLOGERS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "How can I choose an astrologer?",
-    a: "Compare advisors on [Our advisors](/psychics): their specialties, rating and reviews, price in credits per minute and live status are on each card, and a profile adds their years of experience and the services they offer, such as custom readings. If you have free minutes they are used first, so you can meet an advisor before spending credits. Advisors are independent, so use your own judgment, and remember that readings are for entertainment purposes only.",
+    a: "Compare advisors on [Our advisors](/psychics): their specialties, rating and reviews, price in credits per minute and live status are on each card, and a profile adds their years of experience and the services they offer, such as custom readings. If you have free minutes they are used first, so you can meet an advisor before spending credits. Advisors are independent, so use your own judgment.",
   },
   {
     q: "My minutes in STARYIELD are running out very fast.",
@@ -139,7 +139,7 @@ export const ACCOUNT_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Are the calculators free?",
-    a: "Yes. Our natal chart, life path number, zodiac sign, tarot birth card and zodiac compatibility calculators, and our guide pages, are free and need no account, no credits and no free minutes. Their results describe traditions and are for entertainment purposes only. We may show advisors next to some results, but using a calculator never commits you to a reading. Try the [natal chart calculator](/calculators/natal-chart).",
+    a: "Yes. Our natal chart, life path number, zodiac sign, tarot birth card and zodiac compatibility calculators, and our guide pages, are free and need no account, no credits and no free minutes. Their results describe traditions. We may show advisors next to some results, but using a calculator never commits you to a reading. Try the [natal chart calculator](/calculators/natal-chart).",
   },
 ];
 

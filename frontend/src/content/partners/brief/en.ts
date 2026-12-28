@@ -20,7 +20,7 @@ const brief: CreatorBrief = {
             "Your link records who comes from you. Your code gives the people who use it free minutes.",
             "You earn a commission of 20 % of net sales by default on purchases made inside your attribution window, once they are approved.",
             "You see numbers and totals only, never who signed up or bought.",
-            "Readings are for entertainment purposes only. Say so, and never promise more.",
+            "Never promise results from a reading.",
           ],
         },
       ],
@@ -68,7 +68,7 @@ const brief: CreatorBrief = {
       blocks: [
         {
           type: "p",
-          text: "Adapt the words to your voice, but keep the meaning: you are paid, and readings are for entertainment.",
+          text: "Adapt the words to your voice, but keep the meaning: you are paid.",
         },
         {
           type: "p",
@@ -77,7 +77,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "Instagram",
-          text: "Paid partnership with Staryield. I earn a commission if you sign up with my link. Readings are for entertainment only.",
+          text: "Paid partnership with Staryield. I earn a commission if you sign up with my link.",
         },
         {
           type: "p",
@@ -86,7 +86,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "TikTok",
-          text: "#ad Paid partnership with Staryield: I earn a commission if you use my link. Entertainment only.",
+          text: "#ad Paid partnership with Staryield: I earn a commission if you use my link.",
         },
         {
           type: "p",
@@ -95,7 +95,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "YouTube",
-          text: "This video includes a paid promotion for Staryield: I earn a commission if you sign up with my link. Readings are for entertainment purposes only.",
+          text: "This video includes a paid promotion for Staryield: I earn a commission if you sign up with my link.",
         },
         {
           type: "p",
@@ -104,7 +104,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "X",
-          text: "#ad Staryield pays me a commission if you sign up with my link. Readings are for entertainment only.",
+          text: "#ad Staryield pays me a commission if you sign up with my link.",
         },
         {
           type: "p",
@@ -113,7 +113,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "Threads",
-          text: "#ad I’m a Staryield creator and earn a commission if you sign up with my link. Entertainment only.",
+          text: "#ad I’m a Staryield creator and earn a commission if you sign up with my link.",
         },
         {
           type: "p",
@@ -122,7 +122,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "Pinterest",
-          text: "#ad Paid partnership with Staryield. I earn a commission on sign-ups through my link. For entertainment only.",
+          text: "#ad Paid partnership with Staryield. I earn a commission on sign-ups through my link.",
         },
         {
           type: "p",
@@ -131,7 +131,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "Facebook",
-          text: "Paid partnership with Staryield: I earn a commission if you sign up through my link. Readings are for entertainment purposes only.",
+          text: "Paid partnership with Staryield: I earn a commission if you sign up through my link.",
         },
       ],
     },
@@ -160,7 +160,6 @@ const brief: CreatorBrief = {
           type: "ul",
           items: [
             "Share your honest experience of Staryield, in your own words.",
-            "Say that readings are for entertainment purposes only.",
             "Say that new sign-ups get the welcome offer, and what your code adds, exactly as stated here and in the portal.",
             "Keep your audience in mind: Staryield is for adults, 18 and over.",
             "Answer questions about how to sign up and use the code. Point support questions to the Staryield support center.",

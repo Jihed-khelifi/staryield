@@ -16,7 +16,7 @@ test.describe("global footer", () => {
     for (const name of ["Platform", "Explore", "Support", "Staryield"]) {
       await expect(footer.getByRole("navigation", { name, exact: true })).toBeVisible();
     }
-    await expect(page.getByTestId("footer-age-line")).toHaveText("18+ only · For entertainment purposes only.");
+    await expect(page.getByTestId("footer-age-line")).toHaveCount(0);
     const social = page.getByTestId("social-links");
     await expect(social.getByRole("link")).toHaveCount(5);
     await expect(social.getByRole("link", { name: /Pinterest|YouTube/ })).toHaveCount(0);

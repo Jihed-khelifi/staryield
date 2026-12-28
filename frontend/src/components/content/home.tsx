@@ -51,7 +51,7 @@ export default function Home() {
             <p>
               <strong>{text("STARYIELD")}</strong>{" "}
               {text(
-                "is a space for spiritual self-discovery, with personalized tools and live readings from intuitive advisors. Whether you are curious, reflecting or simply looking for a fresh perspective, you can chat privately with an advisor. Readings are offered for entertainment purposes only.",
+                "is a space for spiritual self-discovery, with personalized tools and live readings from intuitive advisors. Whether you are curious, reflecting or simply looking for a fresh perspective, you can chat privately with an advisor.",
               )}
             </p>
             <div className="mk-actions">
@@ -91,7 +91,7 @@ export default function Home() {
           </h2>
           <p className="mk-intro">
             {text(
-              "Meet our advisors and choose one for a private, real-time 1-on-1 chat reading. Readings are offered for entertainment purposes only.",
+              "Meet our advisors and choose one for a private, real-time 1-on-1 chat reading.",
             )}
           </p>
           <FeaturedSelection featured={featured} />

@@ -40,16 +40,14 @@ describe("SiteFooter (revisions 5.0)", () => {
     expect(staryield.getAllByRole("link")).toHaveLength(4);
   });
 
-  it("states the age and entertainment line next to the copyright", () => {
+  it("no longer shows the separate 18+ / entertainment-only line", () => {
     renderFooter();
-    const line = screen.getByTestId("footer-age-line");
-    expect(line.textContent).toBe("18+ only · For entertainment purposes only.");
-    expect(line.previousElementSibling?.textContent).toContain("© 2026 Staryield Media LLC.");
+    expect(screen.queryByTestId("footer-age-line")).toBeNull();
+    expect(screen.queryByText(/18\+ only/)).toBeNull();
   });
 
   it("is translated and keeps the locale in the links", () => {
     renderFooter("fr");
-    expect(screen.getByTestId("footer-age-line").textContent).toBe("Réservé aux 18 ans et plus · À des fins de divertissement uniquement.");
     expect(screen.getAllByRole("link").some((a) => a.getAttribute("href") === "/fr/refund-policy")).toBe(true);
     expect(screen.getAllByRole("link").some((a) => a.getAttribute("href") === "/fr/pricing")).toBe(true);
   });

@@ -24,7 +24,7 @@ import (
 	"github.com/Jihed-khelifi/staryield/backend/internal/reqctx"
 )
 
-const chartDisclaimer = "Offered for reflection and entertainment. Your choices remain your own."
+const chartDisclaimer = "Offered for reflection. Your choices remain your own."
 
 // astroEngineVersion identifies the calculation rules (ephemeris, houses,
 // aspects, spread, numerology).

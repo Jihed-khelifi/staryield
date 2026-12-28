@@ -324,7 +324,7 @@ const copy: CompatibilityCopy = {
         : `Cette association est la plus forte ${listOf("fr", best)} (${max} sur 5).`;
     },
     indicatorNote:
-      "Ces scores sont une méthode de l’astrologie traditionnelle, proposée à des fins de divertissement. Ils découlent de l’angle entre les deux signes, de leurs éléments, de leurs modalités et de leurs planètes maîtresses, et non de données sur de vrais couples. Une relation dépend avant tout des personnes, et un thème astral complet en dit bien plus que les signes solaires.",
+      "Ces scores sont une méthode de l’astrologie traditionnelle. Ils découlent de l’angle entre les deux signes, de leurs éléments, de leurs modalités et de leurs planètes maîtresses, et non de données sur de vrais couples. Une relation dépend avant tout des personnes, et un thème astral complet en dit bien plus que les signes solaires.",
     levels: {
       harmonious: "l’une des associations les plus harmonieuses",
       good: "une bonne association qui s’enrichit avec l’effort",
@@ -348,7 +348,7 @@ const copy: CompatibilityCopy = {
       { q: f.same ? `Qu’ont en commun deux natifs ${f.ofA} ?` : `Qu’ont en commun ${f.a} et ${f.b} ?`, a: elementSummary },
       {
         q: "La compatibilité des signes solaires est-elle fiable ?",
-        a: "Les signes solaires ne donnent qu’une image générale. Les astrologues comparent aussi la Lune, Vénus, Mars et l’ascendant des deux thèmes, et une relation dépend des personnes, pas de leurs signes. Cette page est proposée à des fins de divertissement uniquement.",
+        a: "Les signes solaires ne donnent qu’une image générale. Les astrologues comparent aussi la Lune, Vénus, Mars et l’ascendant des deux thèmes, et une relation dépend des personnes, pas de leurs signes.",
       },
     ],
     related: "Découvrir d’autres associations",
@@ -369,7 +369,7 @@ const copy: CompatibilityCopy = {
           heading: "Comment nous lisons la compatibilité",
           paragraphs: [
             "Chaque association se lit à partir de quatre facteurs traditionnels : l’angle entre les deux signes sur la roue du zodiaque, leurs éléments (Feu, Terre, Air, Eau), leurs modalités (cardinale, fixe, mutable) et leurs planètes maîtresses. Nous utilisons les maîtres modernes : le Scorpion est gouverné par Pluton, le Verseau par Uranus et les Poissons par Neptune.",
-            "Les scores en amour, en amitié et au travail de chaque page découlent de ces facteurs selon une règle fixe : les deux mêmes signes obtiennent toujours la même réponse. C’est une méthode de divertissement, pas une mesure.",
+            "Les scores en amour, en amitié et au travail de chaque page découlent de ces facteurs selon une règle fixe : les deux mêmes signes obtiennent toujours la même réponse. C’est une méthode indicative, pas une mesure.",
           ],
         },
       ],
@@ -390,7 +390,7 @@ const copy: CompatibilityCopy = {
         },
         {
           q: "Ces lectures de compatibilité sont-elles des prédictions ?",
-          a: "Non. Elles décrivent des thèmes astrologiques traditionnels, à des fins de réflexion et de divertissement. Elles ne peuvent pas dire si une relation va fonctionner.",
+          a: "Non. Elles décrivent des thèmes astrologiques traditionnels, à des fins de réflexion. Elles ne peuvent pas dire si une relation va fonctionner.",
         },
       ],
     },

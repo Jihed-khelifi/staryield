@@ -28,7 +28,7 @@ const content: ArticleContent = {
             {
               type: "p",
               weight: "light",
-              text: "Most dates give two cards: a **personality card**, which describes how you meet the world, and a **soul card**, which points to your deeper purpose. Some dates give a single card that plays both roles, and one chain, 19/10/1, gives three. Like every reading on Staryield, your birth card is offered for reflection and entertainment, not as a prediction.",
+              text: "Most dates give two cards: a **personality card**, which describes how you meet the world, and a **soul card**, which points to your deeper purpose. Some dates give a single card that plays both roles, and one chain, 19/10/1, gives three. Like every reading on Staryield, your birth card is offered for reflection, not as a prediction.",
             },
           ],
           image: { ...tarotBirthIntroImage, alt: "The Star tarot card" },
@@ -149,7 +149,7 @@ const content: ArticleContent = {
             },
             {
               q: "Is a tarot birth card a prediction?",
-              a: "No. Birth cards are a symbolic way to reflect on your strengths and lessons, and they are provided for entertainment only. They are not a forecast and not a substitute for professional advice.",
+              a: "No. Birth cards are a symbolic way to reflect on your strengths and lessons. They are not a forecast and not a substitute for professional advice.",
             },
           ],
         },

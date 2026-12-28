@@ -40,8 +40,8 @@
     "stepLine": "{value0}: {value1}",
     "stepTotal": "Total: {value0}",
     "lifePathCtaTitle": "Get a deeper understanding of what a life path really means and the alignment that comes with it",
-    "lifePathCtaBody": "Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions, for entertainment purposes only.",
-    "disclaimer": "Offered for reflection and entertainment. Your choices remain your own."
+    "lifePathCtaBody": "Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions.",
+    "disclaimer": "Offered for reflection. Your choices remain your own."
   },
   "signs": [
     {
@@ -306,7 +306,7 @@
       "Capricorn": "Capricorne",
       "Cardinal": "Cardinal",
       "Career": "Carrière",
-      "Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions, for entertainment purposes only.": "Échangez avec l’un de nos conseillers en voyance pour explorer votre thème et les prochains transits planétaires, à des fins de divertissement uniquement.",
+      "Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions.": "Échangez avec l’un de nos conseillers en voyance pour explorer votre thème et les prochains transits planétaires.",
       "Click here!": "Cliquez ici !",
       "Communication": "Communication",
       "Community": "Communauté",
@@ -353,7 +353,7 @@
       "Natal alignment calculated for:": "Alignement natal calculé pour :",
       "Neptune": "Neptune",
       "Ninth house": "Neuvième maison",
-      "Offered for reflection and entertainment. Your choices remain your own.": "Proposé à des fins de réflexion et de divertissement. Vos choix vous appartiennent.",
+      "Offered for reflection. Your choices remain your own.": "Proposé à des fins de réflexion. Vos choix vous appartiennent.",
       "Open my chart": "Ouvrir mon thème",
       "Partnership": "Partenariat",
       "Personal cycles for {value0}, your local date.": "Cycles personnels du {value0}, votre date locale.",
@@ -470,7 +470,7 @@
       "Capricorn": "Capricornio",
       "Cardinal": "Cardinal",
       "Career": "Carrera",
-      "Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions, for entertainment purposes only.": "Chatee con uno de nuestros asesores psíquicos para explorar su carta y los próximos tránsitos planetarios, únicamente con fines de entretenimiento.",
+      "Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions.": "Chatee con uno de nuestros asesores psíquicos para explorar su carta y los próximos tránsitos planetarios.",
       "Click here!": "¡Haga clic aquí!",
       "Communication": "Comunicación",
       "Community": "Comunidad",
@@ -517,7 +517,7 @@
       "Natal alignment calculated for:": "Alineamiento natal calculado para:",
       "Neptune": "Neptuno",
       "Ninth house": "Novena casa",
-      "Offered for reflection and entertainment. Your choices remain your own.": "Se ofrece con fines de reflexión y entretenimiento. Tus decisiones siguen siendo tuyas.",
+      "Offered for reflection. Your choices remain your own.": "Se ofrece con fines de reflexión. Tus decisiones siguen siendo tuyas.",
       "Open my chart": "Abrir mi carta",
       "Partnership": "Pareja",
       "Personal cycles for {value0}, your local date.": "Ciclos personales del {value0}, tu fecha local.",

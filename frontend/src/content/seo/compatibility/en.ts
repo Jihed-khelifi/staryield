@@ -312,7 +312,7 @@ const copy: CompatibilityCopy = {
         : `This pairing is strongest in ${listOf("en", best)} (${max} out of 5).`;
     },
     indicatorNote:
-      "These scores are a traditional-astrology heuristic offered for entertainment. They come from the angle between the two signs, their elements, modalities and ruling planets, not from data about real couples. Real relationships depend on the people in them, and a full birth chart says far more than sun signs.",
+      "These scores are a traditional-astrology heuristic. They come from the angle between the two signs, their elements, modalities and ruling planets, not from data about real couples. Real relationships depend on the people in them, and a full birth chart says far more than sun signs.",
     levels: {
       harmonious: "one of the most harmonious pairings",
       good: "a good match that grows with effort",
@@ -334,7 +334,7 @@ const copy: CompatibilityCopy = {
       { q: `What do ${f.a} and ${f.b} have in common?`, a: elementSummary },
       {
         q: "Is sun sign compatibility reliable?",
-        a: "Sun signs only give a broad picture. Astrologers also compare the Moon, Venus, Mars and the rising sign of both charts, and real relationships depend on the people, not on their signs. This page is offered for entertainment purposes only.",
+        a: "Sun signs only give a broad picture. Astrologers also compare the Moon, Venus, Mars and the rising sign of both charts, and real relationships depend on the people, not on their signs.",
       },
     ],
     related: "Explore related pairings",
@@ -355,7 +355,7 @@ const copy: CompatibilityCopy = {
           heading: "How we read sign compatibility",
           paragraphs: [
             "Each pairing is read from four traditional factors: the angle between the two signs on the zodiac wheel, their elements (Fire, Earth, Air, Water), their modalities (cardinal, fixed, mutable) and their ruling planets. We use the modern rulers, so Scorpio is ruled by Pluto, Aquarius by Uranus and Pisces by Neptune.",
-            "The love, friendship and work scores on each page are derived from those factors with a fixed rule, so the same two signs always get the same answer. They are a heuristic for entertainment, not a measurement.",
+            "The love, friendship and work scores on each page are derived from those factors with a fixed rule, so the same two signs always get the same answer. They are a heuristic, not a measurement.",
           ],
         },
       ],
@@ -376,7 +376,7 @@ const copy: CompatibilityCopy = {
         },
         {
           q: "Are these compatibility readings predictions?",
-          a: "No. They describe traditional astrological themes for reflection and entertainment. They cannot tell you whether a relationship will work.",
+          a: "No. They describe traditional astrological themes for reflection. They cannot tell you whether a relationship will work.",
         },
       ],
     },

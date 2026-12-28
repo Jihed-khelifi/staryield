@@ -25,7 +25,7 @@ export const SITE_CONTENT_UPDATED = "2026-11-25";
 export const HOME_SEO = {
   title: "Staryield — Free Astrology Calculators & Private Psychic Readings",
   description:
-    "Free natal chart, Life Path and tarot birth card calculators, plus private live chats with psychic advisors. For entertainment purposes only.",
+    "Free natal chart, Life Path and tarot birth card calculators, plus private live chats with psychic advisors.",
   updated: SITE_CONTENT_UPDATED,
 } as const;
 
@@ -122,7 +122,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   standards: {
     title: "Advisor Integrity & Interaction Standards",
     description:
-      "The standards every Staryield advisor follows: honesty, privacy, respectful conduct and readings offered for entertainment only.",
+      "The standards every Staryield advisor follows: honesty, privacy and respectful conduct.",
     updated: SITE_CONTENT_UPDATED,
     changeFrequency: "yearly",
     priority: 0.4,
@@ -186,7 +186,7 @@ export function pageSeo(route: string): PageSeo | undefined {
 
 /** An advisor profile's description ({value0} is the advisor's name). */
 export const ADVISOR_DESCRIPTION =
-  "Read {value0}’s profile and reviews, and chat privately with this advisor on Staryield. Readings are for entertainment purposes only.";
+  "Read {value0}’s profile and reviews, and chat privately with this advisor on Staryield.";
 
 /**
  * Sign-in and sign-up steps: no search value and personal by nature, so they

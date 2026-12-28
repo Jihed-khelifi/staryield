@@ -58,7 +58,7 @@ var advisors = []advisor{
 		philosophy: "\"There are no absolute deterministic outcomes—only waves of energy waiting to be realized. Every session aims to return power to your hands through conscious choices.\"",
 		services: []service{
 			{"Schedule a Reading", "30 Min Live Session", "Book a dedicated calendar slot for a private, uninterrupted deep-dive session focusing on career, love, or spiritual transition.", 1200},
-			{"Candle Ritual", "Spiritual Attunement", "A candle-lit reflection session themed on your numerology chart, offered for entertainment.", 850},
+			{"Candle Ritual", "Spiritual Attunement", "A candle-lit reflection session themed on your numerology chart.", 850},
 		},
 	},
 	{
@@ -71,7 +71,7 @@ var advisors = []advisor{
 		philosophy: "\"The crystals don't lie — they amplify what your soul already knows. My role is to help you listen to the frequencies that have always been there.\"",
 		services: []service{
 			{"Schedule a Reading", "30 Min Live Session", "Book a dedicated calendar slot for a private, uninterrupted deep-dive session focusing on career, love, or spiritual transition.", 1200},
-			{"Crystal Energy Session", "45 Min Deep-Dive Session", "A guided crystal reading built around your chakra map, offered for reflection and entertainment.", 1800},
+			{"Crystal Energy Session", "45 Min Deep-Dive Session", "A guided crystal reading built around your chakra map.", 1800},
 			{"Dream Decode Package", "Symbolic Analysis", "Submit your recurring dreams for a detailed symbolic breakdown revealing patterns, warnings, and guidance from your subconscious mind.", 600},
 		},
 	},
@@ -86,7 +86,7 @@ var advisors = []advisor{
 		philosophy: "\"Your palms hold the blueprint of every life you've lived. Understanding those lines is the first step to rewriting the ones ahead.\"",
 		services: []service{
 			{"Schedule a Reading", "30 Min Live Session", "Book a dedicated calendar slot for a private, uninterrupted deep-dive session focusing on career, love, or spiritual transition.", 1200},
-			{"evil eye ritual", "45 Min Deep-Dive Session", "A guided crystal reading built around your chakra map, offered for reflection and entertainment.", 500},
+			{"evil eye ritual", "45 Min Deep-Dive Session", "A guided crystal reading built around your chakra map.", 500},
 			{"Soul mate sketch", "Symbolic Analysis", "Submit your recurring dreams for a detailed symbolic breakdown revealing patterns, warnings, and guidance from your subconscious mind.", 1590},
 		},
 	},

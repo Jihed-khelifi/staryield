@@ -425,7 +425,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Una consulta para socios es solo para fines de entretenimiento, como toda consulta. Cuando hable de una, debe indicar que se le ofreció gratuitamente ([Sección 10](#content-rules-and-disclosure))."
+          "text": "Cuando hable de una consulta para socios, debe indicar que se le ofreció gratuitamente ([Sección 10](#content-rules-and-disclosure))."
         }
       ]
     },

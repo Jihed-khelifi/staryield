@@ -84,7 +84,7 @@ export function Reading({ a, year, reveal }: { a: Answers; year: number; reveal:
       text(SIGN_INSIGHT[a.sun!]),
       body,
       connection,
-      text("For reflection and entertainment only."),
+      text("For reflection only."),
     ];
     try {
       downloadBlob(new Blob([lines.filter(Boolean).join("\n\n")], { type: "text/plain;charset=utf-8" }), "staryield.txt");

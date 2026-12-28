@@ -139,7 +139,7 @@ test.describe("search pages", { tag: "@responsive" }, () => {
       const faq = head.jsonLd[1] as { mainEntity: { name: string }[] };
       for (const question of faq.mainEntity) await expect(page.getByTestId("seo-faq").getByRole("heading", { name: question.name })).toBeVisible();
       await expect(page.getByTestId("seo-calculator")).toBeVisible();
-      await expect(page.getByTestId("seo-entertainment-note")).toBeVisible();
+      await expect(page.getByTestId("seo-tradition-note")).toBeVisible();
       await expectNoHorizontalScroll(page);
     });
   }

@@ -2,7 +2,7 @@
  * What each Major Arcana card means as a birth card: three keywords and a
  * short reading, keyed by birth number (1–22; 22 is The Fool). English source
  * copy, translated with `text()` from copy-*.json (tarot-birth-steps.test.ts
- * checks that every string exists in all three locales). For entertainment,
+ * checks that every string exists in all three locales). For reflection,
  * like the rest of the calculator.
  */
 export type TarotBirthCopy = { keywords: string; meaning: string };

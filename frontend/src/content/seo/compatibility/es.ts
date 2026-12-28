@@ -322,7 +322,7 @@ const copy: CompatibilityCopy = {
         : `Esta combinación destaca sobre todo ${listOf("es", best)} (${max} de 5).`;
     },
     indicatorNote:
-      "Estas puntuaciones son una heurística de la astrología tradicional, ofrecida con fines de entretenimiento. Salen del ángulo entre los dos signos, de sus elementos, modalidades y planetas regentes, no de datos sobre parejas reales. Una relación depende de las personas, y una carta natal completa dice mucho más que los signos solares.",
+      "Estas puntuaciones son una heurística de la astrología tradicional. Salen del ángulo entre los dos signos, de sus elementos, modalidades y planetas regentes, no de datos sobre parejas reales. Una relación depende de las personas, y una carta natal completa dice mucho más que los signos solares.",
     levels: {
       harmonious: "una de las combinaciones más armoniosas",
       good: "una buena combinación que crece con el esfuerzo",
@@ -346,7 +346,7 @@ const copy: CompatibilityCopy = {
       { q: f.same ? `¿Qué tienen en común dos personas de ${f.a}?` : `¿Qué tienen en común ${f.a} y ${f.b}?`, a: elementSummary },
       {
         q: "¿Es fiable la compatibilidad de los signos solares?",
-        a: "Los signos solares solo dan una idea general. Los astrólogos comparan también la Luna, Venus, Marte y el ascendente de ambas cartas, y una relación depende de las personas, no de sus signos. Esta página se ofrece solo con fines de entretenimiento.",
+        a: "Los signos solares solo dan una idea general. Los astrólogos comparan también la Luna, Venus, Marte y el ascendente de ambas cartas, y una relación depende de las personas, no de sus signos.",
       },
     ],
     related: "Descubre otras combinaciones",
@@ -367,7 +367,7 @@ const copy: CompatibilityCopy = {
           heading: "Cómo leemos la compatibilidad",
           paragraphs: [
             "Cada combinación se lee a partir de cuatro factores tradicionales: el ángulo entre los dos signos en la rueda del zodiaco, sus elementos (Fuego, Tierra, Aire, Agua), sus modalidades (cardinal, fija, mutable) y sus planetas regentes. Usamos los regentes modernos: Escorpio está regido por Plutón, Acuario por Urano y Piscis por Neptuno.",
-            "Las puntuaciones de amor, amistad y trabajo de cada página salen de esos factores con una regla fija, así que los mismos dos signos siempre obtienen la misma respuesta. Son una heurística de entretenimiento, no una medición.",
+            "Las puntuaciones de amor, amistad y trabajo de cada página salen de esos factores con una regla fija, así que los mismos dos signos siempre obtienen la misma respuesta. Son una heurística, no una medición.",
           ],
         },
       ],
@@ -388,7 +388,7 @@ const copy: CompatibilityCopy = {
         },
         {
           q: "¿Son predicciones estas lecturas de compatibilidad?",
-          a: "No. Describen temas astrológicos tradicionales para la reflexión y el entretenimiento. No pueden decir si una relación va a funcionar.",
+          a: "No. Describen temas astrológicos tradicionales para la reflexión. No pueden decir si una relación va a funcionar.",
         },
       ],
     },

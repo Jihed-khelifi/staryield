@@ -425,7 +425,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "A partner reading is for entertainment purposes only, like every reading. When you talk about one, you must say that it was provided to you free of charge ([Section 10](#content-rules-and-disclosure))."
+          "text": "When you talk about a partner reading, you must say that it was provided to you free of charge ([Section 10](#content-rules-and-disclosure))."
         }
       ]
     },

@@ -164,9 +164,6 @@ export function CardReading({ cards, spread }: { cards: CardText[]; spread: Spre
       >
         {text("live tarot reading")}
       </Link>
-      <Link className="text-center text-sm text-theme-text-muted underline" href={`/${locale}/disclaimer`}>
-        {text("18+ only · For entertainment purposes only.")}
-      </Link>
     </section>
   );
 }

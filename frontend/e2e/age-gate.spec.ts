@@ -129,11 +129,11 @@ test.describe("18+ age gate", { tag: "@responsive" }, () => {
     await fresh.close();
   });
 
-  test("public pages stay open to everyone, say who they are for, and never show an age pop-up", async ({ page }) => {
+  test("public pages stay open to everyone and never show an age pop-up", async ({ page }) => {
     for (const path of ["/en", "/en/about", "/en/faq", "/en/calculators/natal-chart", "/en/terms"]) {
       await page.goto(path);
       await expect(page).toHaveURL(new RegExp(`${path}$`));
-      await expect(page.getByTestId("footer-age-line")).toHaveText("18+ only · For entertainment purposes only.");
+      await expect(page.getByTestId("site-footer")).toBeVisible();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
     }

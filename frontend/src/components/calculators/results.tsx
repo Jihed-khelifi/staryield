@@ -232,7 +232,7 @@ export function NatalResultView({
       </section>
       <AdvisorCta
         title={text("Talk to an advisor about your chart")}
-        body={text("A psychic advisor can walk you through your planets, your houses and this spread, for entertainment purposes only.")}
+        body={text("A psychic advisor can walk you through your planets, your houses and this spread.")}
         href={psychicsHref}
         placement="calculator_natal_chart"
       />
@@ -420,7 +420,7 @@ export function LifePathResultView({ result }: { result: LifePathResult }) {
       <AdvisorCta
         tone="paper"
         title={text("Get a deeper understanding of what a life path really means and the alignment that comes with it")}
-        body={text("Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions, for entertainment purposes only. ")}
+        body={text("Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions. ")}
         href={psychicsHref}
         placement="calculator_path_of_life"
         footer={<Lock>{text(BIRTH_DATA_NOTICE)}</Lock>}

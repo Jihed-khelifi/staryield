@@ -90,7 +90,7 @@ var es = map[string]string{
 	"None of the recipients match an account.":                                "Ninguno de los destinatarios corresponde a una cuenta.",
 	"Note not found.":                                                         "Nota no encontrada.",
 	"Nothing to update.":                                                      "No hay nada que actualizar.",
-	"Offered for reflection and entertainment. Your choices remain your own.": "Se ofrece para la reflexión y el entretenimiento. Tus decisiones siguen siendo tuyas.",
+	"Offered for reflection. Your choices remain your own.": "Se ofrece para la reflexión. Tus decisiones siguen siendo tuyas.",
 	"One of the email addresses is invalid.":                                  "Una de las direcciones de correo no es válida.",
 	"One of the user identifiers is invalid.":                                 "Uno de los identificadores de usuario no es válido.",
 	"Only clients can join a waiting list.":                                   "Solo los clientes pueden unirse a una lista de espera.",

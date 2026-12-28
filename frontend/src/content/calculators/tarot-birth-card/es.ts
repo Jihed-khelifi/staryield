@@ -20,7 +20,7 @@ const content: ArticleContent = {
             {
               type: "p",
               weight: "light",
-              text: "La mayoría de las fechas dan dos cartas: una **carta de personalidad**, que describe cómo te relacionas con el mundo, y una **carta del alma**, que señala tu propósito más profundo. Algunas fechas dan una sola carta que cumple ambos papeles, y una cadena, 19/10/1, da tres. Como todas las lecturas de Staryield, tu carta de nacimiento se ofrece para la reflexión y el entretenimiento, no como una predicción.",
+              text: "La mayoría de las fechas dan dos cartas: una **carta de personalidad**, que describe cómo te relacionas con el mundo, y una **carta del alma**, que señala tu propósito más profundo. Algunas fechas dan una sola carta que cumple ambos papeles, y una cadena, 19/10/1, da tres. Como todas las lecturas de Staryield, tu carta de nacimiento se ofrece para la reflexión, no como una predicción.",
             },
           ],
           image: { ...tarotBirthIntroImage, alt: "La carta del tarot La Estrella" },
@@ -141,7 +141,7 @@ const content: ArticleContent = {
             },
             {
               q: "¿La carta de nacimiento del tarot es una predicción?",
-              a: "No. Las cartas de nacimiento son una forma simbólica de reflexionar sobre tus fortalezas y tus lecciones, y se ofrecen solo con fines de entretenimiento. No son un pronóstico ni sustituyen el consejo profesional.",
+              a: "No. Las cartas de nacimiento son una forma simbólica de reflexionar sobre tus fortalezas y tus lecciones. No son un pronóstico ni sustituyen el consejo profesional.",
             },
           ],
         },

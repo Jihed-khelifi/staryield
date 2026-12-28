@@ -477,7 +477,7 @@ export function StartGuide({ topic }: { topic: Topic | null }) {
         return (
           <>
             <Reading a={a} year={year} reveal={false} />
-            {action(member ? "see my readers" : "save my reading", "For reflection and entertainment only.")}
+            {action(member ? "see my readers" : "save my reading", "For reflection only.")}
           </>
         );
       case "signup":

@@ -107,8 +107,6 @@ export function SiteFooter() {
               "© 2026 Staryield Media LLC. All rights reserved. For entertainment purposes only. ",
             )}
           </p>
-          {/* revisions 5.0: adults only, entertainment (docs/platform-extensions.md §24.6). */}
-          <p data-testid="footer-age-line">{text("18+ only · For entertainment purposes only.")}</p>
         </div>
         <nav aria-label={text("Social platforms")} data-testid="social-links">
           <ul className="flex flex-wrap items-center gap-2">

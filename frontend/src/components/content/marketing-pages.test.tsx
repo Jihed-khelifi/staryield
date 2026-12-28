@@ -53,9 +53,9 @@ describe("page content decisions", () => {
     expect(container.textContent).toContain("support@staryield.net");
   });
 
-  it("the Home page keeps the entertainment statement and the Trustpilot widget", () => {
+  it("the Home page shows no entertainment-only statement and keeps the Trustpilot widget", () => {
     const { container } = renderWithI18n(<Home />);
-    expect(container.textContent).toContain("Readings are offered for entertainment purposes only.");
+    expect(container.textContent).not.toMatch(/entertainment/i);
     expect(container.querySelectorAll('[data-testid="trustpilot-widget"]')).toHaveLength(1);
   });
 

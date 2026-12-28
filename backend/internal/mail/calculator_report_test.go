@@ -100,7 +100,7 @@ func sampleSpread() astro.TarotSpread {
 
 func natalData(locale string) CalculatorReportData {
 	return CalculatorReportData{Locale: locale, Kind: KindNatalChart, BirthDate: "1990-03-14", FrontendURL: "https://staryield.net",
-		ViewPath: "/calculators/natal-chart#v=1&d=1990-03-14&t=08%3A45&p=gn%3A2988507", Disclaimer: "Offered for reflection and entertainment. Your choices remain your own.",
+		ViewPath: "/calculators/natal-chart#v=1&d=1990-03-14&t=08%3A45&p=gn%3A2988507", Disclaimer: "Offered for reflection. Your choices remain your own.",
 		Attribution: "Places: GeoNames (CC BY 4.0).",
 		Natal: &NatalReport{Spread: sampleSpread(), TimeKnown: true, HouseSystem: "placidus", WallTimeStatus: "ambiguous",
 			BirthTime: "08:45", PlaceLabel: "Paris, Île-de-France, France"}}
@@ -132,7 +132,7 @@ func TestNatalReportCarriesEverySectionOfTheResult(t *testing.T) {
 		"Your cards and why they were drawn", "House 1 · Self", "The Sun", "Sun in Leo, in the first house", "House 3 · Communication", "Reversed",
 		"Mercury in Virgo, in the third house · retrograde, so the card is reversed", "Cusp sign: Leo (no planet in this house)",
 		"This card may change with your exact birth time.", "Houses: Placidus.", "That clock time happened twice there",
-		"Get a better understanding of what this spread means", "Click here!", "Offered for reflection and entertainment.",
+		"Get a better understanding of what this spread means", "Click here!", "Offered for reflection.",
 		"Places: GeoNames (CC BY 4.0).", "View your report", "Staryield Media LLC",
 	} {
 		if !strings.Contains(r.Text, want) {
@@ -202,7 +202,7 @@ func TestReportIsTranslated(t *testing.T) {
 
 func TestSunSignReport(t *testing.T) {
 	d := CalculatorReportData{Locale: "en", Kind: KindAstrology, BirthDate: "1990-08-23", FrontendURL: "https://staryield.net",
-		ViewPath: "/calculators/astrology#v=1&d=1990-08-23", Disclaimer: "Offered for reflection and entertainment. Your choices remain your own.",
+		ViewPath: "/calculators/astrology#v=1&d=1990-08-23", Disclaimer: "Offered for reflection. Your choices remain your own.",
 		Sun: &SunReport{Sign: "Virgo", Uncertain: true, Alternatives: []string{"Leo", "Virgo"}, Element: "Earth", Modality: "Mutable"}}
 	_, r := renderReport(t, d)
 	for _, want := range []string{"Your zodiac", "You were born on a cusp: the Sun moved from Leo into Virgo that day.",
@@ -223,7 +223,7 @@ func TestSunSignReport(t *testing.T) {
 
 func TestPathOfLifeReport(t *testing.T) {
 	d := CalculatorReportData{Locale: "en", Kind: KindPathOfLife, BirthDate: "1990-11-29", FrontendURL: "https://staryield.net",
-		ViewPath: "/calculators/path-of-life#v=1&d=1990-11-29", Disclaimer: "Offered for reflection and entertainment. Your choices remain your own.",
+		ViewPath: "/calculators/path-of-life#v=1&d=1990-11-29", Disclaimer: "Offered for reflection. Your choices remain your own.",
 		Numbers: &NumbersReport{LifePath: astro.LifePathReduction(1990, 11, 29), PersonalYear: 5, PersonalMonth: 7, AsOf: "2026-11-04"}}
 	_, r := renderReport(t, d)
 	for _, want := range []string{"Your numbers", "Life Path: 5", "Personal year: 5", "Personal month: 7",

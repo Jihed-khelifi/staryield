@@ -222,7 +222,7 @@ func TestReportEmailQueuesTheReportAndKeepsNoBirthDetails(t *testing.T) {
 		t.Fatalf("%d tarot pictures in the natal report, want 12", n)
 	}
 	for _, want := range []string{"Natal alignment calculated for:", "14 / 03 / 1990", "08:45 · Paris", "Your spread", "Your cards and why they were drawn", "House 1 ·",
-		"Houses: Whole Sign.", "Click here!", "View your report", "Offered for reflection and entertainment."} {
+		"Houses: Whole Sign.", "Click here!", "View your report", "Offered for reflection."} {
 		if !strings.Contains(natal.Text, want) {
 			t.Errorf("natal report lacks %q", want)
 		}

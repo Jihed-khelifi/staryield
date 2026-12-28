@@ -51,7 +51,6 @@ export default function Reviews() {
             )}
           </p>
           <p>{text("• Support is available 24/7. We reply within 1–2 days.")}</p>
-          <p>{text("• Readings are offered for entertainment purposes only.")}</p>
           <p>
             {text(
               "• Reviews of Staryield are written by independent users on Trustpilot: read them there, or share your own.",
@@ -120,7 +119,7 @@ export default function Reviews() {
             [
               text("Many Reading Themes"),
               text(
-                "Readings about love, career and life choices, with tarot, aura readings, astrology, numerology and more, for entertainment purposes only.",
+                "Readings about love, career and life choices, with tarot, aura readings, astrology, numerology and more.",
               ),
             ],
             [
@@ -163,7 +162,7 @@ export default function Reviews() {
           </p>
           <p>
             {text(
-              "Readings are offered for entertainment purposes only, and we do not certify or verify advisors' abilities. You can write to us at {value0}. Reviews of Staryield are published by independent users on Trustpilot.",
+              "We do not certify or verify advisors' abilities. You can write to us at {value0}. Reviews of Staryield are published by independent users on Trustpilot.",
               { value0: COMPANY.supportEmail },
             )}
           </p>

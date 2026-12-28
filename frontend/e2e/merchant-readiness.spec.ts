@@ -37,7 +37,6 @@ async function expectFooterFacts(page: Page, locale: (typeof LOCALES)[number]) {
   await expect(footer).toContainText(TAGLINE[locale]);
   await expect(footer).toContainText(COPYRIGHT[locale]);
   await expect(footer.getByTestId("accepted-cards").getByRole("img")).toHaveCount(2);
-  await expect(footer.getByTestId("footer-age-line")).toBeVisible();
 }
 
 test.describe("footer: company and customer-service details", () => {

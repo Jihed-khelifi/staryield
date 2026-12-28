@@ -445,7 +445,7 @@ export const frame: TarotFrame = {
     { q: `Which astrological correspondence does ${card} have?`, a: attribution },
     {
       q: "Does a birth card predict my future?",
-      a: "No. Birth cards are a tradition for reflection: they describe themes to think about, not events that will happen. They are offered for entertainment purposes only.",
+      a: "No. Birth cards are a tradition for reflection: they describe themes to think about, not events that will happen.",
     },
   ],
   related: "Explore other tarot birth cards",

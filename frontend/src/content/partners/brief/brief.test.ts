@@ -96,7 +96,7 @@ describe("creator brief", () => {
     };
     for (const example of examples ?? []) {
       expect(example.text, `${locale} ${example.label}`).toMatch(paid[locale]);
-      expect(example.text, `${locale} ${example.label}`).toMatch(/entertainment|divertissement|entretenimiento/i);
+      expect(example.text, `${locale} ${example.label}`).not.toMatch(/entertainment|divertissement|entretenimiento/i);
     }
   });
 

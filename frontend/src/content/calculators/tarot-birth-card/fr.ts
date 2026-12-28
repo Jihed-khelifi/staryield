@@ -20,7 +20,7 @@ const content: ArticleContent = {
             {
               type: "p",
               weight: "light",
-              text: "La plupart des dates donnent deux cartes : une **carte de personnalité**, qui décrit votre façon d’aborder le monde, et une **carte d’âme**, qui indique votre aspiration la plus profonde. Certaines dates donnent une seule carte qui joue les deux rôles, et une chaîne, 19/10/1, en donne trois. Comme toutes les lectures de Staryield, votre carte de naissance est proposée pour la réflexion et le divertissement, et non comme une prédiction.",
+              text: "La plupart des dates donnent deux cartes : une **carte de personnalité**, qui décrit votre façon d’aborder le monde, et une **carte d’âme**, qui indique votre aspiration la plus profonde. Certaines dates donnent une seule carte qui joue les deux rôles, et une chaîne, 19/10/1, en donne trois. Comme toutes les lectures de Staryield, votre carte de naissance est proposée pour la réflexion, et non comme une prédiction.",
             },
           ],
           image: { ...tarotBirthIntroImage, alt: "La carte de tarot L’Étoile" },
@@ -141,7 +141,7 @@ const content: ArticleContent = {
             },
             {
               q: "La carte de naissance du tarot est-elle une prédiction ?",
-              a: "Non. Les cartes de naissance sont une façon symbolique de réfléchir à vos forces et à vos leçons, et elles sont proposées à titre de divertissement uniquement. Elles ne constituent ni une prévision ni un substitut à un avis professionnel.",
+              a: "Non. Les cartes de naissance sont une façon symbolique de réfléchir à vos forces et à vos leçons. Elles ne constituent ni une prévision ni un substitut à un avis professionnel.",
             },
           ],
         },

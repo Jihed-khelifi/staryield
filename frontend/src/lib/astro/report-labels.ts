@@ -53,9 +53,9 @@ export const REPORT_LABELS = {
   stepLine: "{value0}: {value1}",
   stepTotal: "Total: {value0}",
   lifePathCtaTitle: "Get a deeper understanding of what a life path really means and the alignment that comes with it",
-  lifePathCtaBody: "Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions, for entertainment purposes only.",
+  lifePathCtaBody: "Chat with one of our psychic advisors to explore your chart and upcoming planetary transitions.",
   // What the API's calculators answer (names the views translate with text()).
-  disclaimer: "Offered for reflection and entertainment. Your choices remain your own.",
+  disclaimer: "Offered for reflection. Your choices remain your own.",
 } as const;
 
 export type ReportLabelKey = keyof typeof REPORT_LABELS;

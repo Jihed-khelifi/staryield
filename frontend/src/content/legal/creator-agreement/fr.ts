@@ -425,7 +425,7 @@ const content: LegalDocumentContent = {
         },
         {
           "type": "p",
-          "text": "Une consultation partenaire est proposée à des fins de divertissement uniquement, comme toute consultation. Lorsque vous en parlez, vous devez indiquer qu’elle vous a été offerte gratuitement ([section 10](#content-rules-and-disclosure))."
+          "text": "Lorsque vous parlez d’une consultation partenaire, vous devez indiquer qu’elle vous a été offerte gratuitement ([section 10](#content-rules-and-disclosure))."
         }
       ]
     },

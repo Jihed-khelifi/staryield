@@ -328,7 +328,7 @@ export async function SeoArticle({
         </nav>
 
         <div className="border-t border-[rgb(186_175_157/0.4)] px-5 py-6 md:px-20">
-          <p className="mx-auto flex max-w-[860px] items-start gap-2 text-sm leading-normal text-[var(--sy-theme-text-muted)]" data-testid="seo-entertainment-note">
+          <p className="mx-auto flex max-w-[860px] items-start gap-2 text-sm leading-normal text-[var(--sy-theme-text-muted)]" data-testid="seo-tradition-note">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             {text(copy.note)}
           </p>

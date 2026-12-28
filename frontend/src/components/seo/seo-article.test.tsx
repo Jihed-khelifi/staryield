@@ -46,7 +46,8 @@ describe("SeoArticle", () => {
     expect(within(crumbs).getByRole("link", { name: "Life Path numbers" }).getAttribute("href")).toBe("/en/life-path-number");
     expect(within(crumbs).getByText("Life Path 7").getAttribute("aria-current")).toBe("page");
     expect(within(screen.getByTestId("seo-related")).getByRole("link", { name: /Life Path 6/ }).getAttribute("href")).toBe("/en/life-path-number/6");
-    expect(screen.getByTestId("seo-entertainment-note").textContent).toContain("for entertainment purposes only");
+    expect(screen.getByTestId("seo-tradition-note").textContent).toContain("describes a tradition, not a prediction");
+    expect(screen.getByTestId("seo-tradition-note").textContent).not.toMatch(/entertainment/i);
     expect(within(screen.getByTestId("seo-advisor-cta")).getByRole("link", { name: "Meet our advisors" }).getAttribute("href")).toBe("/en#psychics");
     expect(within(screen.getByTestId("seo-advisor-cta")).getByTestId("advisor-strip").dataset.placement).toMatch(/^seo_/);
     // The page ends with the calculator.

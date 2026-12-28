@@ -20,7 +20,7 @@ const brief: CreatorBrief = {
             "Su enlace registra quién viene de su parte. Su código da minutos gratuitos a quienes lo usan.",
             "Por defecto gana una comisión del 20 % de las ventas netas sobre las compras realizadas dentro de su ventana de atribución, una vez aprobadas.",
             "Solo ve números y totales, nunca quién se registró o compró.",
-            "Las consultas son solo para fines de entretenimiento. Dígalo, y no prometa nunca más.",
+            "No prometa nunca resultados de una consulta.",
           ],
         },
       ],
@@ -68,7 +68,7 @@ const brief: CreatorBrief = {
       blocks: [
         {
           type: "p",
-          text: "Adapte las palabras a su estilo, pero conserve el sentido: usted recibe un pago, y las consultas son entretenimiento.",
+          text: "Adapte las palabras a su estilo, pero conserve el sentido: usted recibe un pago.",
         },
         {
           type: "p",
@@ -77,7 +77,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "Instagram",
-          text: "Colaboración de pago con Staryield. Gano una comisión si se registra con mi enlace. Consultas solo para fines de entretenimiento.",
+          text: "Colaboración de pago con Staryield. Gano una comisión si se registra con mi enlace.",
         },
         {
           type: "p",
@@ -86,7 +86,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "TikTok",
-          text: "#publi Colaboración de pago con Staryield: gano una comisión si usas mi enlace. Solo entretenimiento.",
+          text: "#publi Colaboración de pago con Staryield: gano una comisión si usas mi enlace.",
         },
         {
           type: "p",
@@ -95,7 +95,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "YouTube",
-          text: "Este vídeo incluye una promoción de pago de Staryield: gano una comisión si te registras con mi enlace. Las consultas son solo para fines de entretenimiento.",
+          text: "Este vídeo incluye una promoción de pago de Staryield: gano una comisión si te registras con mi enlace.",
         },
         {
           type: "p",
@@ -104,7 +104,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "X",
-          text: "#publi Staryield me paga una comisión si te registras con mi enlace. Consultas solo para fines de entretenimiento.",
+          text: "#publi Staryield me paga una comisión si te registras con mi enlace.",
         },
         {
           type: "p",
@@ -113,7 +113,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "Threads",
-          text: "#publi Soy creador de Staryield y gano una comisión si te registras con mi enlace. Solo entretenimiento.",
+          text: "#publi Soy creador de Staryield y gano una comisión si te registras con mi enlace.",
         },
         {
           type: "p",
@@ -122,7 +122,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "Pinterest",
-          text: "#publi Colaboración de pago con Staryield. Gano una comisión por los registros con mi enlace. Solo para fines de entretenimiento.",
+          text: "#publi Colaboración de pago con Staryield. Gano una comisión por los registros con mi enlace.",
         },
         {
           type: "p",
@@ -131,7 +131,7 @@ const brief: CreatorBrief = {
         {
           type: "example",
           label: "Facebook",
-          text: "Colaboración de pago con Staryield: gano una comisión si te registras a través de mi enlace. Las consultas son solo para fines de entretenimiento.",
+          text: "Colaboración de pago con Staryield: gano una comisión si te registras a través de mi enlace.",
         },
       ],
     },
@@ -160,7 +160,6 @@ const brief: CreatorBrief = {
           type: "ul",
           items: [
             "Comparta su experiencia honesta con Staryield, con sus propias palabras.",
-            "Diga que las consultas son solo para fines de entretenimiento.",
             "Diga que los nuevos registros reciben la oferta de bienvenida, y lo que añade su código, exactamente como se indica aquí y en el portal.",
             "Tenga presente a su audiencia: Staryield es para adultos, a partir de 18 años.",
             "Responda a las preguntas sobre cómo registrarse y usar el código. Dirija las preguntas de soporte al centro de soporte de Staryield.",

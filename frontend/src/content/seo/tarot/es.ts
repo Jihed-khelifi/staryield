@@ -445,7 +445,7 @@ export const frame: TarotFrame = {
     { q: `¿Qué correspondencia astrológica tiene ${card}?`, a: attribution },
     {
       q: "¿Una carta de nacimiento predice mi futuro?",
-      a: "No. Las cartas de nacimiento son una tradición para la reflexión: describen temas sobre los que pensar, no hechos que vayan a ocurrir. Se ofrecen solo con fines de entretenimiento.",
+      a: "No. Las cartas de nacimiento son una tradición para la reflexión: describen temas sobre los que pensar, no hechos que vayan a ocurrir.",
     },
   ],
   related: "Descubre otras cartas de nacimiento",
