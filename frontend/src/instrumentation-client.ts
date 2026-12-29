@@ -22,6 +22,8 @@ if (!token || !host) {
 } else if (!analyticsOptedOut()) {
   posthog.init(token, {
     api_host: host,
+    // The host is our proxy; links into PostHog (toolbar, replays) still need the app's own address.
+    ui_host: "https://us.posthog.com",
     defaults: "2026-08-30",
     capture_exceptions: true,
     // Honour a refusal saved in Settings after the page loaded.
