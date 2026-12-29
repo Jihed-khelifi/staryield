@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { track } from "@/lib/analytics";
@@ -91,6 +92,7 @@ export function GoogleReturn() {
         forgetGoogleIntent();
         const next = landing.current?.next ?? null;
         if (result === "signed_up") {
+          posthog.capture("user_signed_up", { method: "google" });
           forgetReferral(); // growth: referrals — the invite was used by this account
           // A new account finishes sign-up at the birth step, which then honours `next` (a book button's chat).
           return goTo(withNext(`/${locale}/signup/birth`, next));
@@ -306,6 +308,7 @@ function ConsentCard({ email, next, onExpired }: { email: string; next: string |
       // First-touch campaign attribution, dropped when the API rejects it (never blocks a sign-up).
       const res = await withAttributionFallback((attribution) => authApi.googleComplete({ accept_terms: true, locale, attribution }));
       setUser(res.user);
+      posthog.capture("user_signed_up", { method: "google" });
       forgetGoogleIntent();
       forgetReferral(); // growth: referrals — the invite was used by this account
       track("signup_step_completed", { step: "google_consent" });

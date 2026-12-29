@@ -6,6 +6,7 @@
  */
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { endSession, onSessionExpired, onSignedOutElsewhere, readAuthHint, setAuthHint } from "@/lib/api/client";
@@ -58,6 +59,17 @@ export function sessionRetryDelay(attempt: number): number {
   return base / 2 + Math.random() * (base / 2);
 }
 
+/** PostHog still knows someone: an identity outlives reloads until it is reset. */
+function hasAnalyticsIdentity(): boolean {
+  // Not initialised (opted out or unconfigured): there is nothing to identify or reset.
+  return posthog.__loaded && posthog.get_property("$user_state") === "identified";
+}
+
+/** Only on leaving a signed-in identity: an anonymous visitor keeps their id and history. */
+function forgetAnalyticsIdentity() {
+  if (hasAnalyticsIdentity()) posthog.reset();
+}
+
 const SessionContext = React.createContext<SessionContextValue | null>(null);
 const IDLE = { state: "idle", transport: "ws" } as const;
 
@@ -92,6 +104,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const updateUser = React.useCallback((update: (u: User) => User) => setUserState((u) => (u ? update(u) : u)), []);
 
   const clear = React.useCallback(() => {
+    forgetAnalyticsIdentity();
     setUserState(null);
     setWallet(null);
     setStatus("anonymous");
@@ -173,6 +186,19 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   // One realtime connection per signed-in user. The client object is inert
   // until start(); the effect owns its lifecycle.
   const userId = user?.id;
+
+  // Tie everything PostHog records (events, errors, replays) to the signed-in
+  // account, however it arrived: sign-in, sign-up or an existing session.
+  const email = user?.email;
+  const name = user?.display_name;
+  const role = user?.role;
+  React.useEffect(() => {
+    if (!userId || !posthog.__loaded) return;
+    // A direct switch between accounts must not merge the two.
+    if (hasAnalyticsIdentity() && posthog.get_distinct_id() !== userId) posthog.reset();
+    posthog.identify(userId, { email, name, role });
+  }, [userId, email, name, role]);
+
   const realtime = React.useMemo(() => (userId ? new RealtimeClient(userId) : null), [userId]);
   React.useEffect(() => {
     if (!realtime) return;
@@ -301,6 +327,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // revisions 3.0: composer drafts (private reading content) go with it.
       if (userId) clearDrafts(userId);
       clearAttachmentCache();
+      forgetAnalyticsIdentity();
       // A full navigation (not router.push) drops every in-memory cache —
       // realtime, notifications, chat history — and lands signed out on the
       // home page, without racing pages that redirect anonymous visitors.

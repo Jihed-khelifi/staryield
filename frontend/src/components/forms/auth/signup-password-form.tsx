@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { track } from "@/lib/analytics";
@@ -91,6 +92,7 @@ export function SignupPasswordForm({ quiz }: {quiz?: QuizSignup}={}) {
         res = await authApi.register(input);
       }
       setUser(res.user);
+      posthog.capture("user_signed_up", { method: "password", source: quiz ? "quiz" : "signup_form" });
       clearSignupEmail();
       // Growth: the welcome e-mail carries the confirmation link (non-blocking: the next step continues).
       // Only when the account says a link is waiting (none goes to an address that refuses e-mail).

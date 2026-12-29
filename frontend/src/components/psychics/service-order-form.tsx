@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useWatch } from "react-hook-form";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { track } from "@/lib/analytics";
@@ -70,6 +71,13 @@ export function ServiceOrderForm({ service, advisorName, slug, returnHere }: Pro
         note: values.note ?? "",
         preferred_at: preferredAt(values),
         idempotency_key: orderKey.current,
+      });
+      posthog.capture("custom_request_submitted", {
+        request_id: req.id,
+        service_id: service.id,
+        slug,
+        credits: req.price_credits,
+        has_preferred_date: Boolean(values.date),
       });
       if (req.wallet) setWallet(req.wallet);
       orderKey.current = newId();

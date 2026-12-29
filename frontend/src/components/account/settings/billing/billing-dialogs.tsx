@@ -4,6 +4,7 @@ import * as React from "react";
 import * as yup from "yup";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
 import { Check } from "lucide-react";
+import posthog from "posthog-js";
 
 import { COMPANY } from "@/config/company";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -100,6 +101,13 @@ export function SubscribeDialog({
       if (!method) return;
       const result = await billingApi.subscribe({ plan_version_id: plan.version_id, payment_method_id: method.id }, attempt.current);
       attempt.current = newId();
+      posthog.capture("subscription_started", {
+        plan_code: plan.code,
+        interval: plan.interval,
+        price: plan.price_cents / 100,
+        currency: plan.currency,
+        status: result.subscription.status,
+      });
       const url = nextActionUrl(result);
       if (url) {
         setVerifyUrl(url);

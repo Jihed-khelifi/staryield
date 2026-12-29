@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Clock, LoaderCircle } from "lucide-react";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { useSession } from "@/lib/auth/session-provider";
@@ -51,6 +52,27 @@ export function CreditsReturn() {
     // The stream carries the new wallet; realtime says the same, so this only makes it instant.
     if (wallet) setWallet(wallet);
   }, [wallet, setWallet]);
+
+  const confirmed = settled?.status === "succeeded" ? settled : null;
+  React.useEffect(() => {
+    if (!confirmed) return;
+    // Once per purchase: reloading this page reads the same outcome again.
+    try {
+      const key = `staryield.ph.purchase.${confirmed.id}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      // Storage unavailable: send the event anyway.
+    }
+    posthog.capture("credit_purchase_completed", {
+      purchase_id: confirmed.id,
+      pack_id: confirmed.pack_id,
+      credits: confirmed.credits,
+      revenue: confirmed.price_cents / 100,
+      currency: confirmed.currency,
+      source: "provider_return",
+    });
+  }, [confirmed]);
 
   const links = (
     <div className="flex flex-wrap justify-center gap-3">

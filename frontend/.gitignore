@@ -58,3 +58,4 @@ next-env.d.ts
 /public/**/*.avif
 /public/**/*.ico
 /src/app/favicon.ico
+.env.local

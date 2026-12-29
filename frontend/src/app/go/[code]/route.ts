@@ -6,10 +6,12 @@
  *
  * Excluded from the locale proxy (src/proxy.ts) so the path is not prefixed.
  */
+import { logToPostHog } from "@/lib/posthog-logs";
 import { shortLinkTarget } from "@/lib/short-links";
 
 export async function GET(request: Request, ctx: { params: Promise<{ code: string }> }) {
   const { code } = await ctx.params;
+  logToPostHog("short link redirect served", { route: "/go/[code]" });
   return new Response(null, {
     status: 302,
     headers: {

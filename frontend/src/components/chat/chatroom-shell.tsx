@@ -3,6 +3,7 @@ import { AdvisorStrip } from "@/components/booking/advisor-strip";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { chatApi } from "@/lib/api/endpoints";
@@ -607,6 +608,7 @@ export function ChatroomShell({ initialReader, initialReview }: { initialReader?
     track("chat_cta_clicked", { slug, source: "chatroom" });
     const s = await act(() => chatApi.start(slug, requestKey.current));
     if (s) {
+      posthog.capture("chat_session_requested", { slug, session_id: s.id, rate_per_minute: s.rate_per_minute });
       setSnap(snapshot(s));
       if (!activeConvId) {
         setActiveConvId(s.conversation_id);

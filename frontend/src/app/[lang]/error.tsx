@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { useRouteRetry, type ErrorPageProps } from "@/lib/error-recovery";
@@ -14,6 +15,8 @@ export default function RouteError({ error, retry, reset }: ErrorPageProps) {
   const tryAgain = useRouteRetry({ retry, reset });
   useEffect(() => {
     logger.error(`render failed: ${error.message}`, error, { code: "render_failed", digest: error.digest ?? "" });
+    // React catches this error, so exception autocapture never sees it.
+    posthog.captureException(error);
   }, [error]);
   return (
     <main className="error-page paper-page" role="alert">

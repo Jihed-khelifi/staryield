@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CreditCard, Plus } from "lucide-react";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { billingApi, type PaymentMethod, type Plan, type Subscription, type Transaction } from "@/lib/api/billing";
@@ -135,7 +136,9 @@ function Membership({
   async function cancelMembership() {
     setBusy(true);
     try {
-      update({ subscription: await billingApi.cancel() });
+      const cancelled = await billingApi.cancel();
+      posthog.capture("subscription_cancelled", { plan_code: cancelled.plan?.code, interval: cancelled.plan?.interval, status: cancelled.status });
+      update({ subscription: cancelled });
       toast.show({ tone: "success", message: text("Your membership will not renew. You keep your benefits until the end of the period.") });
       setDialog(null);
     } catch (err) {

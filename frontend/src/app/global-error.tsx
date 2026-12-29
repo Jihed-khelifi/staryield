@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import posthog from "posthog-js";
 
 import { retryRoot, type ErrorPageProps } from "@/lib/error-recovery";
 import { logger } from "@/lib/logger";
@@ -12,6 +13,8 @@ import { logger } from "@/lib/logger";
 export default function GlobalError({ error, retry }: ErrorPageProps) {
   useEffect(() => {
     logger.error(`root layout failed: ${error.message}`, error, { code: "root_failed", digest: error.digest ?? "" });
+    // React catches this error, so exception autocapture never sees it.
+    posthog.captureException(error);
   }, [error]);
   return (
     <html lang="en">

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useWatch } from "react-hook-form";
 import * as yup from "yup";
 import { ArrowLeft, LoaderCircle, LockKeyhole } from "lucide-react";
+import posthog from "posthog-js";
 
 import { COMPANY } from "@/config/company";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -134,6 +135,14 @@ function PaymentForm({ pack, attempt, onBack, onPurchased, onOfferUnavailable, s
   /** A purchase that will not change any more. */
   function settle(purchase: Purchase) {
     if (purchase.status === "succeeded") {
+      posthog.capture("credit_purchase_completed", {
+        purchase_id: purchase.id,
+        pack_id: purchase.pack_id,
+        credits: purchase.credits,
+        revenue: purchase.price_cents / 100,
+        currency: purchase.currency,
+        source: "top_up",
+      });
       // The response carries the new wallet; the realtime wallet.updated event says the same.
       if (purchase.wallet) setWallet(purchase.wallet);
       toast.show({ tone: "success", message: text("{value0} credits added to your balance.", { value0: purchase.credits.toLocaleString(locale) }) });

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Dialog } from "radix-ui";
 import { CircleX } from "lucide-react";
+import posthog from "posthog-js";
 
 import { useI18n } from "@/i18n/i18n-provider";
 import { chatApi, reviewsApi } from "@/lib/api/endpoints";
@@ -49,6 +50,7 @@ export function ReviewForm({
   async function submit(values: ReviewValues) {
     try {
       const review = await reviewsApi.submit(sessionId, values.rating, values.comment?.trim() || undefined);
+      posthog.capture("review_submitted", { session_id: sessionId, rating: values.rating, has_comment: Boolean(values.comment?.trim()) });
       onSubmitted(review);
     } catch (err) {
       const e = toApiError(err);

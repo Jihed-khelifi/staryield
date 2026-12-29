@@ -6,6 +6,8 @@
  * Privacy: honours Do Not Track and Global Privacy Control, never sends
  * message content or form values, and strips query strings server-side.
  */
+import posthog from "posthog-js";
+
 import { api, newId } from "@/lib/api/client";
 import { analyticsRefused, browserPrivacySignal } from "@/lib/consent";
 import { logger } from "@/lib/logger";
@@ -57,6 +59,18 @@ type Queued = {
   locale: string;
   properties?: Record<string, string | number | boolean>;
 };
+
+/** The funnel events that are also sent to PostHog, under the same names. */
+const POSTHOG_EVENTS: ReadonlySet<ClientEventName> = new Set<ClientEventName>([
+  "signup_step_completed",
+  "calculator_started",
+  "calculator_completed",
+  "share_completed",
+  "book_cta_clicked",
+  "checkout_opened",
+  "checkout_pack_selected",
+  "service_order_started",
+]);
 
 const queue: Queued[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -134,6 +148,7 @@ function install() {
 export function track(name: ClientEventName, properties?: Record<string, string | number | boolean>) {
   if (typeof window === "undefined" || analyticsOptedOut()) return;
   install();
+  if (posthog.__loaded && POSTHOG_EVENTS.has(name)) posthog.capture(name, properties);
   queue.push({
     event_id: newId(),
     name,
